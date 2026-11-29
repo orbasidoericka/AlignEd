@@ -57,8 +57,8 @@ import { cn } from "@/lib/utils";
 // WebAR career look: a Snapchat-style filter for the student's code. The
 // camera feed and face tracking stay entirely on the device. Nothing is
 // recorded or uploaded; a photo exists only if the student takes one, as a
-// local file they choose to save or share, and it leaves the device only
-// if they email their results with it attached.
+// local file they choose to save or share. It is never sent with the results
+// email (PRD FR-11.2).
 //
 // MediaPipe (~3.7 MB face model + WASM, self-hosted under /mediapipe) is
 // imported only once the dialog opens, so the results page pays nothing for
@@ -136,7 +136,7 @@ export function CareerLookDialog({
           <DialogDescription>
             {fil
               ? t.dialogDescription
-              : "Each letter of your code has its own look. Your camera stays on this device. A photo you take is added to your results email."}
+              : "Each letter of your code has its own look. Your camera stays on this device, and so does your photo unless you share it."}
           </DialogDescription>
         </DialogHeader>
         {code.length > 1 && (

@@ -19,7 +19,7 @@ export const CAREER_LOOK_TEXT_FIL = {
   triggerLabel: "Subukan ang iyong career look",
   dialogTitle: "Ang iyong career look",
   dialogDescription:
-    "May sariling look ang bawat titik ng iyong code. Nananatili ang iyong camera sa device na ito. Ang larawang kukunin mo ay idaragdag sa email ng iyong resulta.",
+    "May sariling look ang bawat titik ng iyong code. Nananatili sa device na ito ang iyong camera, pati ang iyong larawan maliban kung ibabahagi mo ito.",
   chooseLookLabel: "Pumili ng look",
   signHint: "Subukan ang pagkaway, thumbs up, peace sign, o ang I-love-you sign.",
   starting: "Sinisimulan ang iyong camera…",

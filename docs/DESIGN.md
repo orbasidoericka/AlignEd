@@ -252,6 +252,7 @@ One scale, defined in `globals.css` (`--elev-*` in `:root` and `.dark`, exposed 
 Dark values are black-based with no blue tint and a faint inset top highlight, because the light blue-tinted values vanish on the navy page. Print zeroes all shadows.
 
 ## Changelog
+- 2026-11-29 · copy · Career look dialog (both languages) no longer says the photo is added to the results email; it stays on the device unless shared. Printed results footer shows `aligned.website` instead of the `aligned.example` placeholder · the photo is never emailed (PRD FR-11.2) and the site has its real address.
 - 2026-11-29 · results · Letter tiles removed from the score bars; each row is the type name, score and bar · requested.
 - 2026-11-29 · results · Score graph grid: the single dashed ring is replaced by four solid rings and six spokes, like the earlier chart; how-to-read text says "outermost grid line" · requested.
 - 2026-11-29 · results · Score graph: corner names and scores removed (the bars carry them); emblems grow to `size-12` and name their type on hover, focus or tap. Square box, column `18rem` · requested.
