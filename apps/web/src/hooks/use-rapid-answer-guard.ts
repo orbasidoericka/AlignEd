@@ -61,7 +61,7 @@ export function useRapidAnswerGuard({
 
   /**
    * Call once when a statement is answered. Revisions (changing an answer
-   * already given, e.g. after Back) are deliberate and never count.
+   * already given, e.g. after Previous) are deliberate and never count.
    */
   const recordAnswer = useCallback(
     (options?: { isRevision?: boolean }): RapidAnswerEvent => {

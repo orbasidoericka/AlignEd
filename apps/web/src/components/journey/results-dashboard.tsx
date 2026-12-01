@@ -340,7 +340,7 @@ export function ResultsDashboard() {
 
         <p className="hidden text-center text-xs text-muted-foreground print:block">
           AlignEd results · generated {new Date().toLocaleDateString("en-PH")} ·
-          aligned.example
+          aligned.website
         </p>
       </div>
     </div>

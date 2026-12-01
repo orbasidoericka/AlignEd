@@ -67,8 +67,6 @@ interface QuestionNavigatorProps {
   panelClassName?: string;
   /** The QuestionGridToggle button, slotted beside the progress bar. */
   gridToggle?: React.ReactNode;
-  /** MilestoneCheer, hung under the strip without taking layout space. */
-  cheerSlot?: React.ReactNode;
 }
 
 interface QuestionGridToggleProps {
@@ -154,7 +152,6 @@ export function QuestionNavigator({
   progressClassName,
   panelClassName,
   gridToggle,
-  cheerSlot,
 }: QuestionNavigatorProps) {
   const listRef = useRef<HTMLOListElement>(null);
   const cells = useRef<(HTMLButtonElement | null)[]>([]);
@@ -216,7 +213,7 @@ export function QuestionNavigator({
   return (
     <>
       {/* Progress (PRD FR-3.3): count and percent stay in view; the bar is
-          the tracker. Value is answers recorded, so Back never lowers it. */}
+          the tracker. Value is answers recorded, so Previous never lowers it. */}
       <section
         aria-label="Assessment progress"
         className={cn("relative flex flex-col gap-2.5", progressClassName)}
@@ -290,8 +287,6 @@ export function QuestionNavigator({
             </div>
           )}
         </div>
-
-        {cheerSlot}
       </section>
 
       <section

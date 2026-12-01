@@ -18,6 +18,7 @@ import {
   AlertDialog,
   AlertDialogClose,
   AlertDialogContent,
+  AlertDialogCornerClose,
   AlertDialogDescription,
   AlertDialogFooter,
   AlertDialogHeader,
@@ -128,7 +129,9 @@ function RetakeDialog() {
         {t ? t.tooltip : "Retake assessment"}
       </IconTooltip>
       <AlertDialogContent lang={fil ? "fil" : undefined}>
-        <AlertDialogHeader>
+        {/* First in focus order, so the harmless control gets focus. */}
+        <AlertDialogCornerClose label={t ? t.close : "Close"} />
+        <AlertDialogHeader className="pr-10">
           <AlertDialogTitle>
             {t ? t.title : "Retake the assessment?"}
           </AlertDialogTitle>
@@ -139,11 +142,6 @@ function RetakeDialog() {
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogClose
-            render={<Button variant="outline" size="lg" />}
-          >
-            {t ? t.keep : "Keep my results"}
-          </AlertDialogClose>
           <AlertDialogClose
             render={
               <Button

@@ -164,7 +164,7 @@ describe("AssessmentRunner hardening", () => {
     render(<AssessmentRunner />);
     expect(statement(3)).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("button", { name: /Back/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Previous/ }));
     expect(statement(2)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Next/ })).toBeInTheDocument();
 
@@ -175,7 +175,7 @@ describe("AssessmentRunner hardening", () => {
     expect(statement(3)).toBeInTheDocument();
 
     // Next works too.
-    fireEvent.click(screen.getByRole("button", { name: /Back/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Previous/ }));
     fireEvent.click(screen.getByRole("button", { name: /Next/ }));
     expect(statement(3)).toBeInTheDocument();
   });

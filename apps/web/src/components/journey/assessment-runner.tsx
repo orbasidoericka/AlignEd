@@ -529,13 +529,6 @@ export function AssessmentRunner() {
               disabled={isBlocked}
             />
           }
-          cheerSlot={
-            <MilestoneCheer
-              answeredCount={answeredCount}
-              language={language}
-              suppressed={flagOpen && !allAnswered}
-            />
-          }
         />
 
         <div className="flex min-w-0 flex-col gap-5 lg:col-start-1 lg:row-start-2">
@@ -684,7 +677,7 @@ export function AssessmentRunner() {
             </AnimatePresence>
           </div>
 
-          <div className="flex min-h-11 items-center justify-between gap-3 pb-2">
+          <div className="relative flex min-h-11 items-center justify-between gap-3 pb-2">
             <Button
               variant="ghost"
               size="lg"
@@ -693,7 +686,7 @@ export function AssessmentRunner() {
               className={cn("h-11 rounded-full px-4", index === 0 && "invisible")}
             >
               <ArrowLeft className="size-4" />
-              Back
+              Previous
             </Button>
             {shownControl === "next" ? (
               <Button
@@ -728,6 +721,11 @@ export function AssessmentRunner() {
                 </span>
               </p>
             ) : null}
+            <MilestoneCheer
+              answeredCount={answeredCount}
+              language={language}
+              suppressed={flagOpen && !allAnswered}
+            />
           </div>
 
           {allAnswered && reviewing && (

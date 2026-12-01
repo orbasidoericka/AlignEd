@@ -3,7 +3,6 @@
 
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Sparkles } from "lucide-react";
 
 import {
   MILESTONE_CHEERS,
@@ -20,10 +19,10 @@ interface MilestoneCheerProps {
   suppressed?: boolean;
 }
 
-// A quiet pill under the progress bar at 25/50/75% answered. Absolutely
-// positioned by its parent slot so it can never push the statement, and each
-// milestone fires once per session: the rapid-answer guard clearing an answer
-// may dip the count back under a threshold, but the cheer never replays.
+// A quiet pill under the Previous / Skip row at 25/50/75% answered. Absolutely
+// positioned against that row so it never pushes anything, and each milestone
+// fires once per session: the rapid-answer guard clearing an answer may dip the
+// count back under a threshold, but the cheer never replays.
 export function MilestoneCheer({
   answeredCount,
   language,
@@ -65,19 +64,18 @@ export function MilestoneCheer({
     <div
       role="status"
       aria-atomic="true"
-      className="pointer-events-none absolute inset-x-0 top-full flex justify-center"
+      className="pointer-events-none absolute inset-x-0 top-full flex justify-center print:hidden"
     >
       <AnimatePresence>
         {cheer && !suppressed && (
           <motion.div
-            initial={{ opacity: 0, y: 4 }}
+            initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2, ease: "easeOut" }}
             lang={language === "fil" ? "fil" : undefined}
-            className="mt-2 flex items-center gap-1.5 rounded-full bg-card px-3.5 py-1.5 text-sm font-semibold text-stage-assessment-strong shadow-chip"
+            className="mt-1 rounded-full bg-stage-assessment px-3 py-2 text-center text-[0.8125rem] leading-5 font-bold text-balance text-stage-assessment-foreground shadow-chip sm:px-5 sm:text-sm"
           >
-            <Sparkles className="size-4 shrink-0" aria-hidden />
             {language === "fil" ? cheer.fil : cheer.en}
           </motion.div>
         )}

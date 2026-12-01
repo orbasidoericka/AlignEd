@@ -46,7 +46,11 @@ import {
   CAREER_LOOK_PROPS_FIL,
   CAREER_LOOK_TEXT_FIL,
 } from "@/lib/career-look/looks-fil";
-import { CAREER_LOOKS, type CareerLook } from "@/lib/career-look/looks";
+import {
+  CAREER_LOOK_DESCRIPTION_EN,
+  CAREER_LOOKS,
+  type CareerLook,
+} from "@/lib/career-look/looks";
 import { RIASEC_PATHWAYS } from "@/lib/riasec/career-pathways";
 import { PATHWAY_NAME_FIL } from "@/lib/riasec/career-pathways-fil";
 import { TraitEmblem } from "@/components/riasec/trait-emblem";
@@ -58,7 +62,7 @@ import { cn } from "@/lib/utils";
 // camera feed and face tracking stay entirely on the device. Nothing is
 // recorded or uploaded; a photo exists only if the student takes one, as a
 // local file they choose to save or share, and it leaves the device only
-// if they email their results with it attached.
+// if they share it.
 //
 // MediaPipe (~3.7 MB face model + WASM, self-hosted under /mediapipe) is
 // imported only once the dialog opens, so the results page pays nothing for
@@ -134,9 +138,7 @@ export function CareerLookDialog({
         <DialogHeader>
           <DialogTitle>{fil ? t.dialogTitle : "Your career look"}</DialogTitle>
           <DialogDescription>
-            {fil
-              ? t.dialogDescription
-              : "Each letter of your code has its own look. Your camera stays on this device. A photo you take is added to your results email."}
+            {fil ? t.dialogDescription : CAREER_LOOK_DESCRIPTION_EN}
           </DialogDescription>
         </DialogHeader>
         {code.length > 1 && (

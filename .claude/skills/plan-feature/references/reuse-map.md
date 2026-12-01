@@ -26,9 +26,9 @@ Snapshot of `apps/web/src` (2026-10-27). May be stale: verify with Grep/Glob bef
 - `riasec/validate-results.ts`: isRecord, parseAge, parseTakenOn, validateScoredResults (server-side payload validation)
 - `riasec/letter-chip-styles.ts`: per-letter token styles (letterChip, letterWash, letterVar, letterBorder, letterArtStyle)
 - `saved-results/`: repository (saveResult, getResult, deleteResult, listResults, purgeExpired, fromRow), client (saveResults, loadSavedResult, deleteSavedResult), results-id (generate/is/normalize), summary (summarize, for admin aggregates), ip-limiter (callerKey, createWindowLimiter), admin-access (isAdminToken)
-- `results-email/`: email-content (validateRequest, normalizeEmail, parsePhoto, buildResultsEmail, RATE_LIMITS), rate-limiter (createRateLimiter), send-results-email
+- `results-email/`: email-content (validateRequest, normalizeEmail, buildResultsEmail, RATE_LIMITS), rate-limiter (createRateLimiter), send-results-email
 - `results-pdf/`: build/render/download-results-pdf, password (resultsPdfPassword, resultsTakenOn), logo
-- `career-look/`: looks (CAREER_LOOKS), face-anchor (face/pose math), photo-store (useCareerLookPhoto, photoToBase64; photo client-only)
+- `career-look/`: looks (CAREER_LOOKS), face-anchor (face/pose math), hand-signs, effects; the photo stays on the device and is never emailed
 - `sound/`: sound-manager (SOUNDS, playSound, preloadSounds, stopAllSounds), sound-preference (useSoundEnabled, get/setSoundEnabled)
 - `supabase/`: admin.ts (createSupabaseAdminClient, service role, server only), client.ts (browser)
 - `utils.ts` cn · `scroll-to-section.ts` scrollToSection · `seeded-random.ts` seededRandom
