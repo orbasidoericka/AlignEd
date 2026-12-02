@@ -23,8 +23,11 @@ interface MilestoneCheerProps {
 }
 
 // Hexi's chat bubble at 25/50/75% answered. Rendered inside the Hexi wrapper
-// and absolutely positioned over the "..." thought bubble drawn in hexi.svg, so
-// Hexi's thought turns into speech. Each milestone fires once per session: the
+// and absolutely positioned where hexi.svg draws its "..." thought bubble, so
+// Hexi's thought turns into speech. While it shows, the wrapper's
+// data-speaking flag makes AssessmentRunner crossfade Hexi to hexi-talk.svg,
+// which has no thought bubble, sparkles or hop to move under the words, and
+// back again as the bubble fades. Each milestone fires once per session: the
 // rapid-answer guard clearing an answer may dip the count back under a
 // threshold, but the cheer never replays.
 export function MilestoneCheer({
@@ -80,14 +83,18 @@ export function MilestoneCheer({
     [],
   );
 
+  const speaking = cheer !== null && !suppressed;
+
   return (
     // Always mounted so the cheer is announced politely when it appears; it
     // queues behind the focused statement rather than interrupting it. Sits at
     // Hexi's head, to the right, where the SVG draws its "..." bubble. w-max so
-    // the narrow Hexi wrapper does not squeeze the bubble.
+    // the narrow Hexi wrapper does not squeeze the bubble. data-speaking drops
+    // as the exit starts, so Hexi turns back while the bubble fades.
     <div
       role="status"
       aria-atomic="true"
+      data-speaking={speaking || undefined}
       className="pointer-events-none absolute top-[25%] left-[70%] w-max -translate-y-1/2 print:hidden"
     >
       <AnimatePresence>
@@ -95,7 +102,8 @@ export function MilestoneCheer({
           <motion.div
             initial={{ opacity: 0, scale: 0.6 }}
             animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0 }}
+            // Matches Hexi's 200ms crossfade back to its idle loop.
+            exit={{ opacity: 0, transition: { duration: 0.2 } }}
             transition={{ type: "spring", stiffness: 420, damping: 24 }}
             style={{ transformOrigin: "left center" }}
             lang={language === "fil" ? "fil" : undefined}

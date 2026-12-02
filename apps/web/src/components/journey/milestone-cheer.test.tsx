@@ -121,6 +121,30 @@ describe("MilestoneCheer", () => {
     expect(screen.getByRole("status")).toBeEmptyDOMElement();
   });
 
+  it("flags Hexi as speaking for the whole bubble, typing included", () => {
+    const { rerender } = render(
+      <MilestoneCheer answeredCount={10} language="en" />,
+    );
+    const status = screen.getByRole("status");
+    expect(status).not.toHaveAttribute("data-speaking");
+
+    rerender(<MilestoneCheer answeredCount={11} language="en" />);
+    expect(status).toHaveAttribute("data-speaking");
+    finishTyping();
+    expect(status).toHaveAttribute("data-speaking");
+
+    act(() => vi.advanceTimersByTime(VISIBLE_MS));
+    expect(status).not.toHaveAttribute("data-speaking");
+  });
+
+  it("never flags Hexi as speaking while suppressed", () => {
+    const { rerender } = render(
+      <MilestoneCheer answeredCount={10} language="en" />,
+    );
+    rerender(<MilestoneCheer answeredCount={11} language="en" suppressed />);
+    expect(screen.getByRole("status")).not.toHaveAttribute("data-speaking");
+  });
+
   it("renders nothing while suppressed", () => {
     const { rerender } = render(
       <MilestoneCheer answeredCount={10} language="en" />,

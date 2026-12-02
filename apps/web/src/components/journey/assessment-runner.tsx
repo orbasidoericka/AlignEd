@@ -743,9 +743,14 @@ export function AssessmentRunner() {
           screen with a mouse it parks in the dead space at the lower left
           instead. A plain image tag: the file animates itself and respects
           reduced motion. The wrapper also holds Hexi's milestone chat bubble,
-          so it is not aria-hidden: the bubble is the cheer's live region. */}
+          so it is not aria-hidden: the bubble is the cheer's live region.
+          While the bubble speaks (its data-speaking flag), Hexi crossfades in
+          200ms to hexi-talk.svg, the same body with no thought bubble,
+          sparkles or hop, so nothing animates under the words; it fades back
+          as the bubble leaves. The talk image stays mounted so it is loaded
+          before the first cheer, and invisible (not painted) while idle. */}
       <div aria-hidden className="grow-3" />
-      <div className="pointer-events-none relative -z-10 shrink-0 self-center select-none lg:pointer-fine:absolute lg:pointer-fine:bottom-0 lg:pointer-fine:left-0 print:hidden">
+      <div className="group/hexi pointer-events-none relative -z-10 shrink-0 self-center select-none lg:pointer-fine:absolute lg:pointer-fine:bottom-0 lg:pointer-fine:left-0 print:hidden">
         {/* eslint-disable-next-line @next/next/no-img-element -- the optimizer
             cannot serve SVG without dangerouslyAllowSVG, and this one has to
             keep its animation. */}
@@ -755,7 +760,16 @@ export function AssessmentRunner() {
           aria-hidden
           width={800}
           height={600}
-          className="block h-[clamp(6rem,calc(100svh-37.5rem),10rem)] w-auto sm:h-[clamp(7rem,22svh,15rem)] lg:pointer-fine:h-auto lg:pointer-fine:w-72 xl:pointer-fine:w-96"
+          className="block h-[clamp(6rem,calc(100svh-37.5rem),10rem)] w-auto transition-[opacity,visibility] duration-200 ease-out motion-reduce:transition-none sm:h-[clamp(7rem,22svh,15rem)] lg:pointer-fine:h-auto lg:pointer-fine:w-72 xl:pointer-fine:w-96 group-has-[[data-speaking]]/hexi:invisible group-has-[[data-speaking]]/hexi:opacity-0"
+        />
+        {/* eslint-disable-next-line @next/next/no-img-element -- as above. */}
+        <img
+          src="/hexi-talk.svg"
+          alt=""
+          aria-hidden
+          width={800}
+          height={600}
+          className="invisible absolute inset-0 size-full opacity-0 transition-[opacity,visibility] duration-200 ease-out motion-reduce:transition-none group-has-[[data-speaking]]/hexi:visible group-has-[[data-speaking]]/hexi:opacity-100"
         />
         <MilestoneCheer
           answeredCount={answeredCount}

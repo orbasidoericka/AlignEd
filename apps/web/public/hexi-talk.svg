@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">
+<!-- AlignEd "Hexi", talking: shown in place of hexi.svg while the assessment's milestone chat bubble is up. Same body and box as hexi.svg so the crossfade never jumps; no thought bubble, idea star, sparkles or hop, so nothing moves under or around the chat bubble. Seamless loops only, no entrance beat: the image stays mounted and can be revealed at any phase. -->
+<style>
+.bob{animation:bob 1.2s ease-in-out infinite}
+.lean{transform:rotate(2deg);transform-origin:400px 520px}
+.shadow{animation:shadow 1.2s ease-in-out infinite;transform-origin:400px 540px}
+.arm-r{transform:rotate(-18deg);transform-origin:560px 366px}
+.arm-l{animation:wave 1.6s ease-in-out infinite;transform-origin:240px 366px}
+.blink{animation:blink 3.2s linear infinite;transform-origin:400px 330px}
+.mouth{animation:talk 1.2s ease-in-out infinite;transform-origin:400px 370px}
+.fl{animation:float 6s ease-in-out infinite}.f1{animation-delay:-2s}.f2{animation-delay:-4s}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes shadow{0%,100%{transform:scale(1)}50%{transform:scale(.96)}}
+@keyframes wave{0%,100%{transform:rotate(140deg)}50%{transform:rotate(118deg)}}
+@keyframes blink{0%,46%,54%,100%{transform:scaleY(1)}50%{transform:scaleY(.08)}}
+@keyframes talk{0%,100%{transform:scaleY(.4)}18%{transform:scaleY(1)}34%{transform:scaleY(.55)}52%{transform:scaleY(.95)}70%{transform:scaleY(.35)}84%{transform:scaleY(.8)}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+@media (prefers-reduced-motion: reduce){*{animation:none!important}.mouth{transform:scaleY(.7)}.arm-l{transform:rotate(130deg)}}
+</style>
+<path class="fl f0" d="M144.8,153.0 Q150.0,150.0 155.2,153.0 L162.1,157.0 Q167.3,160.0 167.3,166.0 L167.3,174.0 Q167.3,180.0 162.1,183.0 L155.2,187.0 Q150.0,190.0 144.8,187.0 L137.9,183.0 Q132.7,180.0 132.7,174.0 L132.7,166.0 Q132.7,160.0 137.9,157.0 Z" fill="#5a8fd0" opacity=".9"/><path class="fl f1" d="M655.8,506.4 Q660.0,504.0 664.2,506.4 L669.7,509.6 Q673.9,512.0 673.9,516.8 L673.9,523.2 Q673.9,528.0 669.7,530.4 L664.2,533.6 Q660.0,536.0 655.8,533.6 L650.3,530.4 Q646.1,528.0 646.1,523.2 L646.1,516.8 Q646.1,512.0 650.3,509.6 Z" fill="#5a8fd0" opacity=".9"/><path class="fl f2" d="M116.9,489.8 Q120.0,488.0 123.1,489.8 L127.3,492.2 Q130.4,494.0 130.4,497.6 L130.4,502.4 Q130.4,506.0 127.3,507.8 L123.1,510.2 Q120.0,512.0 116.9,510.2 L112.7,507.8 Q109.6,506.0 109.6,502.4 L109.6,497.6 Q109.6,494.0 112.7,492.2 Z" fill="#ffffff" opacity=".9"/>
+<ellipse class="shadow" cx="400" cy="540" rx="150" ry="16" fill="#3f78bd" opacity=".25"/>
+<g class="bob"><g class="lean">
+<ellipse cx="350" cy="506" rx="38" ry="20" fill="#3f78bd"/><ellipse cx="450" cy="506" rx="38" ry="20" fill="#3f78bd"/>
+<g class="arm-l"><rect x="223" y="356" width="34" height="96" rx="17" fill="#3f78bd"/><circle cx="240" cy="454" r="24" fill="#5a8fd0"/></g>
+<path d="M360.2,191.0 Q400.0,168.0 439.8,191.0 L509.1,231.0 Q549.0,254.0 549.0,300.0 L549.0,380.0 Q549.0,426.0 509.1,449.0 L439.8,489.0 Q400.0,512.0 360.2,489.0 L290.9,449.0 Q251.0,426.0 251.0,380.0 L251.0,300.0 Q251.0,254.0 290.9,231.0 Z" fill="#3f78bd"/><path d="M360.2,181.0 Q400.0,158.0 439.8,181.0 L509.1,221.0 Q549.0,244.0 549.0,290.0 L549.0,370.0 Q549.0,416.0 509.1,439.0 L439.8,479.0 Q400.0,502.0 360.2,479.0 L290.9,439.0 Q251.0,416.0 251.0,370.0 L251.0,290.0 Q251.0,244.0 290.9,221.0 Z" fill="#78aae2"/><path d="M368.8,202.0 Q400.0,184.0 431.2,202.0 L495.3,239.0 Q526.4,257.0 526.4,293.0 L526.4,367.0 Q526.4,403.0 495.3,421.0 L431.2,458.0 Q400.0,476.0 368.8,458.0 L304.7,421.0 Q273.6,403.0 273.6,367.0 L273.6,293.0 Q273.6,257.0 304.7,239.0 Z" fill="none" stroke="#ffffff" stroke-opacity=".45" stroke-width="6"/><path d="M300,232 Q330,206 370,196" stroke="#a9cbf2" stroke-width="14" fill="none" stroke-linecap="round"/><circle cx="290" cy="256" r="7" fill="#a9cbf2"/>
+<ellipse cx="318" cy="378" rx="22" ry="13" fill="#f7a284" opacity=".7"/><ellipse cx="482" cy="378" rx="22" ry="13" fill="#f7a284" opacity=".7"/>
+<g class="blink"><ellipse cx="356" cy="330" rx="17" ry="22" fill="#0d192f"/><ellipse cx="444" cy="330" rx="17" ry="22" fill="#0d192f"/><circle cx="362" cy="320" r="6" fill="#ffffff"/><circle cx="450" cy="320" r="6" fill="#ffffff"/></g>
+<path d="M332,288 Q352,276 372,282" stroke="#0d192f" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M428,282 Q448,276 468,288" stroke="#0d192f" stroke-width="7" fill="none" stroke-linecap="round"/>
+<g class="mouth"><path d="M362,370 Q400,372 438,370 Q434,420 400,422 Q366,420 362,370Z" fill="#0d192f"/><path d="M376,404 Q400,390 424,404 Q412,418 400,418 Q388,418 376,404Z" fill="#e8737a"/></g>
+<g class="arm-r"><rect x="543" y="356" width="34" height="96" rx="17" fill="#3f78bd"/><circle cx="560" cy="454" r="24" fill="#5a8fd0"/></g>
+</g></g>
+</svg>
