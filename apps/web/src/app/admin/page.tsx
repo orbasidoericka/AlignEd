@@ -32,16 +32,12 @@ import {
   type RiasecLetter,
 } from "@/lib/riasec/types";
 import { hasAdminSession } from "@/lib/saved-results/admin-session";
-import {
-  listResults,
-  purgeExpired,
-  type SavedResult,
-} from "@/lib/saved-results/repository";
+import { loadAdminResults } from "@/lib/saved-results/admin-results";
+import { purgeExpired, type SavedResult } from "@/lib/saved-results/repository";
 import {
   adminHref,
   manilaToday,
   parsePeriod,
-  periodKey,
   periodLabel,
   periodPhrase,
   withinPeriod,
@@ -96,10 +92,12 @@ export default async function AdminPage({
   // The session is checked above, before anything is sent, so a visitor
   // without one never gets a byte of the dashboard. That is also why this is
   // a Suspense boundary and not a loading.tsx: a loading.tsx would stream
-  // this page's frame before the check. Keyed so that changing grade or
-  // period shows the placeholder at once.
+  // this page's frame before the check. Not keyed: the rows are cached, so a
+  // grade or period change renders in a blink, and the current dashboard stays
+  // up meanwhile (the picker shows a spinner) instead of flashing the skeleton.
+  // The skeleton is for the first load only.
   return (
-    <Suspense key={`${gradeFilter ?? "all"}-${periodKey(period)}`} fallback={<AdminLoading />}>
+    <Suspense fallback={<AdminLoading />}>
       <AdminDashboard gradeFilter={gradeFilter} period={period} />
     </Suspense>
   );
@@ -150,7 +148,7 @@ async function AdminDashboard({
     }),
   );
   try {
-    loaded = await listResults(db, SUMMARY_LIMIT);
+    loaded = await loadAdminResults(SUMMARY_LIMIT);
   } catch (error) {
     console.error("admin: could not load saved results:", error);
     return (

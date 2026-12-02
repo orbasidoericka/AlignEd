@@ -602,6 +602,56 @@
   animation: glow-breathe 4s ease-in-out infinite;
 }
 
+/* Hexi's typing dots (components/journey/milestone-cheer.tsx): each dot rises
+   from dim to full and back, a finite run that fits the 700ms typing beat.
+   Opacity only, never infinite. */
+@keyframes typing-dot {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@utility animate-typing-dot {
+  opacity: 0.35;
+  animation: typing-dot 450ms ease-in-out 1 both;
+}
+
+/* Arrival flash (lib/scroll-to-section.ts): a `data-flash` target lights up in
+   its own --flash colour while `data-flashing` is set, so a hero dock click
+   shows which trait row it landed on. A one-shot: only opacity changes, the
+   wash sits behind the text (z-index -1 inside an isolated row) so contrast is
+   untouched, and the 25%/35% alphas match the rows' hover wash. Held by a
+   timer rather than a keyframe, so reduced motion still shows it, just without
+   the fade. */
+[data-flash] {
+  position: relative;
+  isolation: isolate;
+}
+
+[data-flash]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0;
+  background-color: color-mix(in srgb, var(--flash) 25%, transparent);
+  box-shadow: inset 0 0 28px color-mix(in srgb, var(--flash) 60%, transparent);
+  transition: opacity 400ms ease-out;
+}
+
+.dark [data-flash]::before {
+  background-color: color-mix(in srgb, var(--flash) 35%, transparent);
+}
+
+[data-flash][data-flashing="true"]::before {
+  opacity: 1;
+}
+
 /* Aurora Background (components/aceternity/aurora-background.tsx): a soft
    pastel field drifts behind the Profile Setup form. One blurred layer rather than upstream's two blended ones: half the paint
    cost, and the second layer was invisible under this palette anyway.

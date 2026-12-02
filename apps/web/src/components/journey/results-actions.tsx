@@ -18,6 +18,7 @@ import {
   AlertDialog,
   AlertDialogClose,
   AlertDialogContent,
+  AlertDialogCornerClose,
   AlertDialogDescription,
   AlertDialogFooter,
   AlertDialogHeader,
@@ -72,8 +73,10 @@ const iconTrigger = (
 );
 
 // Keepsake actions (PRD FR-8, FR-12) as icon-only buttons beside the career
-// look: password-protected PDF, email, share, and retake. The label is the accessible
+// look: password-protected PDF, email, and share. The label is the accessible
 // name and the tooltip, so nothing is lost by dropping the visible text.
+// Retake lives in the site navbar instead (RetakeDialog below), the same spot
+// as Start over during the quiz.
 export function ResultsKeepsakeActions() {
   return (
     <TooltipProvider>
@@ -81,11 +84,19 @@ export function ResultsKeepsakeActions() {
         <DownloadPdfDialog />
         <EmailResultsDialog />
         <ShareResultsDialog />
-        <RetakeDialog />
       </div>
     </TooltipProvider>
   );
 }
+
+// The navbar's quiet icon button, matching Start over in the Focus Mode bar.
+const navTrigger = (
+  <Button
+    variant="ghost"
+    size="icon"
+    className="text-muted-foreground hover:text-foreground"
+  />
+);
 
 function IconTooltip({
   trigger,
@@ -102,7 +113,9 @@ function IconTooltip({
   );
 }
 
-function RetakeDialog() {
+// Retake from the results navbar. Needs a TooltipProvider above it (the site
+// header has one).
+export function RetakeDialog() {
   const router = useRouter();
   const reset = useAssessmentStore((state) => state.reset);
   const fil = useAssessmentStore((state) => state.language) === "fil";
@@ -118,17 +131,19 @@ function RetakeDialog() {
       <IconTooltip
         trigger={
           <AlertDialogTrigger
-            render={iconTrigger}
+            render={navTrigger}
             aria-label="Retake assessment"
           >
-            <RotateCcwIcon className="size-5" aria-hidden />
+            <RotateCcwIcon className="size-4" aria-hidden />
           </AlertDialogTrigger>
         }
       >
         {t ? t.tooltip : "Retake assessment"}
       </IconTooltip>
       <AlertDialogContent lang={fil ? "fil" : undefined}>
-        <AlertDialogHeader>
+        {/* First in focus order, so the harmless control gets focus. */}
+        <AlertDialogCornerClose label={t ? t.close : "Close"} />
+        <AlertDialogHeader className="pr-10">
           <AlertDialogTitle>
             {t ? t.title : "Retake the assessment?"}
           </AlertDialogTitle>
@@ -139,11 +154,6 @@ function RetakeDialog() {
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogClose
-            render={<Button variant="outline" size="lg" />}
-          >
-            {t ? t.keep : "Keep my results"}
-          </AlertDialogClose>
           <AlertDialogClose
             render={
               <Button

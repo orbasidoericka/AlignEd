@@ -1,6 +1,7 @@
 // Copyright (c) 2026 EdTech. All rights reserved.
 
 import type { Metadata } from "next";
+import type { CSSProperties } from "react";
 import {
   ClipboardPen,
   Clock,
@@ -24,7 +25,7 @@ import { HollandTheory } from "@/components/blocks/holland-theory";
 import { TestsTaken } from "@/components/blocks/tests-taken";
 import { HeroCta } from "@/components/journey/hero-cta";
 import { RIASEC_PATHWAYS } from "@/lib/riasec/career-pathways";
-import { letterHoverWash } from "@/lib/riasec/letter-chip-styles";
+import { letterHoverWash, letterVar } from "@/lib/riasec/letter-chip-styles";
 import { SCORING_NOTICE_EN } from "@/lib/riasec/scoring-notice";
 import { ScoringExample } from "@/components/riasec/scoring-example";
 import { TraitEmblem } from "@/components/riasec/trait-emblem";
@@ -341,6 +342,9 @@ export default function HomePage() {
               <div
                 key={trait.letter}
                 id={traitAnchor(trait.letter)}
+                // Opt in to the arrival flash after a hero dock click.
+                data-flash
+                style={{ "--flash": letterVar(trait.letter) } as CSSProperties}
                 className={cn(
                   // Target of the hero dock; clears the sticky header.
                   "scroll-mt-28 outline-none",
@@ -362,7 +366,7 @@ export default function HomePage() {
                 <dt className="flex items-center gap-3">
                   <TraitEmblem
                     letter={trait.letter}
-                    className="size-10 transition-transform duration-300 group-hover:scale-110"
+                    className="size-10 transition-transform duration-300 group-hover:scale-110 group-data-[flashing=true]:scale-110"
                   />
                   <span className="font-heading text-lg font-bold text-foreground">
                     {trait.name}

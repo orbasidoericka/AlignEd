@@ -67,8 +67,6 @@ interface QuestionNavigatorProps {
   panelClassName?: string;
   /** The QuestionGridToggle button, slotted beside the progress bar. */
   gridToggle?: React.ReactNode;
-  /** MilestoneCheer, hung under the strip without taking layout space. */
-  cheerSlot?: React.ReactNode;
 }
 
 interface QuestionGridToggleProps {
@@ -154,7 +152,6 @@ export function QuestionNavigator({
   progressClassName,
   panelClassName,
   gridToggle,
-  cheerSlot,
 }: QuestionNavigatorProps) {
   const listRef = useRef<HTMLOListElement>(null);
   const cells = useRef<(HTMLButtonElement | null)[]>([]);
@@ -216,7 +213,7 @@ export function QuestionNavigator({
   return (
     <>
       {/* Progress (PRD FR-3.3): count and percent stay in view; the bar is
-          the tracker. Value is answers recorded, so Back never lowers it. */}
+          the tracker. Value is answers recorded, so Previous never lowers it. */}
       <section
         aria-label="Assessment progress"
         className={cn("relative flex flex-col gap-2.5", progressClassName)}
@@ -290,8 +287,6 @@ export function QuestionNavigator({
             </div>
           )}
         </div>
-
-        {cheerSlot}
       </section>
 
       <section
@@ -360,11 +355,11 @@ export function QuestionNavigator({
                         "border border-border bg-card text-muted-foreground hover:bg-accent hover:text-accent-foreground",
                       state === "answered" &&
                         "border-2 border-success-strong bg-secondary/60 text-secondary-foreground hover:bg-secondary",
-                      // Current: soft mustard tint, not a bright fill, so the
-                      // marker reads as a calm highlight next to Answered's own
-                      // soft-green treatment (5.9:1 light, 12:1 dark).
+                      // Current: pale blue tint (the Assessment stage's own
+                      // soft/strong pair), not a bright fill, so the marker
+                      // reads as a calm highlight next to Answered's soft green.
                       current &&
-                        "border-2 border-stage-profile-strong bg-stage-profile-soft text-stage-profile-strong hover:bg-stage-profile-soft/70",
+                        "border-2 border-stage-assessment-strong bg-stage-assessment-soft text-stage-assessment-strong hover:bg-stage-assessment-soft/70",
                     )}
                   >
                     {i + 1}
@@ -389,7 +384,7 @@ export function QuestionNavigator({
           <li className="flex items-center gap-1.5">
             <span
               aria-hidden
-              className="size-4 rounded-[5px] border-2 border-stage-profile-strong bg-stage-profile-soft"
+              className="size-4 rounded-[5px] border-2 border-stage-assessment-strong bg-stage-assessment-soft"
             />
             Current
           </li>

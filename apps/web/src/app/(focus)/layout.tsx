@@ -13,7 +13,7 @@ export default function FocusLayout({
     <>
       <FocusBar />
       <main className="flex flex-1 flex-col">{children}</main>
-      {/* Quiz warnings (rapid answers). Top so it never covers Back. */}
+      {/* Quiz warnings (rapid answers). Top so it never covers Previous. */}
       <Toaster
         position="top-center"
         offset={{ top: 72 }}

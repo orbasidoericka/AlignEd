@@ -34,6 +34,7 @@ import {
   SHS_STRANDS,
   STRAND_OTHER,
   STRAND_OTHER_MAX_LENGTH,
+  sanitizeStrandOther,
   isValidAge,
   sanitizeNickname,
 } from "@/lib/riasec/types";
@@ -349,10 +350,7 @@ export function ProfileForm() {
                 maxLength={STRAND_OTHER_MAX_LENGTH}
                 onChange={(event) =>
                   setProfile({
-                    strandOther: event.target.value.slice(
-                      0,
-                      STRAND_OTHER_MAX_LENGTH,
-                    ),
+                    strandOther: sanitizeStrandOther(event.target.value),
                   })
                 }
                 autoComplete="off"

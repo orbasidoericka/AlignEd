@@ -85,7 +85,7 @@ like one continuous corridor, not a form then a quiz.
   the answer is a Yes/No pair as two large tappable cards (stacked on phones,
   side by side from tablets up)
   (shadcn `RadioGroup` restyled, thumb-sized, emoji-anchored). Tapping either
-  one advances on its own — there is no Next button — and a quiet `Back`
+  one advances on its own — there is no Next button — and a quiet `Previous`
   returns to the previous statement with its answer still selected.
 - Milestones: every 25%, a beat — MagicUI `BlurFade` interstitial ("You're
   halfway. Most students never get this far.").

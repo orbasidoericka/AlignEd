@@ -73,7 +73,7 @@ export const RESULTS_ACTIONS_TEXT_FIL = {
     title: "Kunin ulit ang assessment?",
     description:
       "Nililinis nito ang iyong profile, mga sagot, at kasalukuyang resulta. Magsisimula ka ulit mula sa profile setup. I-save muna ang iyong PDF kung gusto mong magtago ng kopya.",
-    keep: "Panatilihin ang aking resulta",
+    close: "Isara",
     confirm: "Linisin at kunin ulit",
   },
   share: {

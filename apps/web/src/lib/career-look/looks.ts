@@ -40,6 +40,10 @@ export interface CareerLook {
   usesBody?: boolean;
 }
 
+// The camera dialog's intro. The photo is never emailed (PRD FR-11.2).
+export const CAREER_LOOK_DESCRIPTION_EN =
+  "Each letter of your code has its own look. Your camera stays on this device, and so does your photo unless you share it.";
+
 // ---------------------------------------------------------------------------
 // Shared bits
 

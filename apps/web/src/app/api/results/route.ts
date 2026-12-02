@@ -10,6 +10,7 @@ import {
   validateScoredResults,
 } from "@/lib/riasec/validate-results";
 import { callerKey, createWindowLimiter } from "@/lib/saved-results/ip-limiter";
+import { SAVED_RESULTS_TAG } from "@/lib/saved-results/admin-results";
 import { saveResult } from "@/lib/saved-results/repository";
 import { bumpCounter, TESTS_TAKEN } from "@/lib/site-counters/repository";
 import { TESTS_TAKEN_TAG } from "@/lib/site-counters/tests-taken";
@@ -66,11 +67,24 @@ export async function POST(request: Request) {
 
   try {
     const resultsId = await saveResult(db, { ...checked.value, age, strand });
+    expireAdminCache();
     await countTestTaken(db);
     return Response.json({ resultsId });
   } catch (error) {
     console.error("results: could not save:", errorCode(error));
     return Response.json({ error: "failed" }, { status: 502 });
+  }
+}
+
+// The admin dashboard caches its rows (admin-results.ts); expire them now so a
+// new result shows on its next load rather than after the minute runs out.
+// Swallows failures for the same reason as the counter below: the result is
+// already stored, and a stale admin minute is not worth a failed save.
+function expireAdminCache(): void {
+  try {
+    revalidateTag(SAVED_RESULTS_TAG, { expire: 0 });
+  } catch (error) {
+    console.error("results: could not expire the admin cache:", errorCode(error));
   }
 }
 

@@ -529,13 +529,6 @@ export function AssessmentRunner() {
               disabled={isBlocked}
             />
           }
-          cheerSlot={
-            <MilestoneCheer
-              answeredCount={answeredCount}
-              language={language}
-              suppressed={flagOpen && !allAnswered}
-            />
-          }
         />
 
         <div className="flex min-w-0 flex-col gap-5 lg:col-start-1 lg:row-start-2">
@@ -684,7 +677,7 @@ export function AssessmentRunner() {
             </AnimatePresence>
           </div>
 
-          <div className="flex min-h-11 items-center justify-between gap-3 pb-2">
+          <div className="relative flex min-h-11 items-center justify-between gap-3 pb-2">
             <Button
               variant="ghost"
               size="lg"
@@ -693,7 +686,7 @@ export function AssessmentRunner() {
               className={cn("h-11 rounded-full px-4", index === 0 && "invisible")}
             >
               <ArrowLeft className="size-4" />
-              Back
+              Previous
             </Button>
             {shownControl === "next" ? (
               <Button
@@ -749,19 +742,27 @@ export function AssessmentRunner() {
           lifts it off the bottom edge only when there is room. On a large
           screen with a mouse it parks in the dead space at the lower left
           instead. A plain image tag: the file animates itself and respects
-          reduced motion. */}
+          reduced motion. The wrapper also holds Hexi's milestone chat bubble,
+          so it is not aria-hidden: the bubble is the cheer's live region. */}
       <div aria-hidden className="grow-3" />
-      {/* eslint-disable-next-line @next/next/no-img-element -- the optimizer
-          cannot serve SVG without dangerouslyAllowSVG, and this one has to
-          keep its animation. */}
-      <img
-        src="/hexi.svg"
-        alt=""
-        aria-hidden
-        width={800}
-        height={600}
-        className="pointer-events-none -z-10 h-[clamp(6rem,calc(100svh-37.5rem),10rem)] w-auto shrink-0 self-center select-none sm:h-[clamp(7rem,22svh,15rem)] lg:pointer-fine:absolute lg:pointer-fine:bottom-0 lg:pointer-fine:left-0 lg:pointer-fine:h-auto lg:pointer-fine:w-72 xl:pointer-fine:w-96 print:hidden"
-      />
+      <div className="pointer-events-none relative -z-10 shrink-0 self-center select-none lg:pointer-fine:absolute lg:pointer-fine:bottom-0 lg:pointer-fine:left-0 print:hidden">
+        {/* eslint-disable-next-line @next/next/no-img-element -- the optimizer
+            cannot serve SVG without dangerouslyAllowSVG, and this one has to
+            keep its animation. */}
+        <img
+          src="/hexi.svg"
+          alt=""
+          aria-hidden
+          width={800}
+          height={600}
+          className="block h-[clamp(6rem,calc(100svh-37.5rem),10rem)] w-auto sm:h-[clamp(7rem,22svh,15rem)] lg:pointer-fine:h-auto lg:pointer-fine:w-72 xl:pointer-fine:w-96"
+        />
+        <MilestoneCheer
+          answeredCount={answeredCount}
+          language={language}
+          suppressed={flagOpen && !allAnswered}
+        />
+      </div>
       <div aria-hidden className="grow-2" />
     </div>
   );
