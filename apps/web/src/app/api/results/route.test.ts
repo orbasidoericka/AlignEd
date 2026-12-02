@@ -7,6 +7,12 @@ const createSupabaseAdminClient = vi.fn();
 vi.mock("@/lib/saved-results/repository", () => ({ saveResult }));
 vi.mock("@/lib/supabase/admin", () => ({ createSupabaseAdminClient }));
 
+const revalidateTag = vi.hoisted(() => vi.fn());
+vi.mock("next/cache", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("next/cache")>()),
+  revalidateTag,
+}));
+
 const results = {
   gradeLevel: "11",
   takenOn: "2026-09-30",
@@ -58,6 +64,22 @@ describe("/api/results", () => {
       {},
       { ...results, age: 16, strand: "Sports" },
     );
+  });
+
+  it("expires the admin dashboard's cached rows after a save", async () => {
+    const { POST } = await load();
+    await POST(request("POST", "/api/results", results));
+    expect(revalidateTag).toHaveBeenCalledWith("saved-results", { expire: 0 });
+  });
+
+  it("still answers 200 when expiring the admin cache fails", async () => {
+    revalidateTag.mockImplementation(() => {
+      throw new Error("no store");
+    });
+    const { POST } = await load();
+    const response = await POST(request("POST", "/api/results", results));
+    expect(response.status).toBe(200);
+    revalidateTag.mockReset();
   });
 
   it("saves the word Others as a strand, never typed text", async () => {

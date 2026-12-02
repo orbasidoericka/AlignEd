@@ -21,7 +21,7 @@ Anonymous RIASEC career guidance for PH Senior High (Grade 11–12) students. Mo
 - Edit the doc body so it states current truth, then add one line at the top of that doc's `## Changelog` (create the section if missing): `- YYYY-MM-DD · area · what changed · why`. Newest first, absolute dates.
 - Log behaviour/contract changes only. Skip pure refactors, typo fixes, test-only changes.
 - New area (e.g. data pipeline, deploy) outgrowing these docs → new `docs/<AREA>.md` with same Changelog format, then add a row here.
-- Framework: Next.js 16.2.5 is NOT Next 15. Read `node_modules/next/dist/docs/` + `docs/Next16_Delta_Notes.md` first. Middleware = `proxy.ts`. Caching: Cache Components exists but is off here (`cacheComponents` unset); the one cached read uses `unstable_cache`.
+- Framework: Next.js 16.2.5 is NOT Next 15. Read `node_modules/next/dist/docs/` + `docs/Next16_Delta_Notes.md` first. Middleware = `proxy.ts`. Caching: Cache Components exists but is off here (`cacheComponents` unset); cached reads (landing tally, admin rows) use `unstable_cache`.
 - Code is the plan of record. When a doc and code disagree, code wins: fix the doc (and log it), or ask if the code looks like the bug.
 
 ## Layout
@@ -35,7 +35,7 @@ Anonymous RIASEC career guidance for PH Senior High (Grade 11–12) students. Mo
 - Journey strictly linear: Landing → Profile → Assessment → Results. Guards redirect to earlier step.
 - No accounts/auth. No PII at rest. Nickname and photo never stored server-side. Email send-and-discard; salted hash in memory only. RA 10173.
 - Only server writes: one nameless `saved_results` row per session (scores, code, grade, strand, age, date) via `/api/results`, and the anonymous `tests_taken` counter bump in the same call; service-role key only.
-- Profile: nickname 1–8 `A–Z`/`-`, normalized per keystroke; grade `11`/`12`; SHS strand enum, or "Others" with a typed strand kept on device and in the student's own PDF only (server stores just "Others"); age 15+ (no max); privacy notice accepted — all required. No school field.
+- Profile: nickname 1–8 `A–Z`/`-`, normalized per keystroke; grade `11`/`12`; SHS strand enum, or "Others" with a typed strand (letters, spaces, `'` and `.` only, filtered per keystroke, max 60) kept on device and in the student's own PDF only (server stores just "Others"); age 15+ (no max); privacy notice accepted — all required. No school field.
 - 42 verbatim statements, 7/trait, binary Yes=1/No=0. One question per screen, auto-advance on each answer, Previous (absent on Q1); an answered statement shows Next, an open one "Skip for now". Re-answer replaces, never double-counts.
 - Code = top 3 by score, tie-break R→I→A→S→E→C. Deterministic. Flat profile → R-I-A (no flat-specific note; the Disclaimer card frames results as exploratory).
 - Results show ALL majors + pathways per letter, sheet order. No ranking, match %, or "best match" labels (test-enforced).

@@ -1,9 +1,10 @@
 // Copyright (c) 2026 EdTech. All rights reserved.
 "use client";
 
+import { useRef, useState, type ReactElement, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
-import { CheckIcon, RotateCcw, XIcon } from "lucide-react";
+import { CheckIcon, HouseIcon, RotateCcw } from "lucide-react";
 
 import {
   AlertDialog,
@@ -20,13 +21,50 @@ import { Wordmark } from "@/components/blocks/wordmark";
 import { LanguageToggle } from "@/components/journey/language-toggle";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { useHydrated } from "@/hooks/use-hydrated";
 import { useAssessmentStore } from "@/store/useAssessmentStore";
+
+// Icon-only bar buttons name themselves with aria-label and show the same
+// words as a tooltip, so dropping the visible text loses nothing.
+function BarTooltip({
+  trigger,
+  children,
+}: {
+  trigger: ReactElement;
+  children: ReactNode;
+}) {
+  return (
+    <Tooltip>
+      <TooltipTrigger render={trigger} />
+      <TooltipContent>{children}</TooltipContent>
+    </Tooltip>
+  );
+}
+
+const barIconButton = (label: string) => (
+  <Button
+    variant="ghost"
+    size="icon"
+    aria-label={label}
+    className="text-muted-foreground hover:text-foreground"
+  />
+);
 
 // Minimal Focus Mode top bar: brand, autosave state, guarded exit. Exit
 // attempts get a reassurance dialog instead of silent data anxiety.
 export function FocusBar() {
   const router = useRouter();
+  // The exit dialog is controlled so the wordmark can open it too; when it
+  // did, closing returns focus to the wordmark rather than the home button.
+  const [exitOpen, setExitOpen] = useState(false);
+  const [openedFromLogo, setOpenedFromLogo] = useState(false);
+  const logoRef = useRef<HTMLAnchorElement>(null);
   const lastUpdated = useAssessmentStore((state) => state.lastUpdated);
   // Arriving on the quiz stamps lastUpdated on its own (it restarts the
   // session TTL), so the chip waits for an answer rather than claiming a save
@@ -58,51 +96,104 @@ export function FocusBar() {
   };
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-background">
-      <div className="mx-auto flex h-14 w-full max-w-3xl items-center justify-between px-4">
-        <Link
-          href="/"
-          aria-label="Go to AlignEd home"
-          className="cursor-pointer rounded-sm focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
-        >
-          <Wordmark className="h-7" priority />
-        </Link>
+    <TooltipProvider>
+      <header className="sticky top-0 z-40 border-b border-border bg-background">
+        <div className="mx-auto flex h-14 w-full max-w-3xl items-center justify-between px-4">
+          <Link
+            ref={logoRef}
+            href="/"
+            aria-label="Go to AlignEd home"
+            // Mid-quiz the wordmark is an exit like the home button, so it asks
+            // first with the same "Take a break?" dialog. Profile Setup has
+            // nothing answered yet and navigates straight home.
+            onClick={(event) => {
+              if (!onAssessment) return;
+              event.preventDefault();
+              setOpenedFromLogo(true);
+              setExitOpen(true);
+            }}
+            className="cursor-pointer rounded-sm focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+          >
+            <Wordmark className="h-7" priority />
+          </Link>
 
-        <div className="flex items-center gap-2">
-          {saved && (
-            <span
-              className="flex items-center gap-1 text-sm font-medium text-positive"
-              role="status"
+          <div className="flex items-center gap-2">
+            {saved && (
+              <span
+                className="flex items-center gap-1 text-sm font-medium text-positive"
+                role="status"
+              >
+                <CheckIcon className="size-4" aria-hidden />
+                Saved
+              </span>
+            )}
+
+            {showLanguageToggle && <LanguageToggle />}
+            <ThemeToggle />
+
+            {onAssessment && (
+              <AlertDialog>
+                <BarTooltip
+                  trigger={
+                    <AlertDialogTrigger render={barIconButton("Start over")}>
+                      <RotateCcw className="size-4" aria-hidden />
+                    </AlertDialogTrigger>
+                  }
+                >
+                  Start over
+                </BarTooltip>
+                <AlertDialogContent>
+                  <AlertDialogCornerClose />
+                  <AlertDialogHeader className="pr-10">
+                    <AlertDialogTitle>Start over?</AlertDialogTitle>
+                    <AlertDialogDescription>
+                      This erases your profile and every answer on this device
+                      and takes you back to the beginning. It cannot be undone.
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <AlertDialogClose
+                      render={
+                        <Button
+                          variant="destructive"
+                          size="lg"
+                          onClick={startOver}
+                        />
+                      }
+                    >
+                      Confirm
+                    </AlertDialogClose>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
+            )}
+
+            <AlertDialog
+              open={exitOpen}
+              onOpenChange={(open) => {
+                // Opened by the home button itself: focus goes back there.
+                if (open) setOpenedFromLogo(false);
+                setExitOpen(open);
+              }}
             >
-              <CheckIcon className="size-4" aria-hidden />
-              Saved
-            </span>
-          )}
-
-          {showLanguageToggle && <LanguageToggle />}
-          <ThemeToggle />
-
-          {onAssessment && (
-            <AlertDialog>
-              <AlertDialogTrigger
-                render={
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className="gap-1.5 text-muted-foreground hover:text-foreground"
-                  />
+              <BarTooltip
+                trigger={
+                  <AlertDialogTrigger render={barIconButton("Exit to home")}>
+                    <HouseIcon className="size-4" aria-hidden />
+                  </AlertDialogTrigger>
                 }
               >
-                <RotateCcw className="size-4" aria-hidden />
-                <span className="sr-only sm:not-sr-only">Start over</span>
-              </AlertDialogTrigger>
-              <AlertDialogContent>
+                Exit to home
+              </BarTooltip>
+              <AlertDialogContent
+                finalFocus={openedFromLogo ? logoRef : undefined}
+              >
                 <AlertDialogCornerClose />
                 <AlertDialogHeader className="pr-10">
-                  <AlertDialogTitle>Start over?</AlertDialogTitle>
+                  <AlertDialogTitle>Take a break?</AlertDialogTitle>
                   <AlertDialogDescription>
-                    This erases your profile and every answer on this device
-                    and takes you back to the beginning. It cannot be undone.
+                    Your answers are saved on this device. You can come back
+                    anytime and continue right where you left off.
                   </AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter>
@@ -111,51 +202,18 @@ export function FocusBar() {
                       <Button
                         variant="destructive"
                         size="lg"
-                        onClick={startOver}
+                        onClick={() => router.push("/")}
                       />
                     }
                   >
-                    Start over
+                    Exit to home
                   </AlertDialogClose>
                 </AlertDialogFooter>
               </AlertDialogContent>
             </AlertDialog>
-          )}
-
-          <AlertDialog>
-            <AlertDialogTrigger
-              render={
-                <Button variant="ghost" size="icon" aria-label="Exit to home" />
-              }
-            >
-              <XIcon />
-            </AlertDialogTrigger>
-            <AlertDialogContent>
-              <AlertDialogCornerClose />
-              <AlertDialogHeader className="pr-10">
-                <AlertDialogTitle>Take a break?</AlertDialogTitle>
-                <AlertDialogDescription>
-                  Your answers are saved on this device. You can come back
-                  anytime and continue right where you left off.
-                </AlertDialogDescription>
-              </AlertDialogHeader>
-              <AlertDialogFooter>
-                <AlertDialogClose
-                  render={
-                    <Button
-                      variant="destructive"
-                      size="lg"
-                      onClick={() => router.push("/")}
-                    />
-                  }
-                >
-                  Exit to home
-                </AlertDialogClose>
-              </AlertDialogFooter>
-            </AlertDialogContent>
-          </AlertDialog>
+          </div>
         </div>
-      </div>
-    </header>
+      </header>
+    </TooltipProvider>
   );
 }

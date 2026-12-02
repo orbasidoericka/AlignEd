@@ -6,8 +6,30 @@ import {
   isValidAge,
   NICKNAME_MAX_LENGTH,
   sanitizeNickname,
+  sanitizeStrandOther,
+  STRAND_OTHER_MAX_LENGTH,
   strandLabel,
 } from "./types";
+
+describe("sanitizeStrandOther", () => {
+  it("keeps letters, spaces, apostrophes and periods", () => {
+    // A trailing space stays so the next word can be typed.
+    expect(sanitizeStrandOther("Arts & Design 2")).toBe("Arts Design ");
+    expect(sanitizeStrandOther("434fgfgf")).toBe("fgfgf");
+    expect(sanitizeStrandOther("St. Mary's Tech")).toBe("St. Mary's Tech");
+    expect(sanitizeStrandOther("Niño")).toBe("Niño");
+  });
+
+  it("drops other symbols, leading and doubled spaces", () => {
+    expect(sanitizeStrandOther("  a-b_c/d@e  f")).toBe("abcde f");
+  });
+
+  it("caps the length", () => {
+    expect(sanitizeStrandOther("a".repeat(100))).toHaveLength(
+      STRAND_OTHER_MAX_LENGTH,
+    );
+  });
+});
 
 describe("isValidAge", () => {
   it("accepts any age from 15 up", () => {

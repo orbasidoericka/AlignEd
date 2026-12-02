@@ -19,6 +19,7 @@ import {
 } from "@/components/aceternity/resizable-navbar";
 import { Wordmark } from "@/components/blocks/wordmark";
 import { LanguageToggle } from "@/components/journey/language-toggle";
+import { RetakeDialog } from "@/components/journey/results-actions";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { buttonVariants } from "@/components/ui/button";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -61,6 +62,9 @@ export function SiteHeader() {
   // Only the results page, in this header, has anything that follows the
   // language switch; the landing and About pages are English-only.
   const showLanguageToggle = isActive("/results");
+  // Retake sits in the bar on the results page, where Start over sat during
+  // the quiz; only once there are results to clear.
+  const showRetake = resultsUnlocked && isActive("/results");
 
   const ctaHref = resultsUnlocked ? "/results" : "/assessment/profile";
   // Each surface gets its own CTA wording: nav is the plain utility label,
@@ -86,6 +90,7 @@ export function SiteHeader() {
           <div className="relative z-20 flex shrink-0 items-center gap-2">
             {showLanguageToggle && <LanguageToggle />}
             <ThemeToggle />
+            {showRetake && <RetakeDialog />}
             {showCta && (
               <Link
                 href={ctaHref}
@@ -106,6 +111,7 @@ export function SiteHeader() {
             <div className="flex items-center gap-1">
               {showLanguageToggle && <LanguageToggle />}
               <ThemeToggle />
+              {showRetake && <RetakeDialog />}
               <MobileNavToggle
                 isOpen={menuOpen}
                 menuId={MOBILE_MENU_ID}

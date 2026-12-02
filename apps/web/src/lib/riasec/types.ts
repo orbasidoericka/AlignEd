@@ -35,6 +35,17 @@ export type ShsStrand = (typeof SHS_STRANDS)[number];
 export const STRAND_OTHER = "Others" satisfies ShsStrand;
 export const STRAND_OTHER_MAX_LENGTH = 60;
 
+// A typed strand keeps only letters (any language, so "Ñ" survives), spaces,
+// apostrophes and periods, applied per keystroke like the nickname. Digits and
+// other symbols are dropped, pasted text included; the cap applies afterwards.
+export function sanitizeStrandOther(value: string): string {
+  return value
+    .replace(/[^\p{L}\s'.]/gu, "")
+    .replace(/\s+/g, " ")
+    .replace(/^\s+/, "")
+    .slice(0, STRAND_OTHER_MAX_LENGTH);
+}
+
 // What to print for the student's strand: the typed text for "Others", the
 // picked strand otherwise, null when none is chosen.
 export function strandLabel(

@@ -80,12 +80,15 @@ describe("ResultsDashboard greeting", () => {
       "Download PDF",
       "Email me my results",
       "Share my results",
-      "Retake assessment",
     ]) {
       const button = within(codeCard).getByRole("button", { name });
       // Icon only: the name comes from aria-label, not visible text.
       expect(button.textContent).toBe("");
     }
+    // Retake moved to the site navbar.
+    expect(
+      within(codeCard).queryByRole("button", { name: "Retake assessment" }),
+    ).toBeNull();
   });
 
   it("centers each trait name under its own emblem", () => {

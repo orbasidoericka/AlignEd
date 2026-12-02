@@ -37,7 +37,7 @@ describe("FocusBar start over", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Start over" }));
     const dialog = screen.getByRole("alertdialog");
-    fireEvent.click(within(dialog).getByRole("button", { name: "Start over" }));
+    fireEvent.click(within(dialog).getByRole("button", { name: "Confirm" }));
 
     const state = useAssessmentStore.getState();
     expect(state.answers).toEqual({});
@@ -72,6 +72,34 @@ describe("FocusBar start over", () => {
     expect(
       screen.getByRole("button", { name: "Start over" }),
     ).toBeInTheDocument();
+  });
+
+  it("start over and exit are icon-only buttons named by aria-label", () => {
+    render(<FocusBar />);
+    for (const name of ["Start over", "Exit to home"]) {
+      expect(screen.getByRole("button", { name }).textContent).toBe("");
+    }
+  });
+
+  it("the wordmark asks before leaving the quiz", () => {
+    seedSession();
+    render(<FocusBar />);
+
+    fireEvent.click(screen.getByRole("link", { name: "Go to AlignEd home" }));
+    const dialog = screen.getByRole("alertdialog");
+    expect(within(dialog).getByText("Take a break?")).toBeInTheDocument();
+    expect(push).not.toHaveBeenCalled();
+
+    fireEvent.click(within(dialog).getByRole("button", { name: "Exit to home" }));
+    expect(push).toHaveBeenCalledExactlyOnceWith("/");
+  });
+
+  it("the wordmark goes straight home from Profile Setup", () => {
+    pathname.current = "/assessment/profile";
+    render(<FocusBar />);
+
+    fireEvent.click(screen.getByRole("link", { name: "Go to AlignEd home" }));
+    expect(screen.queryByRole("alertdialog")).toBeNull();
   });
 
   it.runIf(!FILIPINO_ENABLED)(

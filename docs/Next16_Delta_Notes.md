@@ -23,10 +23,14 @@
    off** (docs call it the "previous model": guide at
    `01-app/02-guides/caching-without-cache-components`).
    - **Current state:** `cacheComponents` is **off** in `next.config.ts`, and
-     there are no `'use cache'` directives. The one cached server read, the
-     landing page's tests-taken count (`lib/site-counters/tests-taken.ts`),
-     uses `unstable_cache` with a 300 s revalidate and a tag that
-     `/api/results` revalidates after each save. Majors and pathways are static
+     there are no `'use cache'` directives. Two server reads use
+     `unstable_cache`: the landing page's tests-taken count
+     (`lib/site-counters/tests-taken.ts`, 300 s, tag revalidated with `"max"`
+     after each save) and the admin dashboard's rows
+     (`lib/saved-results/admin-results.ts`, 60 s, tag expired with
+     `{ expire: 0 }` after each save, since an admin expects the new row at
+     once). `revalidateTag` throws outside a request store (e.g. unit tests),
+     so route handlers wrap it in try/catch. Majors and pathways are static
      TypeScript data, so the reference-data fetchers this note once planned
      for do not exist. Moving to Cache Components remains an option, not a
      done decision.
@@ -47,7 +51,7 @@
   `proxy.ts`.
 - When a tutorial says `export const revalidate = 3600`, that is the previous
   model — fine while `cacheComponents` is off, which is how the repo runs today
-  (`unstable_cache` for the one database read).
+  (`unstable_cache` for the two cached database reads).
 - Tailwind is v4 in this repo: tokens/keyframes live in `globals.css` under
   `@theme` — there is **no** `tailwind.config.ts` (one was deleted in Phase 1
   because v4 silently ignores it without an `@config` directive). Registry
@@ -59,6 +63,7 @@
   Actions ("mutating data"), or deploying, read those specific guides.
 
 ## Changelog
+- 2026-12-02 · framework · Second `unstable_cache` read (admin rows); noted `revalidateTag(tag, { expire: 0 })` for immediate expiry and that it throws outside a request store · admin date-filter speedup.
 
 Newest first. Format: `- YYYY-MM-DD · area · what changed · why`.
 

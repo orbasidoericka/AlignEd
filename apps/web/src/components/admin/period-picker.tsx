@@ -3,7 +3,7 @@
 
 import { useId, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { CalendarDays, ChevronDownIcon } from "lucide-react";
+import { CalendarDays, ChevronDownIcon, LoaderCircleIcon } from "lucide-react";
 
 import { NativeSelect } from "@/components/ui/native-select";
 import type { GradeLevel } from "@/lib/riasec/types";
@@ -56,8 +56,19 @@ export function PeriodPicker({
   return (
     <div className="flex w-full max-w-xl flex-col gap-3" aria-busy={pending}>
       <div className="flex flex-col gap-1.5">
-        <label htmlFor={`${id}-period`} className="text-sm font-medium text-muted-foreground">
+        <label
+          htmlFor={`${id}-period`}
+          className="flex items-center gap-1.5 text-sm font-medium text-muted-foreground"
+        >
           Time period
+          {/* The dashboard stays up while the new period loads; this says
+              the change was heard. */}
+          {pending && (
+            <LoaderCircleIcon
+              className="size-3.5 motion-safe:animate-spin"
+              aria-hidden
+            />
+          )}
         </label>
         <div className="w-full">
           <NativeSelect
