@@ -704,8 +704,8 @@ export function PrivacyPolicyDialog({
   return (
     <Dialog>
       <DialogTrigger render={trigger}>{children}</DialogTrigger>
-      <DialogContent className="max-w-xl gap-0 p-0">
-        <DialogHeader className="border-b border-border p-6 pr-14">
+      <DialogContent className="max-w-xl gap-0 overflow-hidden p-0">
+        <DialogHeader className="shrink-0 border-b border-border p-6 pr-14">
           <DialogTitle className="text-xl">
             {isPrivacy ? "Data Privacy Policy" : "Terms and Conditions"}
           </DialogTitle>
@@ -716,11 +716,11 @@ export function PrivacyPolicyDialog({
           </DialogDescription>
         </DialogHeader>
 
-        <div className="flex max-h-[55vh] flex-col gap-5 overflow-y-auto p-6">
+        <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto overscroll-contain p-6">
           {renderSections(sections)}
         </div>
 
-        <DialogFooter className="border-t border-border p-6">
+        <DialogFooter className="shrink-0 border-t border-border p-6">
           <DialogClose render={<Button variant="outline" className="rounded-full" />}>
             Close
           </DialogClose>
