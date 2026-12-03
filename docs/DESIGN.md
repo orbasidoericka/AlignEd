@@ -253,6 +253,7 @@ One scale, defined in `globals.css` (`--elev-*` in `:root` and `.dark`, exposed 
 Dark values are black-based with no blue tint and a faint inset top highlight, because the light blue-tinted values vanish on the navy page. Print zeroes all shadows.
 
 ## Changelog
+- 2026-12-03 · admin · Forgot password: after an error the email field and Send link button are removed, leaving the error and the Back to sign in link · so the form cannot be used to guess emails one after another.
 - 2026-12-03 · admin · Sign-in card gains an Email field above the password and a "Forgot password?" text link below the button; Forgot, Choose a password and Link not valid cards reuse the same card, lock/key icon badge and centred Hexi shell; signed-in dashboard ends with "Your account" (change password) and "Admins" panels (rows with a "You" badge, trash button with a confirm dialog, disabled on your own row; "Add an admin" email + button). Tokens only, no new colours · per-admin accounts.
 - 2026-12-03 · profile · Consent dialog: small muted note above the buttons ("Scroll to the end of the Data Privacy Policy, then the Terms and Conditions, to agree." then "Now scroll to the end of the Terms and Conditions to agree."); "I agree" uses the standard disabled style until both are read; ticking the box early opens the dialog · requested.
 - 2026-12-03 · footer · Removed the "How it works" link; footer nav is now Home, About Us, Data Privacy Policy, Terms and Conditions (the navbar keeps "How it works") · requested.

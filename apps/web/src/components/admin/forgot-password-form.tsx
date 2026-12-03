@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
 // Ask for a set-password link (PRD FR-10). An email that is not an admin's
-// gets an error on the field.
+// gets an error and the email field disappears.
 
 export function ForgotPasswordForm({
   action = requestReset,
@@ -41,6 +41,13 @@ export function ForgotPasswordForm({
           A link to choose a new password is on its way. It works once and expires in 30
           minutes.
         </p>
+      ) : error ? (
+        // After an error the email field is gone, so the form cannot be used to
+        // guess one address after another. Reloading brings it back; the server
+        // limits are what actually stop guessing.
+        <p id={errorId} role="alert" className="text-sm font-semibold text-destructive">
+          {error}
+        </p>
       ) : (
         <>
           <p className="text-sm text-muted-foreground">
@@ -62,15 +69,8 @@ export function ForgotPasswordForm({
               required
               autoFocus
               disabled={pending}
-              aria-invalid={error ? true : undefined}
-              aria-describedby={error ? errorId : undefined}
               className="h-11 rounded-xl text-base"
             />
-            {error && (
-              <p id={errorId} role="alert" className="text-sm font-semibold text-destructive">
-                {error}
-              </p>
-            )}
           </div>
           <Button
             type="submit"

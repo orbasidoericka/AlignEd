@@ -66,6 +66,7 @@ Next.js 16.2.5 App Router, React 19, TypeScript, Tailwind v4 (tokens in `apps/we
 - CI (`.github/workflows/ci.yml`): install, lint, typecheck, unit tests, seed determinism, build. No Lighthouse or E2E step yet.
 
 ## Changelog
+- 2026-12-03 · frontend · `forgot-password-form.tsx` hides the email field and button after an error (reload brings it back; the server limits still apply) · stops quick repeated guessing from the form.
 - 2026-12-03 · frontend · Admin accounts: login form takes email + password, new `password-field.tsx`, `forgot-password-form.tsx`, `reset-password-form.tsx`, `account-panel.tsx`, `admin-users-panel.tsx`, `signed-out-shell.tsx`; routes `/admin/forgot` and `/admin/reset` · per-admin sign-in, reset and admin management.
 - 2026-12-03 · frontend · `privacy-consent.tsx`: `REQUIRE_READ_BEFORE_CONSENT` back on; ticking early opens the notice on the first unread tab, a scroll note sits above the buttons, and "I agree" is disabled until both tabs are read to the end · requested.
 - 2026-12-03 · frontend · `privacy-consent.tsx` policy v3.6, Terms v1.2: drops the statement-language item; email, retention, admin export, overseas services, rights limits and consent withdrawal reworded to match the code · notice claimed features and guarantees the system does not have.
