@@ -274,21 +274,25 @@ describe("ProfileForm privacy consent", () => {
       render(<ProfileForm />);
       fillProfile();
 
-      // Ticking unread is refused with a "you must read" message.
+      // Ticking unread is refused, says why, and opens the notice on the
+      // Data Privacy Policy with a note to scroll to the end.
       fireEvent.click(consentBox());
-      expect(consentBox()).not.toBeChecked();
+      // The open dialog makes the page inert, so check the store.
+      expect(useAssessmentStore.getState().profile.privacyAccepted).toBe(false);
       expect(
         screen.getByText(
           "You must read the Data Privacy Policy and the Terms and Conditions to the end before you agree.",
         ),
       ).toBeInTheDocument();
-
-      fireEvent.click(
-        screen.getByRole("button", {
-          name: "Data Privacy Policy and Terms and Conditions",
-        }),
-      );
       const dialog = screen.getByRole("dialog");
+      expect(screen.getByRole("tab", { name: "Data Privacy Policy" })).toHaveAttribute(
+        "aria-selected",
+        "true",
+      );
+      expect(dialog).toHaveTextContent(
+        "Scroll to the end of the Data Privacy Policy, then the Terms and Conditions, to agree.",
+      );
+      expect(screen.getByRole("button", { name: /^I agree$/i })).toBeDisabled();
       const scrollToEnd = () => {
         const panel = screen
           .getByRole("tabpanel")
@@ -305,8 +309,12 @@ describe("ProfileForm privacy consent", () => {
       expect(dialog).toHaveTextContent(/All the data we collect/i);
       scrollToEnd();
       expect(dialog).toHaveTextContent(/Students under 18/i);
+      expect(dialog).toHaveTextContent(
+        "Now scroll to the end of the Terms and Conditions to agree.",
+      );
 
       scrollToEnd();
+      expect(screen.getByRole("button", { name: /^I agree$/i })).toBeEnabled();
       fireEvent.click(screen.getByRole("button", { name: /^I agree$/i }));
       expect(consentBox()).toBeChecked();
     } finally {

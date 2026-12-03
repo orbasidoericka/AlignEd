@@ -4,7 +4,6 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-import { SectionLink } from "@/components/blocks/section-link";
 import { Wordmark } from "@/components/blocks/wordmark";
 import { PrivacyPolicyDialog } from "@/components/journey/privacy-consent";
 import { cn } from "@/lib/utils";
@@ -12,12 +11,11 @@ import { cn } from "@/lib/utils";
 const linkClassName =
   "text-sm text-muted-foreground transition-colors hover:text-foreground";
 
-// Not the journey (that belongs to the navbar CTA): Home, About Us, how the
-// assessment works, and the legal notice, in that order.
+// Not the journey (that belongs to the navbar CTA): Home, About Us, and the
+// legal notices, in that order.
 const footerLinks = [
   { href: "/", label: "Home" },
   { href: "/about", label: "About Us" },
-  { href: "/#how-it-works", label: "How it works" },
 ] as const;
 
 export function SiteFooter() {
@@ -41,29 +39,19 @@ export function SiteFooter() {
           </p>
         </div>
         <nav aria-label="Footer" className="flex flex-col gap-2">
-          {footerLinks.map((link) =>
-            link.href.includes("#") ? (
-              <SectionLink
-                key={link.href}
-                href={link.href}
-                className={linkClassName}
-              >
-                {link.label}
-              </SectionLink>
-            ) : (
-              <Link
-                key={link.href}
-                href={link.href}
-                aria-current={isCurrent(link.href) ? "page" : undefined}
-                className={cn(
-                  linkClassName,
-                  isCurrent(link.href) && "font-semibold text-foreground",
-                )}
-              >
-                {link.label}
-              </Link>
-            ),
-          )}
+          {footerLinks.map((link) => (
+            <Link
+              key={link.href}
+              href={link.href}
+              aria-current={isCurrent(link.href) ? "page" : undefined}
+              className={cn(
+                linkClassName,
+                isCurrent(link.href) && "font-semibold text-foreground",
+              )}
+            >
+              {link.label}
+            </Link>
+          ))}
           <PrivacyPolicyDialog
             defaultTab="privacy"
             trigger={

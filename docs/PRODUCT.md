@@ -26,6 +26,7 @@ No accounts or authentication. No university/HEI directory or school mapping. No
 Product app with one brand surface: the landing page is brand register (identity, warmth, persuasion); Profile, Assessment, and Results are product register (task-focused, consistent, calm). See `DESIGN.md`.
 
 ## Changelog
+- 2026-12-03 · privacy · Data Privacy Policy v3.6 and Terms v1.2 now describe only what the system does (no Filipino claim, Gmail Sent copy, admin export, record cannot be singled out). See PRD FR-2. · Audit.
 - 2026-12-01 · assessment · The quiz's "Back" button is now "Previous". See PRD FR-3. · Requested.
 - 2026-11-29 · results · One scores card (graph + six bars), Disclaimer last, clearer other-types popup and email dialog. See PRD FR-4.3. · Requested.
 - 2026-11-28 · results · Radar gains a key and named legend; emblem labels use the RIASEC type names; code bars take each type's color. See PRD FR-4.3. · Requested.

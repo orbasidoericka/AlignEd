@@ -38,15 +38,24 @@ import { cn } from "@/lib/utils";
 // (see REQUIRE_READ_BEFORE_CONSENT, currently off).
 // v3.5: no results ID, school guidance staff or typed-strand claim in the
 // text, and the Filipino translation is gone (the notice is English only).
-export const PRIVACY_POLICY_VERSION = "v3.5";
+// v3.6: no statement-language claim (Filipino is held back); the email
+// section says what reaches the server and that Gmail keeps a Sent copy;
+// expired records are purged when the admin page or export opens; the admin
+// spreadsheet export, the random record number, overseas services, and the
+// limits of the rights (no way to find one student's nameless record) are
+// stated; Start over/Retake keep the theme and sound choices.
+export const PRIVACY_POLICY_VERSION = "v3.6";
 
 // First standalone version: split out of the combined notice above at v3.0.
 // v1.1: the "keep your results ID private" rule went with the ID on the PDF.
-export const TERMS_VERSION = "v1.1";
+// v1.2: unticking the box no longer claims to take back a record already
+// saved; it only stops a save before the results.
+export const TERMS_VERSION = "v1.2";
 
-// Off for now: the box ticks without scrolling both tabs to the end. Set to
-// true to bring back the read-both-tabs gate and its "you must read" message.
-export const REQUIRE_READ_BEFORE_CONSENT = false;
+// On: the box (and the dialog's "I agree") stays locked until both tabs have
+// been scrolled to the end. Ticking early opens the notice on the first
+// unread document. Set to false to let the box tick without reading.
+export const REQUIRE_READ_BEFORE_CONSENT = true;
 
 export const PRIVACY_CONTACT_EMAIL = "aligned.result.support@gmail.com";
 
@@ -99,8 +108,8 @@ const PRIVACY_POLICY_SECTIONS: PolicySection[] = [
         items: [
           "your answers (Yes or No) to the 42 statements;",
           "your six RIASEC interest scores and your three-letter code;",
-          "the language you chose for the statements (English or Filipino);",
-          "your place in the assessment, the time of your last activity, and the time you finished; and",
+          "your place in the assessment, the time of your last activity, and the time you finished;",
+          "a random record number for your saved results (it is not shown to you and carries no name); and",
           "your choices for theme (Vivid or Dark) and sound.",
         ],
       },
@@ -126,16 +135,16 @@ const PRIVACY_POLICY_SECTIONS: PolicySection[] = [
       {
         type: "list",
         items: [
-          "**Stays on your device only:** your nickname, answers, language, theme, sound choice, session timing, any strand you type under Others (it also prints in your own PDF), and any career look photo you take.",
-          "**Saved on our server (no name):** your grade level, SHS strand (only the word Others if you typed your own), age, six scores, three-letter code, and date.",
-          "**Sent once, then thrown away:** your email address.",
+          "**Stays on your device only:** your answers, theme, sound choice, session timing, any strand you type under Others (it also prints in your own PDF), and any career look photo you take. Your nickname also stays on your device, unless you email your results (see below).",
+          "**Saved on our server (no name):** your grade level, SHS strand (only the word Others if you typed your own), age, six scores, three-letter code, date, and a random record number.",
+          "**Only if you email your results:** your email address, nickname, grade level, scores, and code go to our server to build and send the PDF. Our server does not keep them, but a copy of the sent email stays in AlignEd's Gmail account (see \"If you email your results\").",
           "**Sent to our analytics provider:** website visit data, if analytics is on.",
         ],
       },
       { type: "subheading", text: "What we do not collect" },
       {
         type: "para",
-        text: "**We do not collect** your full name, home address, phone number, or password, and we do not make accounts. **Your nickname, individual answers, email address, and photo are never saved on our server.** Please do not type any of those private details into AlignEd.",
+        text: "**We do not collect** your full name, home address, phone number, or password, and we do not make accounts. **Your nickname, individual answers, email address, and photo are never saved in our database.** Please do not type any of those private details into AlignEd.",
       },
       {
         type: "para",
@@ -168,12 +177,12 @@ const PRIVACY_POLICY_SECTIONS: PolicySection[] = [
       { type: "subheading", text: "On your device while you take the assessment" },
       {
         type: "para",
-        text: "Your nickname, age, grade, strand, answers, and scores are kept in your browser on the device you are using. This lets AlignEd remember your place without an account.",
+        text: "Your nickname, age, grade, strand, answers, and scores are kept in your browser on the device you are using. This lets AlignEd remember your place without an account. Your theme and sound choices are kept there too.",
       },
       { type: "subheading", text: "On our server after you finish" },
       {
         type: "para",
-        text: "When you reach your results, we save one small record in our database. It holds your **grade level, SHS strand, age, six scores, three-letter code, and date**.",
+        text: "When you reach your results, we save one small record in our database. It holds your **grade level, SHS strand, age, six scores, three-letter code, and date**, plus a random record number.",
       },
       {
         type: "para",
@@ -183,9 +192,13 @@ const PRIVACY_POLICY_SECTIONS: PolicySection[] = [
       {
         type: "list",
         items: [
-          "AlignEd program administrators, through a private page that shows saved records, but no names; and",
+          "AlignEd program administrators, through a private page that shows saved records (no names) and lets them download the records as a spreadsheet; and",
           "the services that run AlignEd, only as needed to keep it working: Supabase (database), Google Gmail (sends the emails you ask for), PostHog (website statistics, when on), and our website hosting provider.",
         ],
+      },
+      {
+        type: "para",
+        text: "Some of these services keep data on servers outside the Philippines, such as in the United States.",
       },
       {
         type: "para",
@@ -199,12 +212,16 @@ const PRIVACY_POLICY_SECTIONS: PolicySection[] = [
       { type: "subheading", text: "On your device" },
       {
         type: "para",
-        text: "**Your session is erased after 30 minutes of no activity.** You can erase it right away with **Start over**. Do this on a shared or school computer so the next person cannot see your answers.",
+        text: "**Your session is erased after 30 minutes of no activity.** You can erase it right away with **Start over** during the assessment, or **Retake** on the results page. Do this on a shared or school computer so the next person cannot see your answers.",
+      },
+      {
+        type: "para",
+        text: "Your theme and sound choices are not part of the session. They stay in your browser until you clear its site data.",
       },
       { type: "subheading", text: "On our server" },
       {
         type: "para",
-        text: "Saved records are removed automatically one year after they are made.",
+        text: "Saved records expire one year after they are made. Expired records are hidden at once and deleted the next time a program administrator opens the private page.",
       },
       {
         type: "para",
@@ -222,7 +239,8 @@ const PRIVACY_POLICY_SECTIONS: PolicySection[] = [
       {
         type: "list",
         items: [
-          "**Your email address is used once** to send your results, then thrown away. It is not added to your saved record.",
+          "To build the PDF, your nickname, grade level, scores, and code are sent to our server with your email address. **Our server uses them once to send your results, then forgets them.** None of it is added to your saved record.",
+          "The email is sent from AlignEd's Gmail account, so **a copy of the sent email (your address and the PDF) stays in that account's Sent folder**. Only the AlignEd program team can open it.",
           "The results PDF is protected with a password.",
           "We will not use your address for ads or marketing.",
           "To block spam, our server keeps a scrambled (one-way hash) version of your address and your IP in memory for a short time. It cannot be turned back into your address.",
@@ -279,7 +297,11 @@ const PRIVACY_POLICY_SECTIONS: PolicySection[] = [
       },
       {
         type: "para",
-        text: `To use these rights, email **${PRIVACY_CONTACT_EMAIL}**. Data kept only on your device is removed with **Start over**.`,
+        text: `To use these rights, email **${PRIVACY_CONTACT_EMAIL}**. Your answers and profile on your device are removed with **Start over** or **Retake**.`,
+      },
+      {
+        type: "para",
+        text: "**Your saved record has no name and no number you can see, so we cannot tell which record is yours.** This means we cannot show, fix, or delete one student's saved record. We can still answer your questions, and delete a sent email from our Gmail account if you give us the address it went to.",
       },
     ],
   },
@@ -337,7 +359,7 @@ const TERMS_SECTIONS: PolicySection[] = [
     items: [
       {
         type: "para",
-        text: "Please read this notice before you start. **Ticking the box means you have read and agree to these Terms and Conditions and the Data Privacy Policy.** You can take back your agreement at any time by unticking the box on the profile step.",
+        text: "Please read this notice before you start. **Ticking the box means you have read and agree to these Terms and Conditions and the Data Privacy Policy.** You can take back your agreement by unticking the box on the profile step before you finish. Once you reach your results, your nameless record is already saved and cannot be picked out to remove.",
       },
       {
         type: "para",
@@ -409,7 +431,16 @@ function mustReadMessage(read: { privacy: boolean; terms: boolean }) {
     read.privacy ? null : "Data Privacy Policy",
     read.terms ? null : "Terms and Conditions",
   ].filter(Boolean);
-  return `You must read the ${missing.join(" and the ")} before you agree.`;
+  return `You must read the ${missing.join(" and the ")} to the end before you agree.`;
+}
+
+// The small note above "I agree" while the gate is still shut, naming the
+// next document to finish.
+function scrollNote(read: { privacy: boolean; terms: boolean }) {
+  if (!read.privacy) {
+    return "Scroll to the end of the Data Privacy Policy, then the Terms and Conditions, to agree.";
+  }
+  return "Now scroll to the end of the Terms and Conditions to agree.";
 }
 
 // A scrolling panel that reports once its last line has been reached. A panel
@@ -491,14 +522,17 @@ interface PrivacyConsentProps {
 }
 
 // Consent gate for the profile step: a checkbox the student must tick, with
-// the full notice a tap away. Reading it is not forced, but it is never more
-// than one click from the box being agreed to.
+// the full notice a tap away. With REQUIRE_READ_BEFORE_CONSENT on, ticking
+// before both documents are read opens the notice instead, on the first
+// unread tab.
 export function PrivacyConsent({
   accepted,
   onAcceptedChange,
   showHint,
 }: PrivacyConsentProps) {
   const [open, setOpen] = useState(false);
+  // The tab the dialog opens on, chosen each time it opens.
+  const [startTab, setStartTab] = useState<"privacy" | "terms">("privacy");
   // Each document must be scrolled to its end before the box can be ticked.
   // Per visit only: an already-ticked box (restored session) stays ticked.
   const [read, setRead] = useState({ privacy: false, terms: false });
@@ -512,10 +546,17 @@ export function PrivacyConsent({
   // Set when the student tries to agree before reading both documents.
   const [triedUnread, setTriedUnread] = useState(false);
   const unreadNote = triedUnread && !hasRead ? mustReadMessage(read) : null;
+  // Opens the notice on the first document still unread.
+  const openNotice = () => {
+    setStartTab(REQUIRE_READ_BEFORE_CONSENT && read.privacy && !read.terms ? "terms" : "privacy");
+    setOpen(true);
+  };
   // Ticks only after both documents are read; unticking is always allowed.
+  // Ticking early takes the student straight to the notice.
   const tryAccept = (next: boolean) => {
     if (next && !accepted && !hasRead) {
       setTriedUnread(true);
+      openNotice();
       return;
     }
     onAcceptedChange(next);
@@ -558,7 +599,7 @@ export function PrivacyConsent({
           I have read and agree to the{" "}
           <button
             type="button"
-            onClick={() => setOpen(true)}
+            onClick={openNotice}
             className="inline cursor-pointer rounded-sm font-semibold text-stage-profile-strong underline underline-offset-2 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
           >
             Data Privacy Policy and Terms and Conditions
@@ -600,9 +641,23 @@ export function PrivacyConsent({
             </DialogDescription>
           </DialogHeader>
 
-          <PolicyTabs onRead={markRead} />
+          <PolicyTabs defaultTab={startTab} onRead={markRead} />
 
-          <DialogFooter className="border-t border-border p-6">
+          {/* Polite live region: the note updates as each document is read. */}
+          <p
+            id="privacy-scroll-note"
+            aria-live="polite"
+            className={cn(
+              "border-t border-border px-6 pt-4 text-sm text-muted-foreground",
+              hasRead && "sr-only",
+            )}
+          >
+            {hasRead ? "You have read both documents. You can agree now." : scrollNote(read)}
+          </p>
+
+          <DialogFooter
+            className={cn("p-6", hasRead ? "border-t border-border" : "pt-4")}
+          >
             <Button
               variant="outline"
               className="rounded-full"
@@ -612,11 +667,10 @@ export function PrivacyConsent({
             </Button>
             <Button
               className="rounded-full bg-stage-profile font-semibold text-stage-profile-foreground hover:bg-stage-profile/85"
+              disabled={!hasRead}
+              aria-describedby={hasRead ? undefined : "privacy-scroll-note"}
               onClick={() => {
-                if (!hasRead) {
-                  setTriedUnread(true);
-                  return;
-                }
+                if (!hasRead) return;
                 onAcceptedChange(true);
                 setOpen(false);
               }}
