@@ -308,6 +308,7 @@ AlignEd ships as a mostly-static, anonymous-first Next.js application.
 ---
 
 ## Changelog
+- 2026-12-03 · privacy · FR-2: policy text drops the random record number, website visit data, analytics-provider disclosure, and the "cannot promise it is impossible to link" line · requested.
 - 2026-12-03 · admin · FR-10.4: forgot password says "This email does not exist in our records." for an unknown email (was an identical answer either way) · requested; rate limits kept.
 - 2026-12-03 · admin · FR-10.2-10.5: per-admin email + password accounts (`admin_users`, scrypt), change password, emailed reset link, add/remove admins; `ADMIN_SESSION_SECRET` and `ADMIN_BASE_URL` added; `ADMIN_PASSWORD` is now first sign-in only · one shared password could not be rotated without a redeploy and could not tell admins apart.
 - 2026-12-03 · profile · FR-2: consent requires scrolling both documents to the end; ticking early opens the notice on Data Privacy with a scroll note, "I agree" disabled until read · requested.

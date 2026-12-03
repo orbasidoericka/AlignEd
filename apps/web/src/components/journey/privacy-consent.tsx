@@ -41,7 +41,7 @@ import { cn } from "@/lib/utils";
 // v3.6: no statement-language claim (Filipino is held back); the email
 // section says what reaches the server and that Gmail keeps a Sent copy;
 // expired records are purged when the admin page or export opens; the admin
-// spreadsheet export, the random record number, overseas services, and the
+// spreadsheet export, overseas services, and the
 // limits of the rights (no way to find one student's nameless record) are
 // stated; Start over/Retake keep the theme and sound choices.
 export const PRIVACY_POLICY_VERSION = "v3.6";
@@ -108,9 +108,8 @@ const PRIVACY_POLICY_SECTIONS: PolicySection[] = [
         items: [
           "your answers (Yes or No) to the 42 statements;",
           "your six RIASEC interest scores and your three-letter code;",
-          "your place in the assessment, the time of your last activity, and the time you finished;",
-          "a random record number for your saved results (it is not shown to you and carries no name); and",
-          "your choices for theme (Vivid or Dark) and sound.",
+          "which statement you are on, the time of your last activity, and the time you finished; and",
+          "your choices for theme (Vivid or Dark).",
         ],
       },
       { type: "subheading", text: "Only if you choose to" },
@@ -125,7 +124,6 @@ const PRIVACY_POLICY_SECTIONS: PolicySection[] = [
       {
         type: "list",
         items: [
-          "**Website visit data** (when analytics is on): the pages you open, when, and your browser and device type. Your IP address is also received, and it may be used to guess your general area.",
           "**Your IP address, briefly.** Our server scrambles it (a one-way hash) and keeps it only in memory, to stop people from spamming the service.",
           "**Standard server logs** (such as IP address and time of a visit) that our hosting provider may keep for its own technical and security needs.",
           "**A tests-taken counter**: one number for the whole site that goes up each time someone finishes. It has no names or IDs.",
@@ -136,10 +134,8 @@ const PRIVACY_POLICY_SECTIONS: PolicySection[] = [
         type: "list",
         items: [
           "**Stays on your device only:** your answers, theme, sound choice, session timing, any strand you type under Others (it also prints in your own PDF), and any career look photo you take. Your nickname also stays on your device, unless you email your results (see below).",
-          "**Saved on our server (no name):** your grade level, SHS strand (only the word Others if you typed your own), age, six scores, three-letter code, date, and a random record number.",
-          "**Only if you email your results:** your email address, nickname, grade level, scores, and code go to our server to build and send the PDF. Our server does not keep them, but a copy of the sent email stays in AlignEd's Gmail account (see \"If you email your results\").",
-          "**Sent to our analytics provider:** website visit data, if analytics is on.",
-        ],
+          "**Saved on our server (no name):** your grade level, SHS strand (only the word Others if you typed your own), age, six scores, three-letter code, and date.",
+          "**Only if you email your results:** your email address, nickname, grade level, scores, and code go to our server to build and send the PDF. Our server does not keep them, but a copy of the sent email stays in AlignEd's Gmail account (see \"If you email your results\").",        ],
       },
       { type: "subheading", text: "What we do not collect" },
       {
@@ -182,11 +178,11 @@ const PRIVACY_POLICY_SECTIONS: PolicySection[] = [
       { type: "subheading", text: "On our server after you finish" },
       {
         type: "para",
-        text: "When you reach your results, we save one small record in our database. It holds your **grade level, SHS strand, age, six scores, three-letter code, and date**, plus a random record number.",
+        text: "When you reach your results, we save one small record in our database. It holds your **grade level, SHS strand, age, six scores, three-letter code, and date**.",
       },
       {
         type: "para",
-        text: "**It does not hold your name, nickname, email, photo, or answers.** We still treat it as protected data, because we cannot promise it is impossible to link to a person.",
+        text: "**It does not hold your name, nickname, email, photo, or answers.**",
       },
       { type: "subheading", text: "Who can see it" },
       {
@@ -464,7 +460,7 @@ function ReadRegion({
     <div
       ref={(el) => check(el, false)}
       onScroll={(e) => check(e.currentTarget, true)}
-      className="flex max-h-[50vh] flex-col gap-5 overflow-y-auto pb-6"
+      className="flex max-h-[max(8rem,min(50vh,calc(100dvh-29rem)))] flex-col gap-5 overflow-y-auto pb-6"
     >
       {children}
     </div>
@@ -631,7 +627,7 @@ export function PrivacyConsent({
       )}
 
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="max-w-xl gap-0 p-0">
+        <DialogContent className="max-w-xl gap-0 overflow-hidden p-0">
           <DialogHeader className="border-b border-border p-6 pr-14">
             <DialogTitle className="text-xl">
               Data Privacy Policy & Terms and Conditions

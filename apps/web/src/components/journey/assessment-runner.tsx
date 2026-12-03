@@ -748,9 +748,13 @@ export function AssessmentRunner() {
           200ms to hexi-talk.svg, the same body with no thought bubble,
           sparkles or hop, so nothing animates under the words; it fades back
           as the bubble leaves. The talk image stays mounted so it is loaded
-          before the first cheer, and invisible (not painted) while idle. */}
+          before the first cheer, and invisible (not painted) while idle. The
+          wrapper sits behind the controls (-z-10) except while speaking: then
+          it rises above them so the bubble covers the Previous button for the
+          few seconds it shows, instead of tucking under it. It is
+          pointer-events-none, so taps still reach the controls. */}
       <div aria-hidden className="grow-3" />
-      <div className="group/hexi pointer-events-none relative -z-10 shrink-0 self-center select-none lg:pointer-fine:absolute lg:pointer-fine:bottom-0 lg:pointer-fine:left-0 print:hidden">
+      <div className="group/hexi pointer-events-none relative -z-10 shrink-0 self-center has-[[data-speaking]]:z-10 select-none lg:pointer-fine:absolute lg:pointer-fine:bottom-0 lg:pointer-fine:left-0 print:hidden">
         {/* eslint-disable-next-line @next/next/no-img-element -- the optimizer
             cannot serve SVG without dangerouslyAllowSVG, and this one has to
             keep its animation. */}
