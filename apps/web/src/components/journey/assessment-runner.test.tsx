@@ -347,6 +347,36 @@ describe("AssessmentRunner hardening", () => {
     expect(screen.getByRole("dialog", { name: "All done!" })).toBeInTheDocument();
     expect(playSound).not.toHaveBeenCalled();
   });
+
+  it("warns instead of celebrating when every answer is No", () => {
+    const { setAnswer } = useAssessmentStore.getState();
+    QUESTIONS.slice(0, -1).forEach((question) =>
+      setAnswer(question.id, { trait: question.trait, value: 0 }),
+    );
+    render(<AssessmentRunner />);
+
+    wait(RAPID_ANSWER_THRESHOLD_MS + 10);
+    fireEvent.keyDown(document, { key: "n" });
+    wait(ADVANCE_DELAY_MS + 10);
+
+    expect(
+      screen.getByRole("dialog", { name: "Your results may not be accurate" }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("dialog", { name: "All done!" })).toBeNull();
+    expect(screen.getByRole("button", { name: "See my results" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Review my answers/ })).toBeInTheDocument();
+    expect(playSound).not.toHaveBeenCalledWith("celebration");
+  });
+
+  it("shows All done! once any answer is Yes", () => {
+    const { setAnswer } = useAssessmentStore.getState();
+    QUESTIONS.forEach((question, i) =>
+      setAnswer(question.id, { trait: question.trait, value: i === 0 ? 1 : 0 }),
+    );
+    render(<AssessmentRunner />);
+
+    expect(screen.getByRole("dialog", { name: "All done!" })).toBeInTheDocument();
+  });
 });
 
 describe("AssessmentRunner question navigator", () => {

@@ -213,6 +213,7 @@ Captured before the assessment begins; stored client-side only (localStorage via
 - **Given** the assessment route at any point in the bank, **then** exactly one statement is visible, the only answer controls are Yes and No, and no "Next" control is shown on a statement that has not been answered (an answered one shows "Next" after Previous).
 - **Given** a student viewing a question, **when** they choose Yes or No, **then** the answer is recorded and the next question appears without any further interaction.
 - **Given** the final open question, **when** it is answered, **then** the completion state (the "All done!" pop-up) opens without a "Next" or "Submit" press.
+- **Given** all 42 statements answered No, **when** the completion pop-up opens, **then** it reads "Your results may not be accurate" (all scores are zero) instead of "All done!", keeps "See my results" and "Review my answers", and plays no celebration sound.
 - **Given** a student on question *n* > 1, **when** they use Previous, **then** question *n − 1* appears with its previously chosen answer shown as selected.
 - **Given** the first question, **then** the Previous control is unavailable.
 - **Given** a previously answered question, **when** the student changes Yes to No, **then** that trait's total decreases by exactly 1 and the interface advances forward again.
@@ -308,6 +309,7 @@ AlignEd ships as a mostly-static, anonymous-first Next.js application.
 ---
 
 ## Changelog
+- 2026-12-03 · assessment · All-No completion shows a "Your results may not be accurate" pop-up (same two actions, no celebration sound) instead of "All done!" · requested; zero scores make the code meaningless.
 - 2026-12-03 · privacy · FR-2: policy text drops the random record number, website visit data, analytics-provider disclosure, and the "cannot promise it is impossible to link" line · requested.
 - 2026-12-03 · admin · FR-10.4: forgot password says "This email does not exist in our records." for an unknown email (was an identical answer either way) · requested; rate limits kept.
 - 2026-12-03 · admin · FR-10.2-10.5: per-admin email + password accounts (`admin_users`, scrypt), change password, emailed reset link, add/remove admins; `ADMIN_SESSION_SECRET` and `ADMIN_BASE_URL` added; `ADMIN_PASSWORD` is now first sign-in only · one shared password could not be rotated without a redeploy and could not tell admins apart.
