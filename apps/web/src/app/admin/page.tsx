@@ -14,9 +14,7 @@ import {
   TriangleAlert,
 } from "lucide-react";
 
-import { AccountPanel } from "@/components/admin/account-panel";
 import { AdminLoginForm } from "@/components/admin/admin-login-form";
-import { AdminUsersPanel } from "@/components/admin/admin-users-panel";
 import { InterestHexagon } from "@/components/admin/interest-hexagon";
 import { LatestResults } from "@/components/admin/latest-results";
 import { PeriodPicker } from "@/components/admin/period-picker";
@@ -33,8 +31,7 @@ import {
   type GradeLevel,
   type RiasecLetter,
 } from "@/lib/riasec/types";
-import { listAdmins, type AdminListing } from "@/lib/admin/repository";
-import { getAdminIdentity, type AdminIdentity } from "@/lib/admin/session";
+import { getAdminIdentity } from "@/lib/admin/session";
 import { loadAdminResults } from "@/lib/saved-results/admin-results";
 import { purgeExpired, type SavedResult } from "@/lib/saved-results/repository";
 import {
@@ -105,7 +102,7 @@ export default async function AdminPage({
   // The skeleton is for the first load only.
   return (
     <Suspense fallback={<AdminLoading />}>
-      <AdminDashboard gradeFilter={gradeFilter} period={period} identity={identity} />
+      <AdminDashboard gradeFilter={gradeFilter} period={period} />
     </Suspense>
   );
 }
@@ -129,11 +126,9 @@ function AdminLoading() {
 async function AdminDashboard({
   gradeFilter,
   period,
-  identity,
 }: {
   gradeFilter: GradeLevel | null;
   period: Period | null;
-  identity: AdminIdentity;
 }) {
   const db = createSupabaseAdminClient();
   if (!db) {
@@ -168,13 +163,6 @@ async function AdminDashboard({
         </Notice>
       </AdminShell>
     );
-  }
-
-  let admins: AdminListing[] | null = null;
-  try {
-    admins = await listAdmins();
-  } catch (error) {
-    console.error("admin: could not list admins:", error);
   }
 
   // Period first, then grade: the grade counts and every total below are
@@ -352,23 +340,6 @@ async function AdminDashboard({
         <LatestResults results={results.slice(0, TABLE_LIMIT)} />
       </Panel>
 
-      <Panel
-        title="Your account"
-        description="Change your password. Other devices signed in as you are signed out."
-      >
-        <AccountPanel email={identity.email} />
-      </Panel>
-
-      <Panel
-        title="Admins"
-        description="Everyone who can open this page. A new admin gets an email to choose their own password."
-      >
-        {admins ? (
-          <AdminUsersPanel admins={admins} currentId={identity.id} />
-        ) : (
-          <EmptyState>The admin list could not be loaded.</EmptyState>
-        )}
-      </Panel>
     </AdminShell>
   );
 }
@@ -499,7 +470,7 @@ function AdminShell({
                 />
                 <span>
                   No names or other identifiers are stored: only scores, code,
-                  grade, strand, age and date. Add only program admins.
+                  grade, strand, age and date.
                 </span>
               </p>
             </div>
