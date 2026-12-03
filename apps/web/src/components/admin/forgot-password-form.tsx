@@ -10,8 +10,8 @@ import { requestReset, type RequestResetState } from "@/app/admin/reset-actions"
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
-// Ask for a set-password link (PRD FR-10). The answer is the same whether or
-// not the email belongs to an admin.
+// Ask for a set-password link (PRD FR-10). An email that is not an admin's
+// gets an error on the field.
 
 export function ForgotPasswordForm({
   action = requestReset,
@@ -38,8 +38,8 @@ export function ForgotPasswordForm({
 
       {sent ? (
         <p role="status" className="text-sm text-foreground">
-          If that email belongs to an admin, a link to choose a new password is on its way.
-          It works once and expires in 30 minutes.
+          A link to choose a new password is on its way. It works once and expires in 30
+          minutes.
         </p>
       ) : (
         <>

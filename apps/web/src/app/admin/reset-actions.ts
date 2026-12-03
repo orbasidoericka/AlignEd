@@ -19,7 +19,7 @@ import {
 import { callerKey, createWindowLimiter } from "@/lib/saved-results/ip-limiter";
 
 // Forgot password and set password from an emailed link (PRD FR-10). The
-// request answers the same whether or not the email is an admin.
+// request says so when the email is not an admin's.
 
 const requestPerNetwork = createWindowLimiter(5, 15 * 60 * 1000);
 const requestPerEmail = createWindowLimiter(3, 60 * 60 * 1000);
@@ -45,16 +45,21 @@ export async function requestReset(
     requestPerEmail.hit(emailKey),
     requestOverall.hit("all"),
   ].some(Boolean);
-  // A limited request looks like a sent one, so the limit cannot be used to
-  // find out which emails exist.
-  if (limited) return SENT;
+  if (limited) return { error: "Too many tries. Wait 15 minutes, then try again." };
 
-  // The lookup and the send happen after the response, so a known email
-  // returns as fast as an unknown one.
+  // Says outright when the email is not an admin's (the rate limits above are
+  // what slow down anyone guessing). The send happens after the response.
+  let admin;
+  try {
+    admin = await findAdminByEmail(email);
+  } catch (error) {
+    console.error("admin: could not look up a reset email:", error);
+    return { error: "Could not send a link right now. Try again soon." };
+  }
+  if (!admin) return { error: "This email does not exist in our records." };
+
   after(async () => {
     try {
-      const admin = await findAdminByEmail(email);
-      if (!admin) return;
       const token = await createResetToken(admin.id, "reset");
       if (token) await sendAdminEmail(admin.email, "reset", token.raw);
     } catch (error) {
