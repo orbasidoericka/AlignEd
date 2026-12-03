@@ -1,8 +1,12 @@
 // Copyright (c) 2026 EdTech. All rights reserved.
 
 import { createHash, randomBytes } from "node:crypto";
-import nodemailer from "nodemailer";
 
+import {
+  createGmailTransport,
+  getGmailConfig,
+  mailErrorCode,
+} from "@/lib/mail/gmail-transport";
 import {
   buildResultsEmail,
   normalizeEmail,
@@ -40,9 +44,8 @@ function callerIp(request: Request): string {
 }
 
 export async function POST(request: Request) {
-  const user = process.env.GMAIL_USER;
-  const pass = process.env.GMAIL_APP_PASSWORD?.replace(/\s+/g, "");
-  if (!user || !pass) {
+  const gmail = getGmailConfig();
+  if (!gmail) {
     console.error("send-results: set GMAIL_USER and GMAIL_APP_PASSWORD.");
     return Response.json({ error: "not_configured" }, { status: 500 });
   }
@@ -95,12 +98,9 @@ export async function POST(request: Request) {
 
   const message = buildResultsEmail(results);
   try {
-    const transport = nodemailer.createTransport({
-      service: "gmail",
-      auth: { user, pass },
-    });
+    const transport = createGmailTransport(gmail);
     await transport.sendMail({
-      from: { name: "AlignEd", address: user },
+      from: { name: "AlignEd", address: gmail.user },
       to: email,
       subject: message.subject,
       html: message.html,
@@ -114,12 +114,7 @@ export async function POST(request: Request) {
       ],
     });
   } catch (error) {
-    // Gmail's error text can echo the recipient, so log only its code.
-    const code =
-      typeof error === "object" && error && "code" in error
-        ? String(error.code)
-        : "unknown";
-    console.error("send-results: Gmail rejected the email:", code);
+    console.error("send-results: Gmail rejected the email:", mailErrorCode(error));
     return Response.json({ error: "failed" }, { status: 502 });
   }
 
