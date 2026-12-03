@@ -27,7 +27,7 @@ AlignEd addresses this decision point directly: students discover their Holland 
 - G4. Protect student data: anonymous by design, compliant with the Data Privacy Act of 2012 (RA 10173).
 
 ### Non-Goals (explicitly out of scope)
-- Student accounts, authentication, or login of any kind. The admin page (FR-10) is gated by one shared server-side password, with no accounts or stored identities.
+- Student accounts, authentication, or login of any kind. The admin page (FR-10) has its own staff sign-in (email and password, no student involvement); admin emails are staff data, never linked to student results.
 - A browsable university/HEI directory or university-to-program mapping.
 - Simulations, forums, counselor dashboards, scholarship/financial modules, labor-market feeds, or native mobile apps. (The in-browser career-look camera preview, FR-11, is in scope; nothing else AR is.)
 - Server-side persistence of personally identifiable information (raw emails, names, nicknames, schools, photos, individual answers).
@@ -62,7 +62,7 @@ The product is a strict linear journey. Every route, component, and data model s
 | Profile Setup | `/assessment/profile` | Client component, Focus Mode shell |
 | Assessment | `/assessment` | Client component, Focus Mode shell |
 | Results | `/results` | Client-computed from local state; majors/pathways from static data |
-| Admin (not part of the journey) | `/admin` | Server-rendered; shared-password sign-in (FR-10) |
+| Admin (not part of the journey) | `/admin` | Server-rendered; admin email + password sign-in (FR-10). Also `/admin/forgot` and `/admin/reset` (emailed set-password link) |
 
 Also outside the journey: the About Us page (`/about`, FR-1.8) and the admin Excel export (`/admin/export`, FR-10.3). Server routes (Next.js route handlers, Node runtime): `POST /api/results` (FR-9) and `POST /api/send-results` (FR-8). There is no lookup or delete route.
 
@@ -152,8 +152,10 @@ Captured before the assessment begins; stored client-side only (localStorage via
 
 ### FR-10 Admin Page
 - FR-10.1. `/admin` shows aggregate statistics over saved results (count, average age, strongest interest area, most common codes, age distribution) and a table of the latest results (date, code, grade, strand, age, six scores; no results ID). Everything on it, and the Excel export, can be narrowed by grade (11, 12) and by time period, by when the result was saved: a "Time period" dropdown with All time, Last 30 days, 3 months, 6 months, 1 year, 3 years, 5 years, 10 years, and Custom date range, which shows From and To dates (whole days, Philippine time, both ends included). Rows carry no identity, so neither does the page.
-- FR-10.2. The page asks for one shared password, `ADMIN_PASSWORD` (server only, at least 16 characters), compared in constant time; if it is unset or shorter the page stays locked. A correct password sets an 8-hour session cookie (HttpOnly, SameSite=Strict, Secure in production) signed with a key derived from the password, so changing the password signs everyone out. A Log out button ends the session. There are no admin accounts and nothing about the session is stored server-side.
-- FR-10.3. Sign-in attempts are limited to 5 per network per 15 minutes and 30 across all networks per hour (in memory). The Excel export (`/admin/export`) needs the same session. Old `/admin/<token>` links return 404.
+- FR-10.2. Each program admin has an account: an email and a password (12 to 128 characters, stored only as a salted scrypt hash in `admin_users`). Sign-in takes both and answers every failure with the same message, so it never says which emails exist; 10 wrong passwords in a row lock that account for 15 minutes. A correct sign-in sets an 8-hour session cookie (HttpOnly, SameSite=Strict, Secure in production) signed with `ADMIN_SESSION_SECRET` (server only, 32+ characters). The cookie names the admin and their password version, and the database is checked on every request, so changing a password or removing an admin ends their sessions at once. A Log out button ends the session. The first admin is created on first sign-in while no admin exists: email `GMAIL_USER`, password `ADMIN_PASSWORD` (16+ characters); once any admin exists `ADMIN_PASSWORD` is ignored. Admin emails are staff data, never linked to student results; Supabase Auth stays unused.
+- FR-10.3. Sign-in attempts are limited to 5 per network per 15 minutes, 5 per email per 15 minutes and 30 across all networks per hour (in memory). The Excel export (`/admin/export`) needs the same session. Old `/admin/<token>` links return 404.
+- FR-10.4. A signed-in admin can change their password (current password, new one twice); their other sessions end and this one stays signed in. Anyone can ask for a set-password link at `/admin/forgot`; the page answers the same whether or not the email is an admin. The link (built from `ADMIN_BASE_URL`, never a request header) is emailed from the school's Gmail, works once, and expires in 30 minutes; only its hash is stored. Using it sets the password and ends all that admin's sessions; they then sign in.
+- FR-10.5. A signed-in admin can add and remove admins on `/admin`. A new admin is emailed a link (48 hours) to choose their own password, so nobody else sees it. Nobody can remove themselves or the last admin. Every one of these server actions rechecks the session.
 
 ### FR-11 Career Look (optional photo)
 - FR-11.1. From Results, a student may open the camera and try on career-themed props anchored to their face (MediaPipe face landmarks, in-browser). Camera access is the only browser permission the site requests.
@@ -240,8 +242,10 @@ Captured before the assessment begins; stored client-side only (localStorage via
 
 ### Saved Results & Admin
 - **Given** a student reaches Results, **then** one row is saved server-side with no UI shown for it, and a refresh or a second render does not create a second row.
-- **Given** `ADMIN_PASSWORD` is unset or under 16 characters, or no valid session cookie is present, **then** `/admin` shows only the sign-in form and `/admin/export` returns 404.
-- **Given** a wrong password, **then** the form says so without revealing anything; the 6th attempt from one network within 15 minutes is refused.
+- **Given** `ADMIN_SESSION_SECRET` is unset or under 32 characters, or no valid session cookie is present (or its admin was removed or changed password), **then** `/admin` shows only the sign-in form and `/admin/export` returns 404.
+- **Given** a wrong email or password, **then** the form gives one message that does not say which was wrong; the 6th attempt from one network within 15 minutes is refused.
+- **Given** a reset request for any email, **then** the page says a link is on its way if the email is an admin's, with identical timing and text either way; a link works once and is dead after 30 minutes.
+- **Given** the only admin, **then** Remove is disabled and the server refuses to remove them.
 
 ### Share Image
 - **Given** a student opens Share my results, **then** the preview shows only the Holland Code, its three trait badges and labels, and AlignEd branding, and no network request is made to build it.
@@ -262,13 +266,14 @@ AlignEd ships as a mostly-static, anonymous-first Next.js application.
 - **Styling/UI:** Tailwind **v4** (`@theme` tokens in `globals.css`; no `tailwind.config.ts`), shadcn/ui on **Base UI** for all foundational controls, MagicUI/Aceternity/Efferd vendored for motion and structure (see Design Vision).
 - **Backend:** Next.js route handlers (Node runtime) in `apps/web/src/app/api` are the only server code. They reach Supabase Postgres with the service-role key (`lib/supabase/admin.ts`, server only). **No Supabase Edge Functions; Supabase Auth is deliberately unused.** Email via Gmail SMTP (nodemailer) from `/api/send-results`; PDFs via pdfmake (browser for download, server for the email attachment).
 - **Hosting/CI:** Vercel + Supabase Cloud; GitHub Actions on every PR: lint, typecheck, Vitest, seed-pipeline determinism check, build. PostHog analytics, optional (no-op unless `NEXT_PUBLIC_POSTHOG_KEY` is set). Lighthouse gate and error monitoring are not wired yet.
-- **Configuration** (`apps/web/.env.local`): `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `GMAIL_USER`, `GMAIL_APP_PASSWORD`, `ADMIN_PASSWORD`, optional `NEXT_PUBLIC_POSTHOG_KEY` / `NEXT_PUBLIC_POSTHOG_HOST`. Full detail in `docs/BACKEND.md`.
+- **Configuration** (`apps/web/.env.local`): `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `GMAIL_USER`, `GMAIL_APP_PASSWORD`, `ADMIN_PASSWORD` (first sign-in only), `ADMIN_SESSION_SECRET`, `ADMIN_BASE_URL`, optional `NEXT_PUBLIC_POSTHOG_KEY` / `NEXT_PUBLIC_POSTHOG_HOST`. Full detail in `docs/BACKEND.md`.
 
 ### Database design
 
 | Table | Migration | Purpose | Access |
 | :--- | :--- | :--- | :--- |
 | `saved_results` | `0003`, `0004`, `0005`, `0007` | One nameless row per session: `results_id` (unique, `ALGN-XXXX-XXXX`), six trait scores, `max_score`, `holland_code`, `grade_level` (`11`/`12`), `age` (nullable, 10–30), `strand` (nullable, the SHS list plus `Others`), date, created_at. Expires after one year. | RLS on, no policies: service role only, via `/api/results` and the admin page. |
+| `admin_users`, `admin_password_resets` | `0009` | Staff accounts (email, scrypt hash, session version, failure lock) and emailed set-password tokens (sha256 hash, purpose, expiry, used). Staff data only; nothing links to students. SQL functions `bootstrap_first_admin`, `remove_admin`, `consume_admin_reset`. | RLS on, no policies: service role only, via the admin server actions. |
 | `courses`, `careers`, `course_careers` | `0001` | Reference data seeded from `data/*.csv` (`npm run seed:build`). Not displayed (FR-6). | Public read. |
 | `assessments` | `0001` | Former anonymous completion log. Superseded by `saved_results`; nothing writes to it. | Insert-only. |
 | `universities`, `university_courses` | `0002` | Out of scope (§3); slated for removal. | — |
@@ -294,7 +299,8 @@ AlignEd ships as a mostly-static, anonymous-first Next.js application.
 | :--- | :--- | :--- |
 | Assessment abandonment | Low completion rates | Focus Mode UI, progress indication, localStorage resume, ~5-minute length, single-tap binary answers with auto-advance, milestone encouragement (see Design Vision). |
 | Email abuse / privacy exposure | Legal and trust damage | No accounts; send-and-discard; hashed-email + per-IP rate limits; consent checkbox with DPA copy; honeypot; Gmail App Password kept server-side; PDF encrypted. |
-| Admin password leaks or is guessed | Aggregate stats exposed | Rows carry no identity; password ≥16 chars, constant-time compare, rate-limited attempts, 8-hour sessions; rotating `ADMIN_PASSWORD` signs everyone out. |
+| Admin password leaks or is guessed | Aggregate stats exposed | Rows carry no identity; scrypt-hashed passwords of 12+ chars, per-account lock after 10 failures, rate-limited attempts (in memory, per server instance), 8-hour sessions checked against the database, changing a password or removing an admin ends their sessions. |
+| Last admin locked out (forgot password, mail broken) | Nobody can open `/admin` | The last admin cannot be removed. Recovery: delete the `admin_users` rows in Supabase; the next sign-in with `GMAIL_USER` and `ADMIN_PASSWORD` creates the first admin again. |
 | In-memory limiters on several instances | Limits multiply per instance | Acceptable at one school's traffic; move to a shared store before scaling out. |
 | Stale program/career data | Loss of trust | Versioned CSV → seed pipeline; data edits ship as reviewed PRs. |
 | Low-end mobile performance | Primary audience bounces | Reduced-motion gate (`MotionConfig reducedMotion="user"`), looping decoration limited to fine-pointer devices, viewport-triggered animation only; a CI Lighthouse gate with CPU throttling is planned, not wired. |
@@ -302,6 +308,7 @@ AlignEd ships as a mostly-static, anonymous-first Next.js application.
 ---
 
 ## Changelog
+- 2026-12-03 · admin · FR-10.2-10.5: per-admin email + password accounts (`admin_users`, scrypt), change password, emailed reset link, add/remove admins; `ADMIN_SESSION_SECRET` and `ADMIN_BASE_URL` added; `ADMIN_PASSWORD` is now first sign-in only · one shared password could not be rotated without a redeploy and could not tell admins apart.
 - 2026-12-03 · profile · FR-2: consent requires scrolling both documents to the end; ticking early opens the notice on Data Privacy with a scroll note, "I agree" disabled until read · requested.
 - 2026-12-03 · privacy · FR-2: policy v3.6 / Terms v1.2 match the system: no Filipino language claim; email section discloses what reaches the server and the Gmail Sent copy; expiry purge happens on admin page load; admin export, random record number, overseas services, and the limits of access/delete rights stated; unticking only stops a save before results. PRD contact email corrected to `aligned.result.support@gmail.com` · audit found the notice promised more than the code does.
 - 2026-12-01 · results · FR-3.7: the retake dialog drops "Keep my results" for a close (X) button · requested.

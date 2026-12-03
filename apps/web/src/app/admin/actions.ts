@@ -2,53 +2,62 @@
 
 "use server";
 
-import { cookies, headers } from "next/headers";
+import { createHash } from "node:crypto";
+
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
-import {
-  ADMIN_COOKIE,
-  ADMIN_SESSION_MS,
-  createAdminSession,
-  isAdminPassword,
-} from "@/lib/saved-results/admin-access";
+import { authenticate, tryBootstrap } from "@/lib/admin/auth";
+import { normalizeAdminEmail } from "@/lib/admin/email";
+import { endAdminSession, startAdminSession } from "@/lib/admin/session";
 import { callerKey, createWindowLimiter } from "@/lib/saved-results/ip-limiter";
 
 // Sign-in and sign-out for /admin (PRD FR-10). Every attempt counts toward
-// the limits, right or wrong. The password is never logged or sent back.
+// the limits, right or wrong. The password is never logged or sent back, and
+// every failure reads the same, so the page never says which emails exist.
 
 const perNetwork = createWindowLimiter(5, 15 * 60 * 1000);
+const perEmail = createWindowLimiter(5, 15 * 60 * 1000);
 const overall = createWindowLimiter(30, 60 * 60 * 1000);
 
 export type SignInState = { error: string } | null;
+
+const NOT_RIGHT = "That email or password is not right.";
 
 export async function signIn(
   _previous: SignInState,
   formData: FormData,
 ): Promise<SignInState> {
   const key = callerKey(await headers());
-  // Both limiters are hit on every attempt so neither can be skipped.
+  const email = normalizeAdminEmail(formData.get("email"));
+  const emailKey = createHash("sha256").update(email ?? "").digest("hex");
+  // All limiters are hit on every attempt so none can be skipped.
   const networkLimited = perNetwork.hit(key);
+  const emailLimited = perEmail.hit(emailKey);
   const overallLimited = overall.hit("all");
-  if (networkLimited || overallLimited) {
+  if (networkLimited || emailLimited || overallLimited) {
     return { error: "Too many tries. Wait 15 minutes, then try again." };
   }
 
   const password = formData.get("password");
-  if (typeof password !== "string" || !isAdminPassword(password)) {
-    return { error: "That password is not right." };
+  if (!email || typeof password !== "string" || !password) {
+    return { error: NOT_RIGHT };
   }
 
-  (await cookies()).set(ADMIN_COOKIE, createAdminSession(), {
-    httpOnly: true,
-    sameSite: "strict",
-    secure: process.env.NODE_ENV === "production",
-    path: "/admin",
-    maxAge: ADMIN_SESSION_MS / 1000,
-  });
+  let admin;
+  try {
+    admin = (await tryBootstrap(email, password)) ?? (await authenticate(email, password));
+  } catch (error) {
+    console.error("admin: sign-in failed:", error);
+    return { error: "Sign-in is not available right now. Try again soon." };
+  }
+  if (!admin) return { error: NOT_RIGHT };
+
+  await startAdminSession(admin);
   redirect("/admin");
 }
 
 export async function signOut(): Promise<void> {
-  (await cookies()).delete({ name: ADMIN_COOKIE, path: "/admin" });
+  await endAdminSession();
   redirect("/admin");
 }

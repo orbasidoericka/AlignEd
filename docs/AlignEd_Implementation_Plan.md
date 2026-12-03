@@ -64,7 +64,7 @@ Design language and page-level wireframes live in `docs/AlignEd_Design_Vision.md
 | **PDF export** (FR-7) | pdfmake document built in the browser (`lib/results-pdf/build-results-pdf.ts` + `download-results-pdf.ts`), encrypted with nickname + code. A4, grayscale-legible. |
 | **Email-my-results** (FR-8) | `Dialog` + `Input` + consent `Checkbox` (Data Privacy Act copy) + `Sonner` toasts, posting to `/api/send-results`. Honeypot `website` field included. |
 | **Saved results** (FR-9) | `journey/saved-results-panel.tsx`: no UI, just auto-saves once per session for the admin stats page (FR-10). |
-| **Admin** (FR-10) | `app/admin/page.tsx` + `app/admin/actions.ts`: server-rendered stats behind a shared-password sign-in; `app/admin/export/route.ts` for the Excel export. |
+| **Admin** (FR-10) | `app/admin/page.tsx` + `app/admin/actions.ts`: server-rendered stats behind per-admin email + password sign-in (`lib/admin/*`, migration 0009, reset and admin management); `app/admin/export/route.ts` for the Excel export. |
 | **Career look** (FR-11) | `components/career-look` + `lib/career-look`: MediaPipe face landmarks, memory-only photo. |
 
 **State management strategy:** Server Components own all reference data — no client-side global state mirrors server data. Zustand is scoped to the profile + assessment session store. There is no other client state.
@@ -113,7 +113,7 @@ Design language and page-level wireframes live in `docs/AlignEd_Design_Vision.md
 | 3.1 | Results page: Holland-code reveal, radar chart, top-3 trait explanations | 2 d |
 | 3.2 | ~~`match_courses` program cards~~ **Superseded by FR-5:** one card per code letter with all majors and pathways from `career-pathways.ts`, unranked | 1.5 d |
 | 3.3 | ~~Career suggestion ranking~~ **Superseded by FR-5** (pathways shown in sheet order) | — |
-| 3.5 | Saved results (`POST /api/results`, `saved-results-panel.tsx`; compare and delete were cut) and the admin page (`/admin`, shared password) (PRD FR-9, FR-10) | 2 d |
+| 3.5 | Saved results (`POST /api/results`, `saved-results-panel.tsx`; compare and delete were cut) and the admin page (`/admin`, per-admin email + password) (PRD FR-9, FR-10) | 2 d |
 | 3.4 | Journey-aware navigation states + landing CTA swap; retake flow (clears the whole session, profile included, and returns to Profile Setup) | 1.5 d |
 
 ### Phase 4 — Export & Email Delivery (Weeks 7–8)
@@ -139,7 +139,7 @@ Design language and page-level wireframes live in `docs/AlignEd_Design_Vision.md
 | 5.3 | Accessibility audit: axe automated pass + manual keyboard/screen-reader pass; contrast verification in both themes | 1.5 d |
 | 5.4 | Load sanity check: k6 against `/api/results` and `/api/send-results`; move in-memory rate limiters to a shared store if running more than one instance | 1 d |
 | 5.5 | UAT with Philippine SHS students (Grade 11–12); iterate on findings | 2 d |
-| 5.6 | Production promotion: custom domain, Gmail sending account + App Password, `ADMIN_PASSWORD` set (16+ random characters), monitoring dashboards | 1 d |
+| 5.6 | Production promotion: custom domain, Gmail sending account + App Password, `ADMIN_PASSWORD` (first sign-in only, 16+ random characters), `ADMIN_SESSION_SECRET` and `ADMIN_BASE_URL` set, monitoring dashboards | 1 d |
 | 5.7 | Strict nonce-based CSP in `proxy.ts` (headers today live in `next.config.ts`) | 1 d |
 
 ---
