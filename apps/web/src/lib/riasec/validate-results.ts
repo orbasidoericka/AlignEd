@@ -46,8 +46,9 @@ export function parseAge(value: unknown): number | null | undefined {
     : undefined;
 }
 
-// The student's SHS strand, exactly one of SHS_STRANDS, null when not
-// given, or undefined when it is anything else.
+// The student's SHS strand, exactly one of SHS_STRANDS (its track is derived
+// from it), null when not given, or undefined when it is anything else,
+// including a name from the retired pre-2026 strand list.
 export function parseStrand(value: unknown): ShsStrand | null | undefined {
   if (value === undefined || value === null) return null;
   return SHS_STRANDS.find((strand) => strand === value);

@@ -193,7 +193,7 @@ function DownloadPdfDialog() {
       await downloadResultsPdf({
         nickname: profile.nickname,
         gradeLevel: profile.gradeLevel,
-        strand: strandLabel(profile.strand, profile.strandOther),
+        strand: strandLabel(profile.strand),
         age: profile.age,
         scores,
         code,

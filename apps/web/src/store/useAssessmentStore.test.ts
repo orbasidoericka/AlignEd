@@ -178,8 +178,8 @@ describe("useAssessmentStore", () => {
     expect(profile).toEqual({
       nickname: "MARI-EL",
       gradeLevel: "11",
+      track: null,
       strand: null,
-      strandOther: "",
       age: "17",
       privacyAccepted: false,
     });
@@ -209,8 +209,8 @@ describe("useAssessmentStore", () => {
     expect(useAssessmentStore.getState().profile).toEqual({
       nickname: "",
       gradeLevel: null,
+      track: null,
       strand: null,
-      strandOther: "",
       age: "",
       privacyAccepted: false,
     });
@@ -224,7 +224,8 @@ describe("useAssessmentStore", () => {
     expect(selectIsProfileComplete(useAssessmentStore.getState())).toBe(false);
     useAssessmentStore.getState().setProfile({
       age: "17",
-      strand: "General Academic Strand (GAS)",
+      track: "Academic",
+      strand: "Field Experience",
     });
     // Everything filled in, but the privacy notice has not been agreed to.
     expect(selectIsProfileComplete(useAssessmentStore.getState())).toBe(false);
@@ -236,7 +237,8 @@ describe("useAssessmentStore", () => {
     useAssessmentStore.getState().setProfile({
       nickname: "MARI-EL",
       gradeLevel: "11",
-      strand: "General Academic Strand (GAS)",
+      track: "Academic",
+      strand: "Field Experience",
       privacyAccepted: true,
     });
     for (const age of ["10", "14"]) {
@@ -249,26 +251,53 @@ describe("useAssessmentStore", () => {
     }
   });
 
-  it("picking Others needs a typed strand before the profile is complete", () => {
+  it("needs both a track and a strand from that track", () => {
     useAssessmentStore.getState().setProfile({
       nickname: "MARI-EL",
       gradeLevel: "11",
-      strand: "Others",
       age: "17",
       privacyAccepted: true,
     });
     expect(selectIsProfileComplete(useAssessmentStore.getState())).toBe(false);
-    useAssessmentStore.getState().setProfile({ strandOther: "   " });
+    useAssessmentStore.getState().setProfile({ track: "Tech-Pro" });
     expect(selectIsProfileComplete(useAssessmentStore.getState())).toBe(false);
-    useAssessmentStore.getState().setProfile({ strandOther: "Cookery" });
+    // A strand from the other track does not count.
+    useAssessmentStore.getState().setProfile({ strand: "Field Experience" });
+    expect(selectIsProfileComplete(useAssessmentStore.getState())).toBe(false);
+    useAssessmentStore.getState().setProfile({ strand: "Maritime" });
     expect(selectIsProfileComplete(useAssessmentStore.getState())).toBe(true);
+  });
+
+  it("restoring a session clears a retired strand and drops the typed Others text", () => {
+    const merge = useAssessmentStore.persist.getOptions().merge!;
+    const restore = (profile: Record<string, unknown>) =>
+      merge({ profile }, useAssessmentStore.getState()).profile;
+
+    expect(
+      restore({ strand: "General Academic Strand (GAS)", strandOther: "" }),
+    ).toMatchObject({ track: null, strand: null });
+    const fromOthers = restore({ strand: "Others", strandOther: "Cookery" });
+    expect(fromOthers).toMatchObject({ track: null, strand: null });
+    expect(fromOthers).not.toHaveProperty("strandOther");
+
+    // A current strand with no stored track gets its own track back.
+    expect(restore({ strand: "Maritime" })).toMatchObject({
+      track: "Tech-Pro",
+      strand: "Maritime",
+    });
+    // A strand that does not belong to the stored track is cleared.
+    expect(restore({ track: "Academic", strand: "Maritime" })).toMatchObject({
+      track: "Academic",
+      strand: null,
+    });
   });
 
   it("withdrawing privacy consent blocks the assessment again", () => {
     useAssessmentStore.getState().setProfile({
       nickname: "MARI-EL",
       gradeLevel: "11",
-      strand: "General Academic Strand (GAS)",
+      track: "Academic",
+      strand: "Field Experience",
       age: "17",
       privacyAccepted: true,
     });
@@ -315,8 +344,8 @@ describe("useAssessmentStore", () => {
     expect(migrated.profile).toEqual({
       nickname: "",
       gradeLevel: null,
+      track: null,
       strand: null,
-      strandOther: "",
       age: "",
       privacyAccepted: false,
     });
@@ -361,8 +390,8 @@ describe("useAssessmentStore", () => {
     expect(migrated.profile).toEqual({
       nickname: "",
       gradeLevel: "12",
+      track: null,
       strand: null,
-      strandOther: "",
       age: "",
       privacyAccepted: false,
     });
@@ -409,8 +438,8 @@ describe("useAssessmentStore", () => {
     expect(migrated.profile).toEqual({
       nickname: "",
       gradeLevel: "10",
+      track: null,
       strand: null,
-      strandOther: "",
       age: "",
       privacyAccepted: false,
     });
@@ -435,7 +464,6 @@ describe("useAssessmentStore", () => {
         nickname: "STAR",
         gradeLevel: "12",
         strand: "STEM",
-        strandOther: "",
         age: "17",
         privacyAccepted: true,
       },

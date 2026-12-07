@@ -55,14 +55,14 @@ describe("/api/results", () => {
       request("POST", "/api/results", {
         ...results,
         age: "16",
-        strand: "Sports",
+        strand: "Maritime",
       }),
     );
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual({ resultsId: "ALGN-7KQ2-MX9P" });
     expect(saveResult).toHaveBeenCalledWith(
       {},
-      { ...results, age: 16, strand: "Sports" },
+      { ...results, age: 16, strand: "Maritime" },
     );
   });
 
@@ -82,17 +82,20 @@ describe("/api/results", () => {
     revalidateTag.mockReset();
   });
 
-  it("saves the word Others as a strand, never typed text", async () => {
+  it("rejects Others and the retired strand list", async () => {
     const { POST } = await load();
-    const response = await POST(
-      request("POST", "/api/results", { ...results, strand: "Others" }),
-    );
-    expect(response.status).toBe(200);
-    expect(saveResult.mock.calls[0]![1].strand).toBe("Others");
-    const typed = await POST(
-      request("POST", "/api/results", { ...results, strand: "Cookery" }),
-    );
-    expect(typed.status).toBe(400);
+    for (const strand of [
+      "Others",
+      "Science, Technology, Engineering, and Mathematics (STEM)",
+      "General Academic Strand (GAS)",
+      "Academic",
+    ]) {
+      const response = await POST(
+        request("POST", "/api/results", { ...results, strand }),
+      );
+      expect(response.status).toBe(400);
+    }
+    expect(saveResult).not.toHaveBeenCalled();
   });
 
   it("saves without a strand when none is given, and rejects any other text", async () => {

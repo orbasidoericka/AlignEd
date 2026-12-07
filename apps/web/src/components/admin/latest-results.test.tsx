@@ -13,7 +13,7 @@ function rows(count: number): SavedResult[] {
     takenOn: "2026-11-10",
     code: ["R", "I", "A"],
     gradeLevel: "11",
-    strand: "GAS",
+    strand: "Hospitality and Tourism",
     // Distinct per row, so a page can be told apart: the table shows no ID.
     age: 10 + i,
     scores: {
@@ -51,6 +51,13 @@ describe("LatestResults", () => {
     expect(bodyRows()).toHaveLength(10);
     expect(screen.getByText("20")).toBeInTheDocument();
     expect(screen.queryByText(/ALGN-/)).not.toBeInTheDocument();
+  });
+
+  it("shows the strand's short name with its track, the full name on hover", () => {
+    render(<LatestResults results={rows(1)} />);
+    const cell = screen.getByText("Hospitality").parentElement!;
+    expect(cell).toHaveTextContent("HospitalityTech-Pro");
+    expect(cell).toHaveAttribute("title", "Tech-Pro: Hospitality and Tourism");
   });
 
   it("hides the page controls when everything fits on one page", () => {

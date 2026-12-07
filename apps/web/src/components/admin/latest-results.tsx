@@ -9,7 +9,11 @@ import { Button } from "@/components/ui/button";
 import { RIASEC_PATHWAYS } from "@/lib/riasec/career-pathways";
 import { letterChip } from "@/lib/riasec/letter-chip-styles";
 import { TRAIT_META, TRAIT_ORDER } from "@/lib/riasec/scoring";
-import { strandShortName } from "@/lib/riasec/types";
+import {
+  strandLabel,
+  strandShortName,
+  trackOfStrand,
+} from "@/lib/riasec/types";
 import type { SavedResult } from "@/lib/saved-results/repository";
 import { cn } from "@/lib/utils";
 
@@ -115,8 +119,13 @@ export function LatestResults({ results }: { results: SavedResult[] }) {
                 </td>
                 <td className="px-3 py-3 whitespace-nowrap">
                   {result.strand ? (
-                    <span className="font-medium text-foreground" title={result.strand}>
-                      {strandShortName(result.strand)}
+                    <span className="flex flex-col" title={strandLabel(result.strand) ?? undefined}>
+                      <span className="font-medium text-foreground">
+                        {strandShortName(result.strand)}
+                      </span>
+                      <span className="text-xs text-muted-foreground">
+                        {trackOfStrand(result.strand)}
+                      </span>
                     </span>
                   ) : (
                     <span className="text-muted-foreground">Not given</span>

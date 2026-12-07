@@ -25,7 +25,7 @@ import { cn } from "@/lib/utils";
 // `partialize` in the assessment store, the sound preference and the theme),
 // the saved-results record (grade, strand, age, RIASEC scores and code, date,
 // no name, nickname or answers; see
-// supabase/migrations/0003 to 0007), the site-wide tests-taken counter, the
+// supabase/migrations/0003 to 0010), the site-wide tests-taken counter, the
 // private admin page, the email route (PDF only), the in-memory
 // abuse limiters, and PostHog analytics.
 // Change the code and this changes too: keep claims accurate.
@@ -44,7 +44,9 @@ import { cn } from "@/lib/utils";
 // spreadsheet export, overseas services, and the
 // limits of the rights (no way to find one student's nameless record) are
 // stated; Start over/Retake keep the theme and sound choices.
-export const PRIVACY_POLICY_VERSION = "v3.6";
+// v3.7: strand is now a track (Academic or Tech-Pro) plus a strand picked
+// from that track's list; "Others" and the typed strand are gone.
+export const PRIVACY_POLICY_VERSION = "v3.7";
 
 // First standalone version: split out of the combined notice above at v3.0.
 // v1.1: the "keep your results ID private" rule went with the ID on the PDF.
@@ -98,7 +100,7 @@ const PRIVACY_POLICY_SECTIONS: PolicySection[] = [
           "your nickname (1 to 8 letters);",
           "your age;",
           "your grade level (11 or 12);",
-          "your SHS strand (if yours is not listed, you can pick Others and type it); and",
+          "your SHS track (Academic or Tech-Pro) and your strand under it, both picked from a list; and",
           "your tick showing you agree to these Terms.",
         ],
       },
@@ -133,8 +135,8 @@ const PRIVACY_POLICY_SECTIONS: PolicySection[] = [
       {
         type: "list",
         items: [
-          "**Stays on your device only:** your answers, theme, sound choice, session timing, any strand you type under Others (it also prints in your own PDF), and any career look photo you take. Your nickname also stays on your device, unless you email your results (see below).",
-          "**Saved on our server (no name):** your grade level, SHS strand (only the word Others if you typed your own), age, six scores, three-letter code, and date.",
+          "**Stays on your device only:** your answers, theme, sound choice, session timing, and any career look photo you take. Your nickname also stays on your device, unless you email your results (see below).",
+          "**Saved on our server (no name):** your grade level, SHS strand (which also tells your track), age, six scores, three-letter code, and date.",
           "**Only if you email your results:** your email address, nickname, grade level, scores, and code go to our server to build and send the PDF. Our server does not keep them, but a copy of the sent email stays in AlignEd's Gmail account (see \"If you email your results\").",        ],
       },
       { type: "subheading", text: "What we do not collect" },

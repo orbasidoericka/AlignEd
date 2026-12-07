@@ -35,9 +35,9 @@ function result(
 describe("summarize", () => {
   const summary = summarize(
     [
-      result("IRA", "11", "2026-10-01T00:00:00Z", 16, "Sports"),
-      result("IRA", "12", "2026-10-02T00:00:00Z", 17, "Arts and Design"),
-      result("SEC", "12", "2026-01-01T00:00:00Z", 17, "Arts and Design"),
+      result("IRA", "11", "2026-10-01T00:00:00Z", 16, "Field Experience"),
+      result("IRA", "12", "2026-10-02T00:00:00Z", 17, "Maritime"),
+      result("SEC", "12", "2026-01-01T00:00:00Z", 17, "Maritime"),
       result("ASE", null, "2026-09-20T00:00:00Z", null),
     ],
     NOW,
@@ -77,12 +77,23 @@ describe("summarize", () => {
     expect(summarize([], NOW).averageAge).toBeNull();
   });
 
-  it("counts strands most common first, and rows without one", () => {
+  it("groups strands by track (Academic first), most common first within", () => {
     expect(summary.byStrand).toEqual([
-      { strand: "Arts and Design", count: 2 },
-      { strand: "Sports", count: 1 },
+      { track: "Academic", strand: "Field Experience", count: 1 },
+      { track: "Tech-Pro", strand: "Maritime", count: 2 },
     ]);
     expect(summary.strandNotGiven).toBe(1);
+  });
+
+  it("totals both tracks, zeros included", () => {
+    expect(summary.byTrack).toEqual([
+      { track: "Academic", count: 1 },
+      { track: "Tech-Pro", count: 2 },
+    ]);
+    expect(summarize([], NOW).byTrack).toEqual([
+      { track: "Academic", count: 0 },
+      { track: "Tech-Pro", count: 0 },
+    ]);
   });
 
   it("counts grades, and missing grades only when there are some", () => {

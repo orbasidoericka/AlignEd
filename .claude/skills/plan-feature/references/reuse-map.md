@@ -22,7 +22,7 @@ Snapshot of `apps/web/src` (2026-10-27). May be stale: verify with Grep/Glob bef
 - `riasec/questions.ts`: QUESTIONS, ANSWER_OPTIONS, orderQuestions, shuffleQuestionIds, isValidQuestionOrder
 - `riasec/scoring.ts`: TRAIT_ORDER, TRAIT_META, computeHollandCode, formatHollandCode, traitForLetter, maxScorePerTrait
 - `riasec/career-pathways.ts`: RIASEC_PATHWAYS, pathwaysForCode, PATHWAYS_SOURCE_TITLE
-- `riasec/types.ts`: GRADE_LEVELS, SHS_STRANDS, NICKNAME_MAX_LENGTH, AGE_MIN/MAX, SCHOOL_MAX_LENGTH, sanitizeNickname
+- `riasec/types.ts`: GRADE_LEVELS, SHS_TRACKS, SHS_STRANDS_BY_TRACK, SHS_STRANDS, trackOfStrand, isStrandInTrack, strandLabel, strandShortName, NICKNAME_MAX_LENGTH, AGE_MIN/MAX, SCHOOL_MAX_LENGTH, sanitizeNickname
 - `riasec/validate-results.ts`: isRecord, parseAge, parseTakenOn, validateScoredResults (server-side payload validation)
 - `riasec/letter-chip-styles.ts`: per-letter token styles (letterChip, letterWash, letterVar, letterBorder, letterArtStyle)
 - `saved-results/`: repository (saveResult, getResult, deleteResult, listResults, purgeExpired, fromRow), client (saveResults, loadSavedResult, deleteSavedResult), results-id (generate/is/normalize), summary (summarize, for admin aggregates), ip-limiter (callerKey, createWindowLimiter), admin-access (isAdminToken)

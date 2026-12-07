@@ -5,7 +5,7 @@ import { buildResultsPdf } from "./build-results-pdf";
 const input = {
   nickname: "MARI",
   gradeLevel: "11",
-  strand: "Science, Technology, Engineering, and Mathematics (STEM)",
+  strand: "Academic: Science, Technology, Engineering, and Mathematics Cluster",
   age: "17",
   scores: {
     realistic: 6,
@@ -45,7 +45,7 @@ describe("buildResultsPdf", () => {
     const text = JSON.stringify(buildResultsPdf(input).content);
     expect(text).toContain("I-R-A");
     expect(text).toContain(
-      "MARI · 17 years old · Grade 11 · Science, Technology, Engineering, and Mathematics (STEM)\"",
+      "MARI · 17 years old · Grade 11 · Academic: Science, Technology, Engineering, and Mathematics Cluster\"",
     );
     // No school, and no results ID.
     expect(text).not.toContain("Results ID");

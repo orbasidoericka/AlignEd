@@ -4,7 +4,12 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { TRAIT_ORDER } from "@/lib/riasec/scoring";
 import type { ScoredResults } from "@/lib/riasec/validate-results";
-import type { GradeLevel, RiasecLetter, ShsStrand } from "@/lib/riasec/types";
+import {
+  isShsStrand,
+  type GradeLevel,
+  type RiasecLetter,
+  type ShsStrand,
+} from "@/lib/riasec/types";
 import type { RiasecScores } from "@/store/useAssessmentStore";
 
 import { generateResultsId } from "./results-id";
@@ -44,7 +49,7 @@ interface Row {
   max_score: number;
   holland_code: string;
   grade_level: GradeLevel | null;
-  strand: ShsStrand | null;
+  strand: string | null;
   age: number | null;
   taken_on: string;
   created_at: string;
@@ -62,7 +67,9 @@ export function fromRow(row: Row): SavedResult {
     scores,
     maxScore: row.max_score,
     gradeLevel: row.grade_level,
-    strand: row.strand,
+    // Migration 0010 cleared retired strand names; anything outside the
+    // current list still reads as not given rather than breaking the page.
+    strand: isShsStrand(row.strand) ? row.strand : null,
     age: row.age,
     takenOn: row.taken_on,
     createdAt: row.created_at,

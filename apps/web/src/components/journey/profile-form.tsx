@@ -3,7 +3,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowRight, RotateCcw, XIcon } from "lucide-react";
+import { ArrowRight, RotateCcw } from "lucide-react";
 
 import { AuroraBackground } from "@/components/aceternity/aurora-background";
 import {
@@ -31,15 +31,14 @@ import {
   AGE_MAX,
   AGE_MIN,
   GRADE_LEVELS,
-  SHS_STRANDS,
-  STRAND_OTHER,
-  STRAND_OTHER_MAX_LENGTH,
-  sanitizeStrandOther,
+  SHS_STRANDS_BY_TRACK,
+  SHS_TRACKS,
+  isStrandInTrack,
   isValidAge,
   sanitizeNickname,
 } from "@/lib/riasec/types";
-import type { GradeLevel, ShsStrand } from "@/lib/riasec/types";
-import { PROFILE_TEXT_FIL, STRAND_LABEL_FIL } from "@/lib/riasec/profile-fil";
+import type { GradeLevel, ShsStrand, ShsTrack } from "@/lib/riasec/types";
+import { PROFILE_TEXT_FIL } from "@/lib/riasec/profile-fil";
 import { QUESTIONS } from "@/lib/riasec/questions";
 import {
   selectIsProfileComplete,
@@ -84,7 +83,8 @@ function markNoticeSeen(): void {
   }
 }
 
-// Profile Setup (PRD FR-2): nickname, age, grade as tappable cards, strand as a dropdown.
+// Profile Setup (PRD FR-2): nickname, age, grade and SHS track as tappable
+// cards, then the strand as a dropdown of that track's list.
 // Stage accent: soft yellow. Everything stays client-side in
 // the store.
 export function ProfileForm() {
@@ -114,8 +114,6 @@ export function ProfileForm() {
   const [noticeDismissed, setNoticeDismissed] = useState(false);
   const fil = language === "fil";
   const t = fil ? PROFILE_TEXT_FIL : null;
-  const strandLabel = (strand: ShsStrand) =>
-    fil ? STRAND_LABEL_FIL[strand] : strand;
 
   const acknowledgeNotice = () => {
     setNoticeDismissed(true);
@@ -320,91 +318,88 @@ export function ProfileForm() {
           )}
         </fieldset>
 
-        {/* SHS strand */}
+        {/* SHS track, then a strand from that track's list */}
+        <fieldset className="flex flex-col gap-3">
+          <legend className="mb-2 text-lg font-semibold text-foreground">
+            {t ? t.trackLabel : "Which SHS track are you in?"}
+            <Required />
+          </legend>
+          <RadioGroup
+            aria-label={t ? t.trackGroupLabel : "SHS track"}
+            aria-required="true"
+            value={profile.track}
+            onValueChange={(value) => {
+              const track = value as ShsTrack;
+              // A strand from the other track no longer fits: pick again.
+              setProfile({
+                track,
+                ...(profile.strand !== null &&
+                  !isStrandInTrack(track, profile.strand) && { strand: null }),
+              });
+            }}
+            className="grid grid-cols-2 gap-3"
+          >
+            {SHS_TRACKS.map((track) => (
+              <RadioCard
+                key={track}
+                value={track}
+                className="min-h-16 justify-center text-stage-profile-strong data-checked:bg-stage-profile/15"
+              >
+                <RadioCardIndicator className="sr-only" />
+                <span className="font-heading text-xl font-bold">{track}</span>
+              </RadioCard>
+            ))}
+          </RadioGroup>
+          {showHints && profile.track === null && (
+            <p className="text-sm font-semibold text-destructive" role="alert">
+              {t ? t.trackHint : "Choose your SHS track to continue."}
+            </p>
+          )}
+        </fieldset>
+
         <div className="flex flex-col gap-2">
           <label
             htmlFor="strand"
             className="text-lg font-semibold text-foreground"
           >
-            {t ? t.strandLabel : "What is your SHS strand?"}
+            {t ? t.strandLabel : "What is your strand?"}
             <Required />
           </label>
-          {profile.strand === STRAND_OTHER ? (
-            <div
-              className={cn(
-                "flex h-12 w-full items-center rounded-xl border border-input bg-card pl-3 pr-2 font-sans text-base font-medium text-foreground transition-colors outline-none focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50",
-                showHints &&
-                  profile.strandOther.trim() === "" &&
-                  "border-destructive ring-3 ring-destructive/20 dark:border-destructive/50 dark:ring-destructive/40",
-              )}
-            >
-              <span className="shrink-0 text-muted-foreground">
-                {t ? t.strandOtherPrefix : "Others:"}&nbsp;
-              </span>
-              <input
-                type="text"
-                aria-label={t ? t.strandOtherAriaLabel : "Type your strand"}
-                aria-required="true"
-                autoFocus
-                value={profile.strandOther}
-                maxLength={STRAND_OTHER_MAX_LENGTH}
-                onChange={(event) =>
-                  setProfile({
-                    strandOther: sanitizeStrandOther(event.target.value),
-                  })
-                }
-                autoComplete="off"
-                aria-invalid={showHints && profile.strandOther.trim() === ""}
-                className="min-w-0 flex-1 bg-transparent outline-none placeholder:text-muted-foreground/60"
-              />
-              <button
-                type="button"
-                aria-label={
-                  t ? t.strandOtherChangeAriaLabel : "Change strand"
-                }
-                onClick={() => setProfile({ strand: null, strandOther: "" })}
-                className="ml-1 flex size-8 shrink-0 items-center justify-center rounded-lg text-muted-foreground outline-none transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
-              >
-                <XIcon className="size-4" aria-hidden />
-              </button>
-            </div>
-          ) : (
-            <NativeSelect
-              id="strand"
-              value={profile.strand ?? ""}
-              onChange={(event) => {
-                const value = event.target.value;
-                if (value === "") return;
-                setProfile({
-                  strand: value as ShsStrand,
-                  ...(value !== STRAND_OTHER && { strandOther: "" }),
-                });
-              }}
-              aria-required="true"
-              aria-invalid={showHints && profile.strand === null}
-            >
-              <option value="" disabled>
-                {t ? t.strandPlaceholder : "Choose your strand"}
-              </option>
-              {SHS_STRANDS.map((strand) => (
+          <NativeSelect
+            id="strand"
+            value={profile.strand ?? ""}
+            disabled={profile.track === null}
+            onChange={(event) => {
+              const value = event.target.value;
+              if (value === "") return;
+              setProfile({ strand: value as ShsStrand });
+            }}
+            aria-required="true"
+            aria-invalid={
+              showHints && profile.track !== null && profile.strand === null
+            }
+          >
+            <option value="" disabled>
+              {profile.track === null
+                ? t
+                  ? t.strandPlaceholderNoTrack
+                  : "Choose your track first"
+                : t
+                  ? t.strandPlaceholder
+                  : "Choose your strand"}
+            </option>
+            {profile.track !== null &&
+              SHS_STRANDS_BY_TRACK[profile.track].map((strand) => (
                 <option key={strand} value={strand}>
-                  {strandLabel(strand)}
+                  {strand}
                 </option>
               ))}
-            </NativeSelect>
-          )}
-          {showHints && profile.strand === null && (
+          </NativeSelect>
+          {showHints && profile.track !== null && profile.strand === null && (
             <p className="text-sm font-semibold text-destructive" role="alert">
-              {t ? t.strandHint : "Choose your SHS strand to continue."}
+              {t ? t.strandHint : "Choose your strand to continue."}
             </p>
           )}
-          {showHints &&
-            profile.strand === STRAND_OTHER &&
-            profile.strandOther.trim() === "" && (
-              <p className="text-sm font-semibold text-destructive" role="alert">
-                {t ? t.strandOtherHint : "Type your strand to continue."}
-              </p>
-            )}
         </div>
 
         <PrivacyConsent

@@ -3,31 +3,69 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  isShsStrand,
+  isShsTrack,
+  isStrandInTrack,
   isValidAge,
   NICKNAME_MAX_LENGTH,
   sanitizeNickname,
-  sanitizeStrandOther,
-  STRAND_OTHER_MAX_LENGTH,
+  SHS_STRANDS,
+  SHS_STRANDS_BY_TRACK,
+  SHS_TRACKS,
+  STRAND_SHORT_NAME,
   strandLabel,
+  strandShortName,
+  trackOfStrand,
 } from "./types";
 
-describe("sanitizeStrandOther", () => {
-  it("keeps letters, spaces, apostrophes and periods", () => {
-    // A trailing space stays so the next word can be typed.
-    expect(sanitizeStrandOther("Arts & Design 2")).toBe("Arts Design ");
-    expect(sanitizeStrandOther("434fgfgf")).toBe("fgfgf");
-    expect(sanitizeStrandOther("St. Mary's Tech")).toBe("St. Mary's Tech");
-    expect(sanitizeStrandOther("Niño")).toBe("Niño");
+describe("SHS tracks and strands", () => {
+  it("has the two tracks", () => {
+    expect(SHS_TRACKS).toEqual(["Academic", "Tech-Pro"]);
   });
 
-  it("drops other symbols, leading and doubled spaces", () => {
-    expect(sanitizeStrandOther("  a-b_c/d@e  f")).toBe("abcde f");
+  it("lists 5 Academic and 10 Tech-Pro strands, all in SHS_STRANDS", () => {
+    expect(SHS_STRANDS_BY_TRACK.Academic).toHaveLength(5);
+    expect(SHS_STRANDS_BY_TRACK["Tech-Pro"]).toHaveLength(10);
+    expect(SHS_STRANDS).toHaveLength(15);
+    expect(new Set(SHS_STRANDS).size).toBe(15);
   });
 
-  it("caps the length", () => {
-    expect(sanitizeStrandOther("a".repeat(100))).toHaveLength(
-      STRAND_OTHER_MAX_LENGTH,
-    );
+  it("puts every strand in exactly one track", () => {
+    for (const strand of SHS_STRANDS) {
+      const tracks = SHS_TRACKS.filter((track) =>
+        isStrandInTrack(track, strand),
+      );
+      expect(tracks).toEqual([trackOfStrand(strand)]);
+    }
+  });
+
+  it("derives the track", () => {
+    expect(
+      trackOfStrand("Science, Technology, Engineering, and Mathematics Cluster"),
+    ).toBe("Academic");
+    expect(trackOfStrand("Maritime")).toBe("Tech-Pro");
+  });
+
+  it("gives every strand a unique short name", () => {
+    const names = SHS_STRANDS.map(strandShortName);
+    expect(new Set(names).size).toBe(SHS_STRANDS.length);
+    expect(Object.keys(STRAND_SHORT_NAME)).toHaveLength(SHS_STRANDS.length);
+    expect(
+      strandShortName("ICT Support and Computer Programming Technologies"),
+    ).toBe("ICT");
+  });
+
+  it("rejects the retired strand list and Others", () => {
+    for (const old of [
+      "Science, Technology, Engineering, and Mathematics (STEM)",
+      "General Academic Strand (GAS)",
+      "Sports",
+      "Others",
+    ]) {
+      expect(isShsStrand(old)).toBe(false);
+    }
+    expect(isShsTrack("TVL")).toBe(false);
+    expect(isShsTrack("Tech-Pro")).toBe(true);
   });
 });
 
@@ -46,17 +84,13 @@ describe("isValidAge", () => {
 });
 
 describe("strandLabel", () => {
-  it("prints the picked strand as is", () => {
-    expect(strandLabel("Sports", "ignored")).toBe("Sports");
+  it("prints the track and the full strand", () => {
+    expect(strandLabel("Maritime")).toBe("Tech-Pro: Maritime");
+    expect(strandLabel("Field Experience")).toBe("Academic: Field Experience");
   });
 
-  it("prints the typed text for Others, trimmed", () => {
-    expect(strandLabel("Others", "  Cookery ")).toBe("Cookery");
-  });
-
-  it("is null when nothing is picked or Others has no text", () => {
-    expect(strandLabel(null, "Cookery")).toBeNull();
-    expect(strandLabel("Others", "   ")).toBeNull();
+  it("is null when nothing is picked", () => {
+    expect(strandLabel(null)).toBeNull();
   });
 });
 

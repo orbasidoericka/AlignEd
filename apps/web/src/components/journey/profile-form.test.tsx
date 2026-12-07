@@ -2,7 +2,11 @@ import { fireEvent, render, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { QUESTIONS } from "@/lib/riasec/questions";
-import { GRADE_LEVELS, SHS_STRANDS } from "@/lib/riasec/types";
+import {
+  GRADE_LEVELS,
+  SHS_STRANDS_BY_TRACK,
+  SHS_TRACKS,
+} from "@/lib/riasec/types";
 import { useAssessmentStore } from "@/store/useAssessmentStore";
 
 import {
@@ -19,16 +23,19 @@ function fillProfile() {
     target: { value: "MARI" },
   });
   fireEvent.click(screen.getByRole("radio", { name: /Grade 12/i }));
+  fireEvent.click(screen.getByRole("radio", { name: "Academic" }));
   fireEvent.change(strandSelect(), {
-    target: { value: SHS_STRANDS.find((strand) => strand.startsWith("Science"))! },
+    target: { value: STEM },
   });
   fireEvent.change(screen.getByLabelText(/How old are you/i), {
     target: { value: "17" },
   });
 }
 
+const STEM = "Science, Technology, Engineering, and Mathematics Cluster";
+
 const strandSelect = () =>
-  screen.getByLabelText(/What is your SHS strand/i) as HTMLSelectElement;
+  screen.getByLabelText(/What is your strand/i) as HTMLSelectElement;
 
 const consentBox = () =>
   screen.getByRole("checkbox", { name: /Terms and Conditions/i });
@@ -93,7 +100,7 @@ describe("ProfileForm scoring notice", () => {
   });
 });
 
-describe("ProfileForm layout and Others strand", () => {
+describe("ProfileForm layout and track/strand", () => {
   beforeEach(() => {
     // The scoring notice has its own tests; here it is already acknowledged.
     window.sessionStorage.setItem("aligned.scoring-notice", "1");
@@ -115,19 +122,77 @@ describe("ProfileForm layout and Others strand", () => {
     }
   });
 
-  it("offers the strands in a dropdown, not as cards", () => {
+  it("asks the track as cards, then offers only that track's strands", () => {
     render(<ProfileForm />);
+
+    // Grade and track are cards; the strands are a dropdown.
+    expect(screen.getAllByRole("radio")).toHaveLength(
+      GRADE_LEVELS.length + SHS_TRACKS.length,
+    );
+    expect(
+      screen.getByRole("radiogroup", { name: "SHS track" }),
+    ).toHaveAttribute("aria-required", "true");
 
     const select = strandSelect();
     expect(select.tagName).toBe("SELECT");
-    expect(select.value).toBe("");
-    const options = [...select.options].map((option) => option.value);
-    expect(options).toEqual(["", ...SHS_STRANDS]);
-    // Grade is still the two cards; the strands are no longer radios.
-    expect(screen.getAllByRole("radio")).toHaveLength(GRADE_LEVELS.length);
+    expect(select).toBeDisabled();
+    expect([...select.options].map((option) => option.value)).toEqual([""]);
 
-    fireEvent.change(select, { target: { value: "Sports" } });
-    expect(useAssessmentStore.getState().profile.strand).toBe("Sports");
+    fireEvent.click(screen.getByRole("radio", { name: "Tech-Pro" }));
+    expect(useAssessmentStore.getState().profile.track).toBe("Tech-Pro");
+    expect(select).toBeEnabled();
+    expect([...select.options].map((option) => option.value)).toEqual([
+      "",
+      ...SHS_STRANDS_BY_TRACK["Tech-Pro"],
+    ]);
+    expect(screen.queryByRole("option", { name: "Others" })).toBeNull();
+
+    fireEvent.change(select, { target: { value: "Maritime" } });
+    expect(useAssessmentStore.getState().profile.strand).toBe("Maritime");
+  });
+
+  it("switching track clears a strand from the other track", () => {
+    render(<ProfileForm />);
+
+    fireEvent.click(screen.getByRole("radio", { name: "Tech-Pro" }));
+    fireEvent.change(strandSelect(), { target: { value: "Maritime" } });
+    fireEvent.click(screen.getByRole("radio", { name: "Academic" }));
+
+    expect(useAssessmentStore.getState().profile.track).toBe("Academic");
+    expect(useAssessmentStore.getState().profile.strand).toBeNull();
+    expect(strandSelect().value).toBe("");
+    expect([...strandSelect().options].map((option) => option.value)).toEqual([
+      "",
+      ...SHS_STRANDS_BY_TRACK.Academic,
+    ]);
+  });
+
+  it("blocks Continue until a track and a strand are both picked", () => {
+    render(<ProfileForm />);
+    fireEvent.change(screen.getByLabelText(/What should we call you/i), {
+      target: { value: "MARI" },
+    });
+    fireEvent.click(screen.getByRole("radio", { name: /Grade 12/i }));
+    fireEvent.change(screen.getByLabelText(/How old are you/i), {
+      target: { value: "17" },
+    });
+    readPolicy();
+    fireEvent.click(consentBox());
+
+    fireEvent.click(screen.getByRole("button", { name: /Take Assessment/i }));
+    expect(push).not.toHaveBeenCalled();
+    expect(
+      screen.getByText("Choose your SHS track to continue."),
+    ).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("radio", { name: "Academic" }));
+    fireEvent.click(screen.getByRole("button", { name: /Take Assessment/i }));
+    expect(push).not.toHaveBeenCalled();
+    expect(screen.getByText("Choose your strand to continue.")).toBeInTheDocument();
+
+    fireEvent.change(strandSelect(), { target: { value: STEM } });
+    fireEvent.click(screen.getByRole("button", { name: /Take Assessment/i }));
+    expect(push).toHaveBeenCalledExactlyOnceWith("/assessment");
   });
 
   it("stars every required question and says what the star means", () => {
@@ -138,7 +203,7 @@ describe("ProfileForm layout and Others strand", () => {
     );
     for (const label of [
       /What should we call you/i,
-      /What is your SHS strand/i,
+      /What is your strand/i,
       /How old are you/i,
     ]) {
       const control = screen.getByLabelText(label);
@@ -162,33 +227,6 @@ describe("ProfileForm layout and Others strand", () => {
     expect(screen.queryByText(/one year/i)).not.toBeInTheDocument();
   });
 
-  it("Others reveals a field, blocks Continue until it is filled, and clears when another strand is picked", () => {
-    render(<ProfileForm />);
-    fillProfile();
-    readPolicy();
-    fireEvent.click(screen.getByRole("checkbox", { name: /Terms and Conditions/i }));
-    expect(screen.queryByLabelText("Type your strand")).not.toBeInTheDocument();
-
-    fireEvent.change(strandSelect(), { target: { value: "Others" } });
-    const field = screen.getByLabelText("Type your strand");
-    fireEvent.click(screen.getByRole("button", { name: /Take Assessment/i }));
-    expect(push).not.toHaveBeenCalled();
-    expect(screen.getByText(/Type your strand to continue/i)).toBeInTheDocument();
-
-    fireEvent.change(field, { target: { value: "Cookery" } });
-    expect(useAssessmentStore.getState().profile.strandOther).toBe("Cookery");
-    fireEvent.click(screen.getByRole("button", { name: /Take Assessment/i }));
-    expect(push).toHaveBeenCalledExactlyOnceWith("/assessment");
-
-    // The inline row replaces the dropdown; its X brings the dropdown back.
-    fireEvent.click(screen.getByRole("button", { name: "Change strand" }));
-    expect(screen.queryByLabelText("Type your strand")).not.toBeInTheDocument();
-    expect(useAssessmentStore.getState().profile.strandOther).toBe("");
-    expect(useAssessmentStore.getState().profile.strand).toBeNull();
-
-    fireEvent.change(strandSelect(), { target: { value: "Sports" } });
-    expect(useAssessmentStore.getState().profile.strand).toBe("Sports");
-  });
 });
 
 describe("ProfileForm privacy consent", () => {
@@ -398,7 +436,8 @@ describe("ProfileForm with an unfinished assessment", () => {
     useAssessmentStore.getState().setProfile({
       nickname: "MARI",
       gradeLevel: "12",
-      strand: "Sports",
+      track: "Academic",
+      strand: "Sports, Health, and Wellness Cluster",
       age: "17",
       privacyAccepted: true,
     });

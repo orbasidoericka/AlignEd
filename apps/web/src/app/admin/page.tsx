@@ -265,38 +265,66 @@ async function AdminDashboard({
         </Panel>
 
         <Panel
-          title="Strand"
-          description="How many students are in each SHS strand, most common first."
+          title="Track and strand"
+          description="How many students are in each SHS track, and in each strand under it, most common first."
         >
-          {/* Results saved before strands were collected have none; they are
-              left out here rather than listed as "Not given". */}
+          {/* Results saved without a strand (before strands were collected,
+              or on the retired strand list) are left out here rather than
+              listed as "Not given". */}
           {summary.byStrand.length === 0 ? (
             <EmptyState>No results yet.</EmptyState>
           ) : (
-            <CountTable
-              caption="Students by SHS strand"
-              rows={[
-                ...summary.byStrand.map((row) => ({
-                  key: row.strand,
-                  label: (
-                    <span className="flex flex-col">
-                      <span className="font-semibold">
-                        {strandShortName(row.strand)}
+            <div className="flex flex-col gap-4">
+              {summary.byTrack.map(({ track, count }) => {
+                const rows = summary.byStrand.filter(
+                  (row) => row.track === track,
+                );
+                return (
+                  <section key={track} className="flex flex-col gap-1">
+                    <h3 className="flex items-baseline justify-between gap-3 text-sm font-semibold text-foreground">
+                      {track}
+                      <span className="font-normal text-muted-foreground tabular-nums">
+                        {count} {count === 1 ? "student" : "students"}
                       </span>
-                      {strandShortName(row.strand) !== row.strand && (
-                        <span className="max-w-48 truncate text-xs font-normal text-muted-foreground sm:max-w-56">
-                          {row.strand.replace(/\s*\([^)]+\)$/, "")}
-                        </span>
-                      )}
-                    </span>
-                  ),
-                  count: row.count,
-                  barClassName: "bg-secondary",
-                })),
-              ]}
-              max={Math.max(1, ...summary.byStrand.map((row) => row.count))}
-              total={summary.count}
-            />
+                    </h3>
+                    {rows.length === 0 ? (
+                      <p className="py-2 text-sm text-muted-foreground">
+                        No students yet.
+                      </p>
+                    ) : (
+                      <CountTable
+                        caption={`Students by ${track} strand`}
+                        rows={rows.map((row) => ({
+                          key: row.strand,
+                          label: (
+                            <span className="flex flex-col">
+                              <span className="font-semibold">
+                                {strandShortName(row.strand)}
+                              </span>
+                              {strandShortName(row.strand) !== row.strand && (
+                                <span
+                                  className="max-w-48 truncate text-xs font-normal text-muted-foreground sm:max-w-56"
+                                  title={row.strand}
+                                >
+                                  {row.strand}
+                                </span>
+                              )}
+                            </span>
+                          ),
+                          count: row.count,
+                          barClassName: "bg-secondary",
+                        }))}
+                        max={Math.max(
+                          1,
+                          ...summary.byStrand.map((row) => row.count),
+                        )}
+                        total={summary.count}
+                      />
+                    )}
+                  </section>
+                );
+              })}
+            </div>
           )}
         </Panel>
       </div>

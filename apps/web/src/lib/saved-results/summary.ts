@@ -3,8 +3,11 @@
 import { TRAIT_META, TRAIT_ORDER } from "@/lib/riasec/scoring";
 import {
   GRADE_LEVELS,
+  SHS_TRACKS,
+  trackOfStrand,
   type RiasecLetter,
   type ShsStrand,
+  type ShsTrack,
 } from "@/lib/riasec/types";
 
 import type { SavedResult } from "./repository";
@@ -19,8 +22,11 @@ export interface ResultsSummary {
   // Most common full codes, most frequent first.
   topCodes: { code: string; count: number }[];
   byGrade: { grade: string; count: number }[];
-  // Students per strand, most common first; only strands someone is in.
-  byStrand: { strand: ShsStrand; count: number }[];
+  // Students per track, Academic then Tech-Pro, both always listed.
+  byTrack: { track: ShsTrack; count: number }[];
+  // Students per strand, grouped by track (track order), most common first
+  // within a track; only strands someone is in.
+  byStrand: { track: ShsTrack; strand: ShsStrand; count: number }[];
   // Rows saved without a strand (before strands were saved).
   strandNotGiven: number;
   // Students per age, youngest first; only ages someone actually has.
@@ -81,9 +87,20 @@ export function summarize(
     byGrade: [...GRADE_LEVELS, "Not given"]
       .map((grade) => ({ grade, count: grades.get(grade) ?? 0 }))
       .filter((row) => row.grade !== "Not given" || row.count > 0),
+    byTrack: SHS_TRACKS.map((track) => ({
+      track,
+      count: [...strands]
+        .filter(([strand]) => trackOfStrand(strand) === track)
+        .reduce((sum, [, count]) => sum + count, 0),
+    })),
     byStrand: [...strands]
-      .map(([strand, count]) => ({ strand, count }))
-      .sort((a, b) => b.count - a.count || a.strand.localeCompare(b.strand)),
+      .map(([strand, count]) => ({ track: trackOfStrand(strand), strand, count }))
+      .sort(
+        (a, b) =>
+          SHS_TRACKS.indexOf(a.track) - SHS_TRACKS.indexOf(b.track) ||
+          b.count - a.count ||
+          a.strand.localeCompare(b.strand),
+      ),
     strandNotGiven,
     byAge,
     ageNotGiven,

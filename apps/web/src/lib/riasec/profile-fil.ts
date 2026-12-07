@@ -1,29 +1,10 @@
 // Copyright (c) 2026 EdTech. All rights reserved.
 
-import type { ShsStrand } from "./types";
-
 // Filipino translation of the Profile Setup screen. Mirrors questions-fil.ts:
-// the stored value (profile.strand, GradeLevel) always stays the English enum
-// from types.ts, so saved records and the PDF never change shape; only the
-// label shown on screen switches.
-export const STRAND_LABEL_FIL: Readonly<Record<ShsStrand, string>> = {
-  "Accountancy, Business and Management (ABM)":
-    "Accountancy, Negosyo at Pamamahala (ABM)",
-  "Science, Technology, Engineering, and Mathematics (STEM)":
-    "Agham, Teknolohiya, Inhinyeriya, at Matematika (STEM)",
-  "Humanities and Social Sciences (HUMSS)":
-    "Humanidades at Agham Panlipunan (HUMSS)",
-  "General Academic Strand (GAS)": "Pangkalahatang Akademikong Sangay (GAS)",
-  "Arts and Design": "Sining at Disenyo",
-  Sports: "Isports",
-  "Agri-Fishery Arts (AFA)": "Sining ng Agrikultura at Pangingisda (AFA)",
-  "Home Economics (HE)": "Home Economics (HE)",
-  "Industrial Arts (IA)": "Sining Industriyal (IA)",
-  "Information and Communications Technology (ICT)":
-    "Teknolohiya ng Impormasyon at Komunikasyon (ICT)",
-  Others: "Iba pa",
-};
-
+// the stored values (profile.track, profile.strand, GradeLevel) always stay
+// the English enums from types.ts, so saved records and the PDF never change
+// shape. Track and strand names are the official curriculum-guide names and
+// show in English in both languages.
 export const PROFILE_TEXT_FIL = {
   heading: "Sabihin mo sa amin ang tungkol sa iyong sarili",
   subheading:
@@ -35,13 +16,13 @@ export const PROFILE_TEXT_FIL = {
   gradeLabel: "Anong baitang ka?",
   gradeOption: (grade: string) => `Baitang ${grade}`,
   gradeHint: "Pumili ng iyong antas ng grado para magpatuloy.",
-  strandLabel: "Ano ang SHS strand mo?",
+  trackLabel: "Anong SHS track ka?",
+  trackGroupLabel: "SHS track",
+  trackHint: "Pumili ng iyong SHS track para magpatuloy.",
+  strandLabel: "Ano ang strand mo?",
   strandPlaceholder: "Pumili ng iyong strand",
-  strandHint: "Pumili ng iyong SHS strand para magpatuloy.",
-  strandOtherPrefix: "Iba pa:",
-  strandOtherAriaLabel: "I-type ang iyong strand",
-  strandOtherChangeAriaLabel: "Baguhin ang strand",
-  strandOtherHint: "I-type ang iyong strand para magpatuloy.",
+  strandPlaceholderNoTrack: "Pumili muna ng track",
+  strandHint: "Pumili ng iyong strand para magpatuloy.",
   ageLabel: "Ilang taon ka na?",
   ageHint: "Ilagay ang iyong edad para magpatuloy.",
   ageRangeHint: (min: number) =>

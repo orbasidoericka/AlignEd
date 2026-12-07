@@ -6,6 +6,7 @@ import { RIASEC_PATHWAYS } from "@/lib/riasec/career-pathways";
 import { TRAIT_META, TRAIT_ORDER } from "@/lib/riasec/scoring";
 import {
   strandShortName,
+  trackOfStrand,
   type GradeLevel,
   type RiasecLetter,
 } from "@/lib/riasec/types";
@@ -19,10 +20,11 @@ import { summarize } from "./summary";
 //   Summary         the page's cards and charts as tables: an Overview
 //                   (saved results by grade, last 30 days, average age, most
 //                   common code), then strongest interest area, most common
-//                   codes, strand and age, each with Students and Share.
-//                   Built with summarize(), the page's own totals.
+//                   codes, track, strand and age, each with Students and
+//                   Share. Built with summarize(), the page's own totals.
 //   Latest results  the "Latest results" table: the same columns, the code as
-//                   three cells in the trait colours, short strand names,
+//                   three cells in the trait colours, track and short strand
+//                   names,
 //                   scores in the code bold and the rest grey, real dates,
 //                   frozen header, filters.
 // Still no names: the saved rows hold none. Server only.
@@ -266,10 +268,17 @@ export function summarySheet(
     false,
   );
   table(
+    "Track",
+    "Students per SHS track. Results saved without a strand are left out.",
+    "Track",
+    summary.byTrack.map((row) => ({ name: row.track, count: row.count })),
+    true,
+  );
+  table(
     "Strand",
-    "Students per SHS strand, most common first. Results saved before strands were collected are left out.",
+    "Students per SHS strand, grouped by track, most common first. Results saved without a strand are left out.",
     "Strand",
-    summary.byStrand.map((row) => ({ name: strandShortName(row.strand), count: row.count })),
+    summary.byStrand.map((row) => ({ name: `${row.track} · ${strandShortName(row.strand)}`, count: row.count })),
     true,
   );
   table(
@@ -295,7 +304,8 @@ const COLUMNS: { header: string | null; width: number; h?: "left" | "center" }[]
   { header: null, width: 5 },
   { header: null, width: 5 },
   { header: "Grade", width: 11 },
-  { header: "Strand", width: 16, h: "left" },
+  { header: "Track", width: 11, h: "left" },
+  { header: "Strand", width: 22, h: "left" },
   { header: "Age", width: 8 },
   ...TRAIT_ORDER.map((trait) => ({ header: TRAIT_META[trait].letter, width: 7 })),
 ];
@@ -317,6 +327,7 @@ export function resultsSheetRows(
       num(excelDate(result.takenOn), body(i, { numFmt: "mmm d, yyyy", h: "left" })),
       ...result.code.map((letter) => text(letter, letterCell(letter))),
       result.gradeLevel ? num(Number(result.gradeLevel), body(i, { numFmt: '"Grade "0', h: "center" })) : missing(i, "center"),
+      result.strand ? text(trackOfStrand(result.strand), body(i)) : missing(i),
       result.strand ? text(strandShortName(result.strand), body(i)) : missing(i),
       result.age === null ? missing(i, "center") : num(result.age, body(i, { h: "center" })),
       ...TRAIT_ORDER.map((trait) =>

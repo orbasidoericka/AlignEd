@@ -14,57 +14,97 @@ export const GRADE_LEVELS = ["11", "12"] as const;
 
 export type GradeLevel = (typeof GRADE_LEVELS)[number];
 
+// Strengthened SHS curriculum: a student is in one of two tracks, then in one
+// cluster or specialization under it. The profile asks the track first, then
+// offers that track's list. Only the strand is sent to the server; its track
+// is derived from it (each strand belongs to exactly one track).
+export const SHS_TRACKS = ["Academic", "Tech-Pro"] as const;
+
+export type ShsTrack = (typeof SHS_TRACKS)[number];
+
+export const SHS_STRANDS_BY_TRACK = {
+  Academic: [
+    "Arts, Social Science, and Humanities Cluster",
+    "Business and Entrepreneurship Cluster",
+    "Science, Technology, Engineering, and Mathematics Cluster",
+    "Sports, Health, and Wellness Cluster",
+    "Field Experience",
+  ],
+  "Tech-Pro": [
+    "Aesthetic, Wellness, and Human Care",
+    "Agri-Fishery Business and Food Innovation",
+    "Artisanry and Creative Enterprise",
+    "Automotive and Small Engine Technologies",
+    "Construction and Building Technology",
+    "Creative Arts and Design Technology",
+    "Hospitality and Tourism",
+    "ICT Support and Computer Programming Technologies",
+    "Industrial Technologies",
+    "Maritime",
+  ],
+} as const satisfies Record<ShsTrack, readonly string[]>;
+
+// Every strand, Academic first, in curriculum-guide order. The database check
+// (migration 0010) mirrors this list; change both together.
 export const SHS_STRANDS = [
-  "Accountancy, Business and Management (ABM)",
-  "Science, Technology, Engineering, and Mathematics (STEM)",
-  "Humanities and Social Sciences (HUMSS)",
-  "General Academic Strand (GAS)",
-  "Arts and Design",
-  "Sports",
-  "Agri-Fishery Arts (AFA)",
-  "Home Economics (HE)",
-  "Industrial Arts (IA)",
-  "Information and Communications Technology (ICT)",
-  "Others",
+  ...SHS_STRANDS_BY_TRACK.Academic,
+  ...SHS_STRANDS_BY_TRACK["Tech-Pro"],
 ] as const;
 
 export type ShsStrand = (typeof SHS_STRANDS)[number];
 
-// "Others" lets a student type a strand the list lacks. That text stays on the
-// device and in the student's own PDF; the server only ever sees "Others".
-export const STRAND_OTHER = "Others" satisfies ShsStrand;
-export const STRAND_OTHER_MAX_LENGTH = 60;
+// Short names for tight spaces like table cells.
+export const STRAND_SHORT_NAME: Readonly<Record<ShsStrand, string>> = {
+  "Arts, Social Science, and Humanities Cluster": "Arts, SocSci & Humanities",
+  "Business and Entrepreneurship Cluster": "Business",
+  "Science, Technology, Engineering, and Mathematics Cluster": "STEM",
+  "Sports, Health, and Wellness Cluster": "Sports & Wellness",
+  "Field Experience": "Field Experience",
+  "Aesthetic, Wellness, and Human Care": "Human Care",
+  "Agri-Fishery Business and Food Innovation": "Agri-Fishery",
+  "Artisanry and Creative Enterprise": "Artisanry",
+  "Automotive and Small Engine Technologies": "Automotive",
+  "Construction and Building Technology": "Construction",
+  "Creative Arts and Design Technology": "Creative Arts",
+  "Hospitality and Tourism": "Hospitality",
+  "ICT Support and Computer Programming Technologies": "ICT",
+  "Industrial Technologies": "Industrial",
+  Maritime: "Maritime",
+};
 
-// A typed strand keeps only letters (any language, so "Ñ" survives), spaces,
-// apostrophes and periods, applied per keystroke like the nickname. Digits and
-// other symbols are dropped, pasted text included; the cap applies afterwards.
-export function sanitizeStrandOther(value: string): string {
-  return value
-    .replace(/[^\p{L}\s'.]/gu, "")
-    .replace(/\s+/g, " ")
-    .replace(/^\s+/, "")
-    .slice(0, STRAND_OTHER_MAX_LENGTH);
+export function isShsStrand(value: unknown): value is ShsStrand {
+  return (SHS_STRANDS as readonly unknown[]).includes(value);
 }
 
-// What to print for the student's strand: the typed text for "Others", the
-// picked strand otherwise, null when none is chosen.
-export function strandLabel(
-  strand: ShsStrand | null,
-  strandOther: string,
-): string | null {
+export function isShsTrack(value: unknown): value is ShsTrack {
+  return (SHS_TRACKS as readonly unknown[]).includes(value);
+}
+
+export function trackOfStrand(strand: ShsStrand): ShsTrack {
+  return (SHS_STRANDS_BY_TRACK.Academic as readonly string[]).includes(strand)
+    ? "Academic"
+    : "Tech-Pro";
+}
+
+export function isStrandInTrack(track: ShsTrack, strand: ShsStrand): boolean {
+  return (SHS_STRANDS_BY_TRACK[track] as readonly string[]).includes(strand);
+}
+
+// What to print for the student's strand ("Tech-Pro: Maritime"), null when
+// none is chosen.
+export function strandLabel(strand: ShsStrand | null): string | null {
   if (strand === null) return null;
-  return strand === STRAND_OTHER ? strandOther.trim() || null : strand;
+  return `${trackOfStrand(strand)}: ${strand}`;
 }
 
-// The abbreviation in brackets ("STEM"), or the whole name when it has none
-// ("Sports"), for tight spaces like table cells.
 export function strandShortName(strand: ShsStrand): string {
-  return /\(([^)]+)\)$/.exec(strand)?.[1] ?? strand;
+  return STRAND_SHORT_NAME[strand];
 }
 
 export interface StudentProfile {
   nickname: string;
   gradeLevel: GradeLevel;
+  track: ShsTrack;
   strand: ShsStrand;
   age: string;
 }

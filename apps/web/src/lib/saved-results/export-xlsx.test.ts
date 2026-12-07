@@ -19,7 +19,7 @@ const RESULT: SavedResult = {
   },
   maxScore: 7,
   gradeLevel: "11",
-  strand: "Science, Technology, Engineering, and Mathematics (STEM)",
+  strand: "Science, Technology, Engineering, and Mathematics Cluster",
   age: 16,
   takenOn: "2026-10-01",
   createdAt: "2026-10-01T03:04:05.000Z",
@@ -64,15 +64,15 @@ describe("resultsSheetRows", () => {
 
   it("uses the admin table's columns under a classic blue header", () => {
     expect(values(rows[4]!)).toEqual([
-      "Taken", "Code", "", "", "Grade", "Strand", "Age",
+      "Taken", "Code", "", "", "Grade", "Track", "Strand", "Age",
       "R", "I", "A", "S", "E", "C",
     ]);
     for (const cell of rows[4]!) {
       expect(cell?.style).toMatchObject({ bold: true, fill: "FF4472C4", color: "FFFFFFFF", border: true });
     }
-    // 2026-10-01 as an Excel date serial; the strand by its short name.
+    // 2026-10-01 as an Excel date serial; the track, then the strand by its short name.
     expect(values(rows[5]!)).toEqual([
-      46296, "I", "R", "A", 11, "STEM", 16, 5, 7, 4, 1, 2, 0,
+      46296, "I", "R", "A", 11, "Academic", "STEM", 16, 5, 7, 4, 1, 2, 0,
     ]);
   });
 
@@ -92,12 +92,12 @@ describe("resultsSheetRows", () => {
   });
 
   it("bolds only the scores for letters in the code", () => {
-    const bold = rows[5]!.slice(7).map((cell) => Boolean(cell?.style?.bold));
+    const bold = rows[5]!.slice(8).map((cell) => Boolean(cell?.style?.bold));
     expect(bold).toEqual([true, true, true, false, false, false]);
   });
 
-  it("says when grade, strand or age was not given", () => {
-    expect(values(rows[6]!).slice(4, 7)).toEqual(["Not given", "Not given", "Not given"]);
+  it("says when grade, track, strand or age was not given", () => {
+    expect(values(rows[6]!).slice(4, 8)).toEqual(["Not given", "Not given", "Not given", "Not given"]);
   });
 
   it("names the period filter in the subtitle", () => {
@@ -120,7 +120,7 @@ describe("summarySheet", () => {
       code: ["S", "E", "C"],
       gradeLevel: "12",
       age: 18,
-      strand: "General Academic Strand (GAS)",
+      strand: "Maritime",
       createdAt: "2026-11-01T00:00:00.000Z",
     },
     {
@@ -152,7 +152,7 @@ describe("summarySheet", () => {
   });
 
   it("lists each section the page charts, with shares and a Total row", () => {
-    for (const heading of ["Strongest interest area", "Most common codes", "Strand", "Age"]) {
+    for (const heading of ["Strongest interest area", "Most common codes", "Track", "Strand", "Age"]) {
       expect(find(heading)).toBeDefined();
     }
     const social = find("Social");
@@ -160,20 +160,23 @@ describe("summarySheet", () => {
     expect(social?.[2]?.value).toBe(2);
     expect(social?.[3]?.value).toBeCloseTo(2 / 3);
     expect(social?.[3]?.style?.numFmt).toBe("0%");
-    expect(find("STEM")?.[2]?.value).toBe(1);
-    // Only Age keeps a "Not given" row; strands saved before they were
-    // collected are left out of the Strand table.
+    expect(find("Academic")?.[2]?.value).toBe(1);
+    expect(find("Tech-Pro")?.[2]?.value).toBe(1);
+    expect(find("Academic · STEM")?.[2]?.value).toBe(1);
+    expect(find("Tech-Pro · Maritime")?.[2]?.value).toBe(1);
+    // Only Age keeps a "Not given" row; results saved without a strand are
+    // left out of the Track and Strand tables.
     expect(rows.filter((row) => row[0]?.value === "Not given")).toHaveLength(1);
 
     const totals = rows.filter((row) => row[0]?.value === "Total");
-    expect(totals).toHaveLength(3); // interest area, strand, age; not the top-10 codes
-    expect(totals.map((row) => row[2]?.value)).toEqual([3, 2, 3]);
-    expect(totals[1]?.[3]?.value).toBeCloseTo(2 / 3);
+    expect(totals).toHaveLength(4); // interest area, track, strand, age; not the top-10 codes
+    expect(totals.map((row) => row[2]?.value)).toEqual([3, 2, 2, 3]);
+    expect(totals[2]?.[3]?.value).toBeCloseTo(2 / 3);
     for (const row of totals) expect(row[0]?.style?.bold).toBe(true);
   });
 
   it("merges the name columns where a table has no letters", () => {
-    const stem = rows.findIndex((row) => row[0]?.value === "STEM") + 1;
+    const stem = rows.findIndex((row) => row[0]?.value === "Academic · STEM") + 1;
     expect(merges).toContain(`A${stem}:B${stem}`);
   });
 
@@ -206,10 +209,10 @@ describe("resultsToXlsx", () => {
     expect(sheet).not.toContain("showGridLines");
     expect(sheet).toContain('state="frozen"');
     expect(sheet).toContain('<mergeCell ref="B5:D5"/>');
-    expect(sheet).toContain('<autoFilter ref="A5:M6"/>');
+    expect(sheet).toContain('<autoFilter ref="A5:N6"/>');
 
-    const odd = unzip(resultsToXlsx([{ ...RESULT, strand: "A<&>\u0001" as SavedResult["strand"] }], options));
-    expect(odd.get("xl/worksheets/sheet2.xml")).toContain("A&lt;&amp;&gt;<");
+    const odd = unzip(resultsToXlsx([{ ...RESULT, strand: "Arts, Social Science, and Humanities Cluster" }], options));
+    expect(odd.get("xl/worksheets/sheet2.xml")).toContain("Arts, SocSci &amp; Humanities<");
   });
 
   it("declares every style a cell uses, once", () => {

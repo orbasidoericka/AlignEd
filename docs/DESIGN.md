@@ -253,6 +253,7 @@ One scale, defined in `globals.css` (`--elev-*` in `:root` and `.dark`, exposed 
 Dark values are black-based with no blue tint and a faint inset top highlight, because the light blue-tinted values vanish on the navy page. Print zeroes all shadows.
 
 ## Changelog
+- 2026-12-07 · profile · Strand is now two questions: "Which SHS track are you in?" as two cards (Academic, Tech-Pro; same yellow card style as grade) and "What is your strand?" as a dropdown that stays disabled ("Choose your track first") until a track is picked. The inline "Others:" row is gone. Admin: the panel is "Track and strand", each track with its student count and its strands' bars beneath; the latest-results strand cell shows the short name with the track in small muted text. · Strengthened SHS curriculum.
 - 2026-12-03 · assessment · Finish pop-up has an all-No variant: "Your results may not be accurate", calm Hexi, same buttons, no celebration sound · requested; celebrating all-zero scores misled.
 - 2026-12-03 · profile · Privacy dialog shows one scrollbar (the policy text), not a second one on the dialog edge · looked off.
 - 2026-12-03 · assessment · Hexi's milestone chat bubble paints above the Previous button for the few seconds it shows · it overlapped and tucked under the button.

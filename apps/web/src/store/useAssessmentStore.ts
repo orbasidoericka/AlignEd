@@ -12,8 +12,14 @@ import {
   QUESTIONS,
   type QuestionLanguage,
 } from "@/lib/riasec/questions";
-import { isValidAge, STRAND_OTHER } from "@/lib/riasec/types";
-import type { GradeLevel, ShsStrand } from "@/lib/riasec/types";
+import {
+  isShsStrand,
+  isShsTrack,
+  isStrandInTrack,
+  isValidAge,
+  trackOfStrand,
+} from "@/lib/riasec/types";
+import type { GradeLevel, ShsStrand, ShsTrack } from "@/lib/riasec/types";
 
 export type RiasecTrait =
   | "realistic"
@@ -33,10 +39,9 @@ export interface AssessmentAnswer {
 export interface ProfileState {
   nickname: string;
   gradeLevel: GradeLevel | null;
+  // SHS track, picked first; strand is then one of that track's list.
+  track: ShsTrack | null;
   strand: ShsStrand | null;
-  // The strand a student types when they pick "Others". Device only: the
-  // server is only ever told "Others".
-  strandOther: string;
   age: string;
   // Data Privacy Act consent, given on the profile step. Part of the profile
   // so reset() clears it and a new student on a shared device is asked again.
@@ -88,8 +93,8 @@ const emptyScores: RiasecScores = {
 const emptyProfile: ProfileState = {
   nickname: "",
   gradeLevel: null,
+  track: null,
   strand: null,
-  strandOther: "",
   age: "",
   privacyAccepted: false,
 };
@@ -166,12 +171,29 @@ function ssrSafeStorage(): StateStorage {
 
 const STORAGE_KEY = "aligned.assessment.v1";
 
-// Sessions saved before the school field was removed still carry it; drop it
-// so it is never persisted again.
-function withoutSchool(profile: ProfileState & { school?: unknown }): ProfileState {
+// Cleans a stored profile before it is restored:
+// - sessions saved before the school field was removed still carry it;
+// - sessions saved before the track step carry a strand from the retired list
+//   (ABM, STEM, ..., Others) and the typed "Others" text in strandOther.
+// Dropped keys are never persisted again. A strand that is not in the current
+// list, or not in the stored track, is cleared, so the student picks again;
+// a current strand with no track (none stored) gets its own track back.
+function normalizeProfile(
+  profile: ProfileState & { school?: unknown; strandOther?: unknown },
+): ProfileState {
   const rest = { ...profile };
   delete rest.school;
-  return rest;
+  delete rest.strandOther;
+  const strand = isShsStrand(rest.strand) ? rest.strand : null;
+  let track = isShsTrack(rest.track) ? rest.track : null;
+  if (strand !== null && track === null) track = trackOfStrand(strand);
+  return {
+    ...rest,
+    track,
+    strand: strand !== null && track !== null && isStrandInTrack(track, strand)
+      ? strand
+      : null,
+  };
 }
 
 // A saved session is temporary: these are shared and school devices, so an
@@ -383,7 +405,7 @@ export const useAssessmentStore = create<AssessmentStore>()(
           language: FILIPINO_ENABLED
             ? (saved.language ?? current.language)
             : "en",
-          profile: withoutSchool({ ...emptyProfile, ...saved.profile }),
+          profile: normalizeProfile({ ...emptyProfile, ...saved.profile }),
         };
       },
       partialize: (state) => ({
@@ -437,8 +459,9 @@ export const useAssessmentStore = create<AssessmentStore>()(
         // merge's spread over emptyProfile fills these for older blobs, so
         // an older session simply has to complete the new profile choice.
         // v9 added the statement language; merge keeps the "en" default.
-        // strandOther (the typed "Others" strand) needed no bump: merge's
-        // spread over emptyProfile gives older blobs an empty string.
+        // The track step (Academic / Tech-Pro, with a new strand list) needed
+        // no bump either: merge's normalizeProfile clears a retired strand,
+        // drops the old typed "Others" text, and fills in the track.
 
         // v10 split the combined notice into separate Data Privacy Policy and
         // Terms and Conditions tabs: an older accept never saw that split, so
@@ -464,9 +487,9 @@ export const selectIsProfileComplete = (state: {
 }): boolean =>
   state.profile.nickname.length > 0 &&
   state.profile.gradeLevel !== null &&
+  state.profile.track !== null &&
   state.profile.strand !== null &&
-  (state.profile.strand !== STRAND_OTHER ||
-    state.profile.strandOther.trim() !== "") &&
+  isStrandInTrack(state.profile.track, state.profile.strand) &&
   isValidAge(state.profile.age) &&
   state.profile.privacyAccepted;
 
