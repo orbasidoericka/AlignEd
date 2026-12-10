@@ -277,6 +277,22 @@ describe("ResultsDashboard greeting", () => {
     expect(screen.queryByText(/so your code has/)).toBeNull();
   });
 
+  it("shows no inconclusive note on an ordinary result", () => {
+    completeAssessment("FERF");
+    render(<ResultsDashboard />);
+
+    expect(screen.getByText(/does not decide admission eligibility/)).toBeInTheDocument();
+    expect(screen.queryByText(/inconclusive/)).toBeNull();
+  });
+
+  it("calls a profile with all six types level inconclusive", () => {
+    completeAssessment("FERF", every(4));
+    useAssessmentStore.getState().setTiePicks(["R", "I", "A"]);
+    render(<ResultsDashboard />);
+
+    expect(screen.getByText(/this result is inconclusive/)).toBeInTheDocument();
+  });
+
   describe("with types tied for the code", () => {
     // R 7, then S, E and C all on 5.
     const TIED = { realistic: 7, investigative: 2, artistic: 1, social: 5, enterprising: 5, conventional: 5 };

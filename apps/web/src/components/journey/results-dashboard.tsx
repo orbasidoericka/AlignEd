@@ -27,12 +27,14 @@ import { RESULTS_TEXT_FIL } from "@/lib/riasec/results-fil";
 import {
   rankTraits,
   formatHollandCode,
+  isFlatProfile,
   maxScorePerTrait,
   resultPattern,
   TRAIT_META,
   TRAIT_ORDER,
   UNIFORM_RESULT_MESSAGE,
 } from "@/lib/riasec/scoring";
+import { INCONCLUSIVE_EN } from "@/lib/riasec/score-notes";
 import { shortCodeNote } from "@/lib/riasec/short-code";
 import { resolveHollandCode, studentHollandCode } from "@/lib/riasec/ties";
 import { useHydrated } from "@/hooks/use-hydrated";
@@ -41,7 +43,7 @@ import { useAssessmentStore } from "@/store/useAssessmentStore";
 import { cn } from "@/lib/utils";
 
 const DISCLAIMER_EN =
-  "The RIASEC assessment is designed solely to evaluate career interests; it does not measure a student’s skills, abilities, or academic aptitudes. Results provide general suggestions for potential career pathways based on current preferences and should not be interpreted as a definitive prediction of future employment or career success. This inventory is best used as an exploratory tool alongside skill evaluations, academic performance records, and career counseling.";
+  "The RIASEC assessment is designed solely to evaluate career interests; it does not measure a student’s skills, abilities, general intelligence, or academic aptitudes, and it does not decide admission eligibility. Results provide general suggestions for potential career pathways based on current preferences and should not be interpreted as a definitive prediction of future employment or career success. This inventory is best used as an exploratory tool alongside skill evaluations, academic performance records, and career counseling.";
 
 // One equal column per code letter (a code can have one to three).
 const EMBLEM_COLUMNS: Record<number, string> = {
@@ -406,6 +408,23 @@ export function ResultsDashboard() {
                   otherLetters={otherLetters}
                 />
               )}
+            </BlurFade>
+          )}
+
+          {/* Only for a flat profile: the code came from the student's tie
+              picks, not the scores (PRD FR-4.6). */}
+          {isFlatProfile(scores, max) && (
+            <BlurFade
+              inView
+              delay={0.12}
+              className={cn("md:col-span-3", printSingle)}
+            >
+              <p
+                lang={fil ? "fil" : undefined}
+                className="rounded-2xl border border-border bg-card p-5 text-sm font-semibold text-foreground shadow-bento sm:p-6 print:shadow-none"
+              >
+                {fil ? RESULTS_TEXT_FIL.inconclusive : INCONCLUSIVE_EN}
+              </p>
             </BlurFade>
           )}
 

@@ -66,6 +66,8 @@ Next.js 16.2.5 App Router, React 19, TypeScript, Tailwind v4 (tokens in `apps/we
 - CI (`.github/workflows/ci.yml`): install, lint, typecheck, unit tests, seed determinism, build. No Lighthouse or E2E step yet.
 
 ## Changelog
+- 2026-12-10 · frontend · "About your scores" card removed from dashboard and PDF; `score-notes.ts` now exports only `INCONCLUSIVE_EN` (FIL `inconclusive`) · requested.
+- 2026-12-10 · frontend · New `lib/riasec/score-notes.ts` (`SCORE_NOTES_EN`, FIL `scoreNotes`) used by the results dashboard card and the PDF; `scoring.ts` `isFlatProfile(scores, max)`; page metadata, landing and footer copy no longer say "match" · PRD FR-4.6.
 - 2026-12-10 · frontend · `tie-choice-dialog.tsx` no longer renders the code-so-far line (no `settledPlaces` / `codeLength` there; still used by `scoring-example.tsx`); FIL `tie.soFar` removed · PRD FR-4.2.
 - 2026-12-10 · frontend · New `components/riasec/answers-dialog.tsx` (`AnswersDialog`, Base UI dialog) mounted at the foot of the results scores card; reads `answers` + `language` from the store, `QUESTIONS` / `questionText` / `ANSWER_OPTIONS` for text, `TRAIT_META` for the type; FIL keys `answers.*`; test `answers-dialog.test.tsx` · PRD FR-4.5.
 - 2026-12-10 · frontend · `OtherTypesDialog` renders `PathwayCard` without `rank` (no banner) and takes only `letters`; removed `PathwayCard tiedWith`, `PathwayResults otherTies`, `ties.ts` `tiedWith` and FIL `tiedWith` / `otherTypes.descriptionShort` · PRD FR-5.5.

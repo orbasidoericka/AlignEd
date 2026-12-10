@@ -78,9 +78,11 @@ export const RESULTS_TEXT_FIL = {
     show: (name: string) => `Ipakita ang ${name}`,
     slideOf: (position: number, total: number) => `${position} sa ${total}`,
   },
+  inconclusive:
+    "Pare-pareho ang iskor mo sa anim na uri, kaya hindi tiyak ang resultang ito. Ang iyong code ay galing sa iyong mga pinili, hindi sa pagkakaiba ng iskor. Tingnan ang lahat ng anim na uri, kumausap ng guidance counselor, o ulitin ang assessment.",
   disclaimerTitle: "Paunawa",
   disclaimer:
-    "Ang RIASEC assessment ay idinisenyo lamang upang suriin ang mga interes sa karera; hindi nito sinusukat ang kakayahan, kasanayan, o akademikong talino ng mag-aaral. Ang mga resulta ay nagbibigay ng pangkalahatang mungkahi para sa mga posibleng landas ng karera batay sa kasalukuyang kagustuhan at hindi dapat ituring na tiyak na hula ng hinaharap na trabaho o tagumpay sa karera. Pinakamainam gamitin ang imbentaryong ito bilang panimulang tool kasabay ng pagsusuri sa kasanayan, mga rekord ng akademikong pagganap, at career counseling.",
+    "Ang RIASEC assessment ay idinisenyo lamang upang suriin ang mga interes sa karera; hindi nito sinusukat ang kakayahan, kasanayan, pangkalahatang talino, o akademikong talino ng mag-aaral, at hindi nito tinutukoy kung kwalipikado siyang matanggap sa isang paaralan o kurso. Ang mga resulta ay nagbibigay ng pangkalahatang mungkahi para sa mga posibleng landas ng karera batay sa kasalukuyang kagustuhan at hindi dapat ituring na tiyak na hula ng hinaharap na trabaho o tagumpay sa karera. Pinakamainam gamitin ang imbentaryong ito bilang panimulang tool kasabay ng pagsusuri sa kasanayan, mga rekord ng akademikong pagganap, at career counseling.",
   expiry: {
     srPrefix: "Mananatili ang iyong resulta sa device na ito nang halos",
     srMoreMinute: "minuto pa",

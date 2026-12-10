@@ -26,6 +26,8 @@ No accounts or authentication. No university/HEI directory or school mapping. No
 Product app with one brand surface: the landing page is brand register (identity, warmth, persuasion); Profile, Assessment, and Results are product register (task-focused, consistent, calm). See `DESIGN.md`.
 
 ## Changelog
+- 2026-12-10 · results · "About your scores" card removed; the inconclusive note for a flat profile stays. See PRD FR-4.6. · Requested.
+- 2026-12-10 · results · Results now state the limits of the scores, call a flat profile inconclusive, and word careers as options to explore. See PRD FR-4.6. · Reviewer comments.
 - 2026-12-10 · results · Results scores card gains "See your answers": every statement with the student's Yes / No and its type. See PRD FR-4.5. · Requested.
 - 2026-12-10 · results · The "See the other types" cards no longer show a rank or tie banner. See PRD FR-5.5. · Requested.
 - 2026-12-10 · results · A code now holds only types that got Yes answers: one or two endorsed types give a one- or two-letter code with a short note; zero-score types are never added to fill three letters. See PRD FR-4.1, E3b. · Requested.

@@ -99,6 +99,16 @@ describe("buildResultsPdf", () => {
     expect(text).not.toContain("Marine Biology");
   });
 
+  it("states what the results do not measure, and calls a flat profile inconclusive", () => {
+    const ordinary = JSON.stringify(buildResultsPdf(input).content);
+    expect(ordinary).toContain("decide admission eligibility");
+    expect(ordinary).not.toContain("inconclusive");
+    const level = JSON.stringify(
+      buildResultsPdf({ ...input, scores: flat(4), code: ["R", "I", "A"] }).content,
+    );
+    expect(level).toContain("this result is inconclusive");
+  });
+
   it("swaps the code for the all-No paragraph and lists no pathways", () => {
     const text = JSON.stringify(
       buildResultsPdf({ ...input, scores: flat(0), code: ["R", "I", "A"] }).content,

@@ -253,6 +253,8 @@ One scale, defined in `globals.css` (`--elev-*` in `:root` and `.dark`, exposed 
 Dark values are black-based with no blue tint and a faint inset top highlight, because the light blue-tinted values vanish on the navy page. Print zeroes all shadows.
 
 ## Changelog
+- 2026-12-10 · results · "About your scores" card removed; a flat profile gets a single semibold note card above the Disclaimer · requested.
+- 2026-12-10 · results · "About your scores" card above the Disclaimer, same card style; inconclusive line in semibold ink, the rest muted. Copy: "careers and college programs to explore" replaces "match" · reviewer comments.
 - 2026-12-10 · results · Tie pop-up drops the "Your code so far: R-?-?" line; title, question and option cards only · requested.
 - 2026-12-10 · results · "See your answers" pill (same style as "See the other types") centred under the scores card content, print-hidden. Popup on the popover surface (`sm:max-w-2xl`, inner scroll): numbered `<ol>` rows split by hairlines; statement, then answer and type (stacked below `sm`, one line from `sm`). Yes = check + `text-success-strong` (5.47:1 Vivid, 10.24:1 Dark on popover), No = `text-destructive` (4.78:1 / 4.99:1 on popover; 4.48:1 on the page ground, so rows must stay on the popover), type = small emblem + "(Name)" in muted. · PRD FR-4.5.
 - 2026-12-10 · results · "See the other types" cards drop the coloured rank / "Tied with ..." banner; jump pills show the type name only; one description for every code length ("The types outside your code. They can still point to things you enjoy.") · requested.

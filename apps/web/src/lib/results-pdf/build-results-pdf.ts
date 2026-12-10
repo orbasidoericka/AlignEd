@@ -7,10 +7,12 @@ import type {
 } from "pdfmake/interfaces";
 
 import { pathwaysForCode } from "@/lib/riasec/career-pathways";
+import { INCONCLUSIVE_EN } from "@/lib/riasec/score-notes";
 import { shortCodeNote } from "@/lib/riasec/short-code";
 import {
   formatHollandCode,
   resultPattern,
+  isFlatProfile,
   TRAIT_META,
   TRAIT_ORDER,
   traitForLetter,
@@ -332,10 +334,17 @@ export function buildResultsPdf(input: ResultsPdfInput): TDocumentDefinitions {
           ]
         : []),
 
+      ...[
+        isFlatProfile(scores, maxScore) ? INCONCLUSIVE_EN : null,
+        "These results show your interests. They do not measure general intelligence or academic aptitude, decide admission eligibility, or guarantee career success.",
+      ].flatMap((text) =>
+        text ? [{ text, color: MUTED, margin: [0, 0, 0, 4] as [number, number, number, number] }] : [],
+      ),
+
       {
         text:
           pattern === "code"
-            ? "Talk these matches over with your guidance counselor or family. Your code is a starting point for exploring, not a final answer."
+            ? "Talk these options over with your guidance counselor or family. Your code is a starting point for exploring, not a final answer."
             : "Talk your results over with your guidance counselor or family. Your results are a starting point for exploring, not a final answer.",
         italics: true,
         color: MUTED,

@@ -34,7 +34,7 @@ import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
   description:
-    "Free, anonymous career guidance for Senior High School students. Discover your Holland Code and matching careers in about 5 minutes.",
+    "Free, anonymous career guidance for Senior High School students. Discover your Holland Code and careers to explore in about 5 minutes.",
 };
 
 const listFormat = new Intl.ListFormat("en", {
@@ -71,7 +71,7 @@ const traitDockItems = traitPreview.map((trait) => ({
 }));
 
 const HERO_SUBTITLE =
-  "Answer 42 quick yes-or-no statements to discover your Holland Code, and the careers and college programs that match you.";
+  "Answer 42 quick yes-or-no statements to discover your Holland Code, and careers and college programs you can explore.";
 
 // First word starting to last word resolved. The words start once the page
 // has hydrated (about half a second in), so 1.4s keeps the whole sentence
@@ -96,7 +96,7 @@ const journeySteps = [
   },
   {
     title: "See your alignment",
-    body: "Your Holland Code, and the careers and programs that match you.",
+    body: "Your Holland Code, and careers and programs you can explore.",
     icon: PartyPopper,
   },
 ] as const;

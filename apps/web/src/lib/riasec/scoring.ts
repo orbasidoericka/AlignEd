@@ -72,10 +72,21 @@ export function resultPattern(scores: RiasecScores, max: number): ResultPattern 
   return "code";
 }
 
+// All six types on the same score, short of all Yes / all No: the student's
+// tie picks give a code, but the scores point to no pattern, so Results calls
+// it inconclusive (PRD FR-4.6).
+export function isFlatProfile(scores: RiasecScores, max: number): boolean {
+  const values = TRAIT_ORDER.map((trait) => scores[trait]);
+  return (
+    resultPattern(scores, max) === "code" &&
+    values.every((value) => value === values[0])
+  );
+}
+
 // Shown verbatim, in English in both languages.
 export const UNIFORM_RESULT_MESSAGE: Record<UniformPattern, string> = {
   all: "Your assessment results indicate broad interest endorsement across all six RIASEC dimensions. Since all dimensions received equal maximum scores, no distinct dominant interest can be identified. You are encouraged to explore careers and academic programs across all six interest dimensions.",
-  none: "Your assessment results indicate that none of the listed activities were endorsed. Consequently, no dominant interest dimension can be identified. You are encouraged to explore other interest activities or seek guidance from a career counselor.",
+  none: "Your assessment results indicate that none of the listed activities were endorsed. Consequently, no dominant interest dimension can be identified. You are encouraged to explore other interest activities or seek guidance from a career counselor. You may also retake the assessment if you think your answers did not reflect your interests.",
 };
 
 // What the PDF password and the stored row use in place of the code letters.

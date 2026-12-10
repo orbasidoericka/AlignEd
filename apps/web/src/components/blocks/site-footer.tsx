@@ -34,8 +34,8 @@ export function SiteFooter() {
           <Wordmark className="h-8" />
           <p className="text-sm text-muted-foreground">
             A free, anonymous guide for Senior High School students: discover
-            your Holland Code and see the careers and college programs that
-            match.
+            your Holland Code and find careers and college programs to
+            explore.
           </p>
         </div>
         <nav aria-label="Footer" className="flex flex-col gap-2">

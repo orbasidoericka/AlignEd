@@ -8,7 +8,7 @@ import { ResultsDashboard } from "@/components/journey/results-dashboard";
 export const metadata: Metadata = {
   title: "My Results",
   description:
-    "Your Holland Code and matched careers and college programs.",
+    "Your Holland Code and careers and college programs to explore.",
 };
 
 export default function ResultsPage() {
