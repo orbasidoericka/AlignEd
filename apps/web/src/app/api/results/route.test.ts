@@ -143,6 +143,37 @@ describe("/api/results", () => {
     expect(saveResult).not.toHaveBeenCalled();
   });
 
+  it("saves a one- or two-letter code, and rejects four letters", async () => {
+    const { POST } = await load();
+    const short = {
+      ...results,
+      code: ["R", "S"],
+      scores: {
+        realistic: 3,
+        investigative: 0,
+        artistic: 0,
+        social: 2,
+        enterprising: 0,
+        conventional: 0,
+      },
+    };
+    expect((await POST(request("POST", "/api/results", short))).status).toBe(200);
+    expect(
+      (await POST(request("POST", "/api/results", { ...short, code: ["R"] }))).status,
+    ).toBe(200);
+    expect(
+      (
+        await POST(
+          request("POST", "/api/results", { ...results, code: ["I", "R", "A", "S"] }),
+        )
+      ).status,
+    ).toBe(400);
+    expect(
+      (await POST(request("POST", "/api/results", { ...results, code: [] }))).status,
+    ).toBe(400);
+    expect(saveResult).toHaveBeenCalledTimes(2);
+  });
+
   it("says it is not set up when Supabase is not configured", async () => {
     createSupabaseAdminClient.mockReturnValue(null);
     const { POST } = await load();

@@ -31,7 +31,7 @@ export const RESULTS_TEXT_FIL = {
   radarHowTo: (max: number) =>
     `Isang uri ang bawat sulok. Mas mataas ang iskor kapag mas malayo ang abot ng hugis patungo sa sulok. 0 sa gitna at ${max} sa pinakadulo.`,
   radarCodeNote:
-    "Ang mga may kulay na hanay sa ibaba ang tatlong uri sa iyong code.",
+    "Ang mga may kulay na hanay sa ibaba ang mga uri sa iyong code.",
   codeMeaningTitle: "Ano ang Ibig Sabihin ng Iyong Code",
   collegeMajors: "Mga major sa kolehiyo",
   relatedPathways: "Mga kaugnay na landas",
@@ -43,14 +43,38 @@ export const RESULTS_TEXT_FIL = {
     "Ikalima mong uri ng RIASEC",
     "Ikaanim mong uri ng RIASEC",
   ],
+  answers: {
+    button: "Tingnan ang iyong mga sagot",
+    title: "Ang iyong mga sagot",
+    description:
+      "Lahat ng 42 pahayag ayon sa pagkakasunod, kasama ang iyong sagot at ang uri ng RIASEC na kinabibilangan ng bawat isa. Bawat Oo ay nagdadagdag ng isang puntos sa uri nito.",
+    notAnswered: "Walang sagot",
+  },
   otherTypes: {
     button: "Tingnan ang iba pang uri",
     title: "Ang iba pang uri ng RIASEC",
     description:
-      "Ang iyong ikaapat hanggang ikaanim na uri. Mas mababa ang iskor nila kaysa sa iyong code, pero maaari pa rin nilang ipakita ang mga bagay na gusto mo.",
+      "Ang mga uri na wala sa iyong code. Maaari pa rin nilang ipakita ang mga bagay na gusto mo.",
+  },
+  tie: {
+    title: "Patas ang iskor!",
+    tied: (names: string, score: number) =>
+      `Parehong ${score} ang iskor ng ${names}.`,
+    ask: [
+      "Alin ang pinakagusto mo?",
+      "Alin ang gusto mong maging ikalawa mong uri?",
+      "Alin ang gusto mong maging ikatlo mong uri?",
+    ],
+    doneTitle: "Ang Iyong Holland Code",
+    doneDescription:
+      "Mula sa iyong mga iskor at sa iyong pinili. Makikita pa rin sa iyong mga iskor kung aling mga uri ang patas.",
+    seeResults: "Tingnan ang aking resulta",
+    chooseAgain: "Pumili ulit",
   },
   carousel: {
     label: "Ang iyong tatlong nangungunang uri ng RIASEC",
+    labelShort: "Ang iyong mga nangungunang uri ng RIASEC",
+    labelAll: "Lahat ng anim na uri ng RIASEC",
     show: (name: string) => `Ipakita ang ${name}`,
     slideOf: (position: number, total: number) => `${position} sa ${total}`,
   },
@@ -81,6 +105,8 @@ export const RESULTS_ACTIONS_TEXT_FIL = {
     title: "Ibahagi ang aking resulta",
     description:
       "Ipinapakita ng larawang ito ang iyong Holland Code at wala nang iba pang tungkol sa kung sino ka. Ikaw ang magpapasya kung ipo-post mo ito at kung saan.",
+    descriptionUniform:
+      "Ipinapakita ng larawang ito ang iyong resulta sa RIASEC at wala nang iba pang tungkol sa kung sino ka. Ikaw ang magpapasya kung ipo-post mo ito at kung saan.",
     buildFailed: "Hindi magawa ang larawan. Subukan ulit.",
     tryAgain: "Subukan ulit",
     save: "I-save ang larawan",
@@ -95,7 +121,9 @@ export const RESULTS_ACTIONS_TEXT_FIL = {
     passwordLabel: "Password para mabuksan ang PDF",
     passwordSave: "I-save ito ngayon. Wala ito sa email.",
     passwordHint:
-      "Ang iyong palayaw at ang iyong tatlong-titik na code. Case-sensitive.",
+      "Ang iyong palayaw at ang mga letra ng iyong code. Case-sensitive.",
+    passwordHintUniform: (marker: string) =>
+      `Ang iyong palayaw at ${marker}. Case-sensitive.`,
     privacyNote:
       "Isang kopya lang ang ipapadala at hindi namin itinatago ang iyong address. Para pigilan ang spam, isang naka-scramble na code lang nito ang itinatago namin sa loob ng isang araw.",
     sent: (email: string) =>

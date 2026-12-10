@@ -205,10 +205,6 @@ export function AssessmentRunner() {
 
   const question = questions[index];
   const allAnswered = questions.every((q) => q.id in answers);
-  // Every statement answered No: all scores are zero, so the finish pop-up
-  // warns that the results may not be accurate instead of celebrating.
-  const allNo =
-    allAnswered && questions.every((q) => answers[q.id]?.value === 0);
   const answeredCount = useMemo(
     () => questions.reduce((n, q) => (q.id in answers ? n + 1 : n), 0),
     [questions, answers],
@@ -289,13 +285,10 @@ export function AssessmentRunner() {
     if (firstOpen === -1) {
       // The reward sounds for the answer that actually completed the quiz, and
       // never for the re-entries: a refresh of a finished quiz, or the
-      // Review my answers loop back through Finish. An all-No finish gets a
-      // warning, not a reward, so it stays silent.
+      // Review my answers loop back through Finish.
       if (!celebrated.current) {
         celebrated.current = true;
-        if (!questions.every((q) => latest[q.id]?.value === 0)) {
-          playSound("celebration");
-        }
+        playSound("celebration");
       }
       setFinishing(true);
       return;
@@ -491,7 +484,6 @@ export function AssessmentRunner() {
       <FinishDialog
         open={showFinish}
         submitting={submitting}
-        allNo={allNo}
         onSeeResults={seeResults}
         onReview={() => {
           setFinishing(false);

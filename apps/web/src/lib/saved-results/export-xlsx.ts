@@ -12,6 +12,11 @@ import {
 } from "@/lib/riasec/types";
 
 import type { SavedResult } from "./repository";
+import {
+  emphasizedLetters,
+  isUniformMarker,
+  storedCodeLabel,
+} from "./stored-code";
 import { summarize } from "./summary";
 
 // The admin export: an Excel workbook in the classic Excel table look (blue
@@ -262,7 +267,7 @@ export function summarySheet(
   );
   table(
     "Most common codes",
-    "Full three-letter codes, most frequent first (top 10).",
+    "Full Holland codes, most frequent first (top 10).",
     "Code",
     summary.topCodes.map((row) => ({ name: row.code, count: row.count })),
     false,
@@ -320,12 +325,24 @@ export function resultsSheetRows(
   return [
     [text("Latest results", TITLE)],
     [text(`${scopeLine(results.length, scope)}. Newest first, with each student's score in every interest area.`, NOTE)],
-    [text(`Scores run from 0 to ${maxScore}. Bold scores are the letters in that student's code. ${key}.`, NOTE)],
+    [text(`Scores run from 0 to ${maxScore}. Bold scores are the letters in that student's code (every score for All Yes, none for All No). ${key}.`, NOTE)],
     [],
     COLUMNS.map((column) => text(column.header ?? "", column.h === "left" ? HEAD_LEFT : HEAD)),
     ...results.map((result, i) => [
       num(excelDate(result.takenOn), body(i, { numFmt: "mmm d, yyyy", h: "left" })),
-      ...result.code.map((letter) => text(letter, letterCell(letter))),
+      // ALL / NONE: the label across the three code cells (merged in
+      // resultsToXlsx), on the row's own ground.
+      ...(isUniformMarker(result.code)
+        ? [
+            text(storedCodeLabel(result.code), body(i, { bold: true, h: "center" })),
+            text("", body(i)),
+            text("", body(i)),
+          ]
+        : // A one- or two-letter code leaves its unused cells blank.
+          [0, 1, 2].map((slot) => {
+            const letter = result.code[slot] as RiasecLetter | undefined;
+            return letter ? text(letter, letterCell(letter)) : text("", body(i));
+          })),
       result.gradeLevel ? num(Number(result.gradeLevel), body(i, { numFmt: '"Grade "0', h: "center" })) : missing(i, "center"),
       result.strand ? text(trackOfStrand(result.strand), body(i)) : missing(i),
       result.strand ? text(strandShortName(result.strand), body(i)) : missing(i),
@@ -335,7 +352,7 @@ export function resultsSheetRows(
           result.scores[trait],
           body(
             i,
-            result.code.includes(TRAIT_META[trait].letter)
+            emphasizedLetters(result.code).includes(TRAIT_META[trait].letter)
               ? { bold: true, h: "center" }
               : { color: GREY_INK, h: "center" },
           ),
@@ -343,6 +360,14 @@ export function resultsSheetRows(
       ),
     ]),
   ];
+}
+
+// Sheet rows (1-based) of the ALL / NONE results, whose label spans the
+// three code columns.
+function markerRows(results: readonly SavedResult[]): number[] {
+  return results.flatMap((result, i) =>
+    isUniformMarker(result.code) ? [RESULTS_HEADER_ROW + 1 + i] : [],
+  );
 }
 
 export function resultsToXlsx(
@@ -356,7 +381,9 @@ export function resultsToXlsx(
     {
       name: "Latest results",
       rows: resultsSheetRows(results, options),
-      merges: [`${columnName(codeColumn)}${RESULTS_HEADER_ROW}:${columnName(codeColumn + 2)}${RESULTS_HEADER_ROW}`],
+      merges: [RESULTS_HEADER_ROW, ...markerRows(results)].map(
+        (row) => `${columnName(codeColumn)}${row}:${columnName(codeColumn + 2)}${row}`,
+      ),
       widths: COLUMNS.map((column) => column.width),
       header: { row: RESULTS_HEADER_ROW, lastColumn: COLUMNS.length - 1 },
     },

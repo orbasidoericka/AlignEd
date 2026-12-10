@@ -5,7 +5,8 @@ import { useEffect } from "react";
 
 import { resultsTakenOn } from "@/lib/results-pdf/password";
 import { QUESTIONS } from "@/lib/riasec/questions";
-import { computeHollandCode, maxScorePerTrait } from "@/lib/riasec/scoring";
+import { maxScorePerTrait } from "@/lib/riasec/scoring";
+import { studentHollandCode } from "@/lib/riasec/ties";
 import { saveResults } from "@/lib/saved-results/client";
 import { useAssessmentStore } from "@/store/useAssessmentStore";
 
@@ -28,7 +29,7 @@ export function SavedResultsPanel() {
         gradeLevel: store.profile.gradeLevel,
         strand: store.profile.strand,
         age: store.profile.age,
-        code: computeHollandCode(store.scores),
+        code: studentHollandCode(store.scores, store.tiePicks),
         scores: store.scores,
         maxScore: maxScorePerTrait(QUESTIONS),
         takenOn: resultsTakenOn(store.completedAt, store.lastUpdated),

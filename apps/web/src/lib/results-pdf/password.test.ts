@@ -14,6 +14,11 @@ describe("results PDF password", () => {
   it("keeps hyphens in the nickname, exactly as the student typed it", () => {
     expect(resultsPdfPassword("MARI-EL", ["A", "S", "E"])).toBe("MARI-ELASE");
   });
+
+  it("ends in ALL or NONE for the all-Yes and all-No results", () => {
+    expect(resultsPdfPassword("MARI", ["R", "I", "A"], "all")).toBe("MARIALL");
+    expect(resultsPdfPassword("MARI", ["R", "I", "A"], "none")).toBe("MARINONE");
+  });
 });
 
 describe("resultsTakenOn", () => {

@@ -30,7 +30,10 @@ export const TRAIT_META: Record<RiasecTrait, TraitMeta> = {
   conventional: { letter: "C", label: "Organizers" },
 };
 
-export type HollandCode = readonly [RiasecLetter, RiasecLetter, RiasecLetter];
+// One to three letters: only types the student scored above 0 enter the code
+// (PRD FR-4.1), so a student who said Yes in only one or two types gets a
+// one- or two-letter code.
+export type HollandCode = readonly RiasecLetter[];
 
 // All six letters by score, ties broken by TRAIT_ORDER (R→I→A→S→E→C), so the
 // same answer set always yields the same order (PRD FR-4.1, FR-4.2).
@@ -44,14 +47,42 @@ export function rankTraits(scores: RiasecScores): RiasecLetter[] {
     .map((trait) => TRAIT_META[trait].letter);
 }
 
-// The Holland Code: the top three of rankTraits.
+// The Holland Code by score alone: the top three of rankTraits, without the
+// types scored 0. When every type is 0 it is the plain top three, but that
+// result shows no code (resultPattern "none").
 export function computeHollandCode(scores: RiasecScores): HollandCode {
-  const [first, second, third] = rankTraits(scores);
-  if (!first || !second || !third) {
-    throw new Error("TRAIT_ORDER must contain all six traits");
-  }
-  return [first, second, third];
+  const ranked = rankTraits(scores);
+  const positive = ranked.filter(
+    (letter) => scores[traitForLetter(letter)] > 0,
+  );
+  return (positive.length > 0 ? positive : ranked).slice(0, 3);
 }
+
+// The two answer sets with no dominant interest (PRD FR-4.4): every statement
+// answered Yes (each trait at the ceiling) or every one answered No (each trait
+// at 0). Neither gets a Holland Code: the results show a fixed paragraph in its
+// place. Any other profile, equal scores included, keeps its tie-broken code.
+export type ResultPattern = "all" | "none" | "code";
+export type UniformPattern = Exclude<ResultPattern, "code">;
+
+export function resultPattern(scores: RiasecScores, max: number): ResultPattern {
+  const values = TRAIT_ORDER.map((trait) => scores[trait]);
+  if (max > 0 && values.every((value) => value === max)) return "all";
+  if (values.every((value) => value === 0)) return "none";
+  return "code";
+}
+
+// Shown verbatim, in English in both languages.
+export const UNIFORM_RESULT_MESSAGE: Record<UniformPattern, string> = {
+  all: "Your assessment results indicate broad interest endorsement across all six RIASEC dimensions. Since all dimensions received equal maximum scores, no distinct dominant interest can be identified. You are encouraged to explore careers and academic programs across all six interest dimensions.",
+  none: "Your assessment results indicate that none of the listed activities were endorsed. Consequently, no dominant interest dimension can be identified. You are encouraged to explore other interest activities or seek guidance from a career counselor.",
+};
+
+// What the PDF password and the stored row use in place of the code letters.
+export const UNIFORM_MARKER: Record<UniformPattern, "ALL" | "NONE"> = {
+  all: "ALL",
+  none: "NONE",
+};
 
 export function formatHollandCode(code: readonly RiasecLetter[]): string {
   return code.join("-");

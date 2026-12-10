@@ -47,6 +47,47 @@ describe("PathwayResults", () => {
     }
   });
 
+  it("shows all six types without any rank when unranked (all-Yes result)", () => {
+    const { container } = render(
+      <PathwayResults
+        topThreeLetters={["R", "I", "A", "S", "E", "C"]}
+        ranked={false}
+      />,
+    );
+    expect(
+      screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent),
+    ).toEqual([
+      "Realistic",
+      "Investigative",
+      "Artistic",
+      "Social",
+      "Enterprising",
+      "Conventional",
+    ]);
+    expect(container).not.toHaveTextContent(/#\d|RIASEC type$|top RIASEC/);
+    expect(screen.queryByRole("button", { name: /other/i })).toBeNull();
+  });
+
+  it("rotates through all six when unranked, one front card at a time", () => {
+    render(
+      <PathwayResults
+        topThreeLetters={["R", "I", "A", "S", "E", "C"]}
+        ranked={false}
+      />,
+    );
+    const positions = () =>
+      [...document.querySelectorAll("[data-position]")].map((slide) =>
+        slide.getAttribute("data-position"),
+      );
+    expect(positions()).toEqual(["front", "left", "back", "back", "back", "right"]);
+    for (let step = 1; step < 6; step++) {
+      // The left arrow brings the next card to the front.
+      fireEvent.click(screen.getAllByRole("button", { name: /^Show / })[0]!);
+      expect(positions().indexOf("front")).toBe(step);
+      expect(positions().filter((p) => p === "front")).toHaveLength(1);
+    }
+  });
+
   it("omits letters outside the code", () => {
     const { container } = render(
       <PathwayResults topThreeLetters={["R", "I", "A"]} />,
@@ -222,7 +263,7 @@ describe("PathwayResults", () => {
         />,
       );
 
-    it("keeps ranks 4 to 6 out of the page until the button is pressed", () => {
+    it("keeps the other types out of the page until the button is pressed", () => {
       renderWithOthers();
       for (const letter of ["S", "E", "C"] as const) {
         expect(screen.queryByText(RIASEC_PATHWAYS[letter].name)).toBeNull();
@@ -232,7 +273,7 @@ describe("PathwayResults", () => {
       ).toBeInTheDocument();
     });
 
-    it("shows each other type as a full card, ranked 4 to 6, with every major and pathway", async () => {
+    it("shows each other type as a full card, with no rank or tie banner", async () => {
       renderWithOthers();
       fireEvent.click(screen.getByRole("button", { name: "See the other types" }));
       const dialog = await screen.findByRole("dialog", {
@@ -245,7 +286,6 @@ describe("PathwayResults", () => {
       for (const [index, letter] of (["S", "E", "C"] as const).entries()) {
         const profile = RIASEC_PATHWAYS[letter];
         const card = cards[index]!;
-        expect(card).toHaveTextContent(`#${index + 4}`);
         const [majorsList, pathwaysList] = within(card).getAllByRole("list");
         expect(
           within(majorsList!).getAllByRole("listitem").map((li) => li.textContent),
@@ -254,12 +294,11 @@ describe("PathwayResults", () => {
           within(pathwaysList!).getAllByRole("listitem").map((li) => li.textContent),
         ).toEqual([...profile.relatedPathways]);
       }
-      expect(dialog).toHaveTextContent("Your fourth RIASEC type");
-      expect(dialog).toHaveTextContent("Your sixth RIASEC type");
+      expect(dialog.textContent).not.toMatch(/#\d|RIASEC type\b(?!s)|tied/i);
       expect(dialog.textContent).not.toMatch(/%|best match|strong match/i);
       // Below lg, chips jump to each card.
       expect(
-        within(dialog).getByRole("button", { name: "#5 Enterprising" }),
+        within(dialog).getByRole("button", { name: "Enterprising" }),
       ).toBeInTheDocument();
       // Not a carousel: no slide controls inside.
       expect(within(dialog).queryByRole("button", { name: /^Show / })).toBeNull();

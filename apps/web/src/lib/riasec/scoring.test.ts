@@ -9,7 +9,9 @@ import {
   formatHollandCode,
   maxScorePerTrait,
   rankTraits,
+  resultPattern,
   TRAIT_META,
+  UNIFORM_RESULT_MESSAGE,
   TRAIT_ORDER,
 } from "./scoring";
 import type { RiasecScores } from "@/store/useAssessmentStore";
@@ -55,7 +57,8 @@ describe("computeHollandCode", () => {
     expect(code).toEqual(["A", "S", "E"]);
   });
 
-  // A student who answers "no" to all 42 items lands here: every trait 0.
+  // Equal scores still tie-break to R-I-A. The all-Yes and all-No profiles
+  // also compute R-I-A here, but the results never show it (resultPattern).
   it("resolves a flat profile to R-I-A (PRD E2)", () => {
     expect(computeHollandCode(scores({}))).toEqual(["R", "I", "A"]);
   });
@@ -152,6 +155,44 @@ describe("computeHollandCode", () => {
 
   it("returns exactly three letters", () => {
     expect(computeHollandCode(scores({}))).toHaveLength(3);
+  });
+});
+
+describe("resultPattern", () => {
+  const all = (value: number) =>
+    scores({
+      realistic: value,
+      investigative: value,
+      artistic: value,
+      social: value,
+      enterprising: value,
+      conventional: value,
+    });
+
+  it("is 'all' when every trait is at the ceiling (all 42 Yes)", () => {
+    expect(resultPattern(all(7), 7)).toBe("all");
+  });
+
+  it("is 'none' when every trait is 0 (all 42 No)", () => {
+    expect(resultPattern(all(0), 7)).toBe("none");
+  });
+
+  it("is 'code' for an equal profile between the extremes", () => {
+    expect(resultPattern(all(3), 7)).toBe("code");
+  });
+
+  it("is 'code' when only some traits are maxed", () => {
+    expect(resultPattern(scores({ realistic: 7, social: 7 }), 7)).toBe("code");
+    expect(resultPattern({ ...all(7), conventional: 6 }, 7)).toBe("code");
+  });
+
+  it("carries the two fixed paragraphs verbatim", () => {
+    expect(UNIFORM_RESULT_MESSAGE.all).toBe(
+      "Your assessment results indicate broad interest endorsement across all six RIASEC dimensions. Since all dimensions received equal maximum scores, no distinct dominant interest can be identified. You are encouraged to explore careers and academic programs across all six interest dimensions.",
+    );
+    expect(UNIFORM_RESULT_MESSAGE.none).toBe(
+      "Your assessment results indicate that none of the listed activities were endorsed. Consequently, no dominant interest dimension can be identified. You are encouraged to explore other interest activities or seek guidance from a career counselor.",
+    );
   });
 });
 

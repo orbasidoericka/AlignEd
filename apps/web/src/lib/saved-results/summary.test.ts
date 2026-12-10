@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { SavedResult } from "./repository";
+import { parseStoredCode } from "./stored-code";
 import { summarize } from "./summary";
 
 const NOW = new Date("2026-10-08T12:00:00Z").getTime();
@@ -14,7 +15,7 @@ function result(
 ): SavedResult {
   return {
     resultsId: "ALGN-7KQ2-MX9P",
-    code: code.split("") as SavedResult["code"],
+    code: parseStoredCode(code),
     scores: {
       realistic: 1,
       investigative: 1,
@@ -105,6 +106,33 @@ describe("summarize", () => {
     expect(summarize([], NOW).byGrade.map((row) => row.grade)).toEqual([
       "11",
       "12",
+    ]);
+  });
+});
+
+describe("summarize with all-Yes / all-No results", () => {
+  const summary = summarize(
+    [
+      result("IRA", "11", "2026-10-01T00:00:00Z"),
+      result("ALL", "11", "2026-10-02T00:00:00Z"),
+      result("ALL", "12", "2026-10-03T00:00:00Z"),
+      result("NONE", "12", "2026-10-04T00:00:00Z"),
+    ],
+    NOW,
+  );
+
+  it("counts them as students but gives them no strongest letter", () => {
+    expect(summary.count).toBe(4);
+    const led = summary.byTopLetter.reduce((sum, row) => sum + row.count, 0);
+    expect(led).toBe(1);
+    expect(summary.byTopLetter.find((row) => row.letter === "A")?.count).toBe(0);
+  });
+
+  it("ranks them by their label among the codes", () => {
+    expect(summary.topCodes).toEqual([
+      { code: "All Yes", count: 2 },
+      { code: "All No", count: 1 },
+      { code: "I-R-A", count: 1 },
     ]);
   });
 });

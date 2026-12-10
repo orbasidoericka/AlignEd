@@ -11,6 +11,7 @@ import {
 } from "@/lib/riasec/types";
 
 import type { SavedResult } from "./repository";
+import { isUniformMarker, storedCodeLabel } from "./stored-code";
 
 // Totals for the admin page, from the saved rows it loaded.
 
@@ -18,8 +19,10 @@ export interface ResultsSummary {
   count: number;
   last30Days: number;
   // How many students have each letter as their strongest, in R-I-A-S-E-C order.
+  // All-Yes / all-No results have no strongest letter and are not counted.
   byTopLetter: { letter: RiasecLetter; count: number }[];
-  // Most common full codes, most frequent first.
+  // Most common full codes ("I-R-A", or "All Yes" / "All No"), most frequent
+  // first.
   topCodes: { code: string; count: number }[];
   byGrade: { grade: string; count: number }[];
   // Students per track, Academic then Tech-Pro, both always listed.
@@ -54,9 +57,11 @@ export function summarize(
   let last30Days = 0;
 
   for (const result of results) {
-    const [first] = result.code;
-    topLetters.set(first, (topLetters.get(first) ?? 0) + 1);
-    const code = result.code.join("-");
+    if (!isUniformMarker(result.code)) {
+      const [first] = result.code;
+      if (first) topLetters.set(first, (topLetters.get(first) ?? 0) + 1);
+    }
+    const code = storedCodeLabel(result.code);
     codes.set(code, (codes.get(code) ?? 0) + 1);
     const grade = result.gradeLevel ?? "Not given";
     grades.set(grade, (grades.get(grade) ?? 0) + 1);

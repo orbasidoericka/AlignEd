@@ -24,17 +24,15 @@ import { cn } from "@/lib/utils";
 
 const cardId = (letter: RiasecLetter) => `other-type-${letter.toLowerCase()}`;
 
-// The student's other three types (ranks 4 to 6), for browsing only. Nothing
-// renders until the button is pressed. Same cards as the carousel, laid out
-// side by side with no carousel motion. Each card still lists every major and
-// related pathway in sheet order; only the traits carry a rank.
+// The types outside the student's code, for browsing only. Nothing renders
+// until the button is pressed. Same cards as the carousel, laid out side by
+// side with no carousel motion, and with no rank or tie banner: none of these
+// is a "top" type. Each card still lists every major and related pathway in
+// sheet order.
 export function OtherTypesDialog({
   letters,
-  firstRank,
 }: {
   letters: readonly RiasecLetter[];
-  /** Rank of the first letter given, e.g. 4. */
-  firstRank: number;
 }) {
   const fil = useAssessmentStore((state) => state.language) === "fil";
   const t = RESULTS_TEXT_FIL.otherTypes;
@@ -78,7 +76,7 @@ export function OtherTypesDialog({
                 <DialogDescription className="text-pretty">
                   {fil
                     ? t.description
-                    : "Your fourth to sixth types. They scored lower than your code, but they can still point to things you enjoy."}
+                    : "The types outside your code. They can still point to things you enjoy."}
                 </DialogDescription>
               </div>
             </DialogHeader>
@@ -87,7 +85,7 @@ export function OtherTypesDialog({
               under them. From lg all three are in view. */}
           <div className="sticky -top-2 z-10 -mx-2 -my-2 bg-background px-2 py-2 sm:-top-3 sm:-mx-3 sm:px-3 lg:hidden">
             <ul lang={lang} className="flex flex-wrap gap-2">
-              {letters.map((letter, index) => (
+              {letters.map((letter) => (
                 <li key={letter}>
                   <button
                     type="button"
@@ -97,11 +95,10 @@ export function OtherTypesDialog({
                         ?.scrollIntoView({ behavior: "smooth", block: "start" })
                     }
                     className={cn(
-                      "flex h-8 cursor-pointer items-center gap-1 rounded-full px-3 font-heading text-xs font-semibold sm:h-9 sm:px-3.5 sm:text-sm outline-none transition-[filter,box-shadow] hover:brightness-95 focus-visible:ring-3 focus-visible:ring-ring/50",
+                      "flex h-8 cursor-pointer items-center rounded-full px-3 font-heading text-xs font-semibold sm:h-9 sm:px-3.5 sm:text-sm outline-none transition-[filter,box-shadow] hover:brightness-95 focus-visible:ring-3 focus-visible:ring-ring/50",
                       letterChip(letter),
                     )}
                   >
-                    <span className="font-bold">#{firstRank + index}</span>{" "}
                     {name(letter)}
                   </button>
                 </li>
@@ -109,9 +106,9 @@ export function OtherTypesDialog({
             </ul>
           </div>
           <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
-            {letters.map((letter, index) => (
+            {letters.map((letter) => (
               <div key={letter} id={cardId(letter)} className="scroll-mt-24">
-                <PathwayCard letter={letter} rank={firstRank + index} />
+                <PathwayCard letter={letter} />
               </div>
             ))}
           </div>

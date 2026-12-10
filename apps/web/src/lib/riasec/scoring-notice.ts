@@ -21,10 +21,10 @@ export const SCORING_NOTICE_EN = {
     },
     {
       title: "Your top three make your code",
-      body: "Highest score first. If two scores tie, the type that comes first in R, I, A, S, E, C goes first, so the same answers always give the same code.",
+      body: "Highest score first. If types tie for a place in your top three, you choose which one you prefer.",
     },
   ],
-  note: "Scores show what you enjoy, not how smart you are. Every major and pathway for your three letters is shown, and none is ranked above another.",
+  note: "Scores show what you enjoy, not how smart you are. Every major and pathway for your code's letters is shown, and none is ranked above another.",
   acknowledge: "I understand",
 } as const;
 
@@ -46,7 +46,7 @@ export const SCORING_NOTICE_FIL = {
     },
     {
       title: "Ang iyong tatlong pinakamataas na iskor ang bubuo sa iyong code",
-      body: "Ayusin ang mga uri ng RIASEC mula sa pinakamataas na iskor pababa. Kung magkapareho ang iskor ng dalawang uri, mauuna ang uring nasa unang posisyon sa pagkakasunod-sunod na R, I, A, S, E, C. Sa ganitong paraan, magiging pare-pareho ang code na makukuha mula sa parehong mga sagot.",
+      body: "Ayusin ang mga uri ng RIASEC mula sa pinakamataas na iskor pababa. Kung patas ang iskor ng mga uri para sa isang puwesto sa iyong tatlong nangunguna, ikaw ang pipili kung alin ang mas gusto mo.",
     },
   ],
   note: "Ipinapakita ng mga iskor kung ano ang kinagigiliwan mo, hindi kung gaano ka katalino. Ipinapakita ang bawat major at pathway para sa iyong tatlong letra, at wala sa mga ito ang nakahanay nang mas mataas kaysa sa iba.",

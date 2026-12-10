@@ -55,10 +55,12 @@ import { buildShareImage } from "@/lib/results-share/build-share-image";
 import { QUESTIONS } from "@/lib/riasec/questions";
 import { RESULTS_ACTIONS_TEXT_FIL } from "@/lib/riasec/results-fil";
 import {
-  computeHollandCode,
   formatHollandCode,
   maxScorePerTrait,
+  resultPattern,
+  UNIFORM_MARKER,
 } from "@/lib/riasec/scoring";
+import { studentHollandCode } from "@/lib/riasec/ties";
 import { strandLabel } from "@/lib/riasec/types";
 import { useAssessmentStore } from "@/store/useAssessmentStore";
 
@@ -177,14 +179,17 @@ export function RetakeDialog() {
 function DownloadPdfDialog() {
   const profile = useAssessmentStore((state) => state.profile);
   const scores = useAssessmentStore((state) => state.scores);
+  const tiePicks = useAssessmentStore((state) => state.tiePicks);
   const completedAt = useAssessmentStore((state) => state.completedAt);
   const lastUpdated = useAssessmentStore((state) => state.lastUpdated);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
 
   const takenOn = resultsTakenOn(completedAt, lastUpdated);
-  const code = computeHollandCode(scores);
-  const password = resultsPdfPassword(profile.nickname, code);
+  const code = studentHollandCode(scores, tiePicks);
+  // All Yes / all No show no code, so the password ends in ALL or NONE.
+  const pattern = resultPattern(scores, maxScorePerTrait(QUESTIONS));
+  const password = resultsPdfPassword(profile.nickname, code, pattern);
 
   const download = async () => {
     setBusy(true);
@@ -240,8 +245,10 @@ function DownloadPdfDialog() {
             {password}
           </p>
           <p className="text-sm text-muted-foreground">
-            Your nickname, then your three-letter RIASEC code. Password is
-            CASE-SENSITIVE.
+            {pattern === "code"
+              ? "Your nickname, then your RIASEC code letters."
+              : `Your nickname, then ${UNIFORM_MARKER[pattern]}.`}{" "}
+            Password is CASE-SENSITIVE.
           </p>
         </div>
         {failed && (
@@ -274,10 +281,13 @@ function DownloadPdfDialog() {
 // the tap, and the preview shows the student exactly what they would post.
 function ShareResultsDialog() {
   const scores = useAssessmentStore((state) => state.scores);
+  const tiePicks = useAssessmentStore((state) => state.tiePicks);
   const language = useAssessmentStore((state) => state.language);
   const fil = language === "fil";
   const t = fil ? RESULTS_ACTIONS_TEXT_FIL.share : null;
-  const code = computeHollandCode(scores);
+  const code = studentHollandCode(scores, tiePicks);
+  // All Yes / all No: the card carries the paragraph, not a code or badges.
+  const pattern = resultPattern(scores, maxScorePerTrait(QUESTIONS));
   const [image, setImage] = useState<{ file: File; url: string } | null>(null);
   // The browser's name for what went wrong, shown so a phone screenshot says
   // why: phones have no console to read.
@@ -304,6 +314,7 @@ function ShareResultsDialog() {
             []),
         ],
         language,
+        pattern,
       );
       if (thisBuild !== latestBuild.current) return;
       setImage({ file, url: URL.createObjectURL(file) });
@@ -324,7 +335,14 @@ function ShareResultsDialog() {
     try {
       await navigator.share({
         files: [image.file],
-        title: fil ? "Ang Aking Holland Code sa AlignEd" : "My AlignEd Holland Code",
+        title:
+          pattern === "code"
+            ? fil
+              ? "Ang Aking Holland Code sa AlignEd"
+              : "My AlignEd Holland Code"
+            : fil
+              ? "Ang Aking Resulta sa AlignEd"
+              : "My AlignEd results",
       });
     } catch {
       // Closing the share menu rejects; there is nothing to report.
@@ -338,9 +356,8 @@ function ShareResultsDialog() {
       }}
     >
       <div ref={badges} className="hidden" aria-hidden>
-        {code.map((letter) => (
-          <TraitEmblem key={letter} letter={letter} />
-        ))}
+        {pattern === "code" &&
+          code.map((letter) => <TraitEmblem key={letter} letter={letter} />)}
       </div>
       <IconTooltip
         trigger={
@@ -355,9 +372,13 @@ function ShareResultsDialog() {
         <DialogHeader>
           <DialogTitle>{t ? t.title : "Share my results"}</DialogTitle>
           <DialogDescription>
-            {t
-              ? t.description
-              : "This picture shows your Holland Code and nothing about who you are. You choose whether to post it and where."}
+            {pattern === "code"
+              ? t
+                ? t.description
+                : "This picture shows your Holland Code and nothing about who you are. You choose whether to post it and where."
+              : t
+                ? t.descriptionUniform
+                : "This picture shows your RIASEC results and nothing about who you are. You choose whether to post it and where."}
           </DialogDescription>
         </DialogHeader>
         {failure ? (
@@ -380,7 +401,11 @@ function ShareResultsDialog() {
           // eslint-disable-next-line @next/next/no-img-element -- local blob URL
           <img
             src={image.url}
-            alt={`Your results picture, showing Holland Code ${formatHollandCode(code)}`}
+            alt={
+              pattern === "code"
+                ? `Your results picture, showing Holland Code ${formatHollandCode(code)}`
+                : "Your results picture, showing your RIASEC results summary"
+            }
             className="mx-auto w-full max-w-72 rounded-2xl border border-border"
           />
         ) : (
@@ -431,13 +456,15 @@ const EMAIL_ERRORS: Record<Exclude<SendOutcome, "sent">, string> = {
 function EmailResultsDialog() {
   const profile = useAssessmentStore((state) => state.profile);
   const scores = useAssessmentStore((state) => state.scores);
+  const tiePicks = useAssessmentStore((state) => state.tiePicks);
   const completedAt = useAssessmentStore((state) => state.completedAt);
   const lastUpdated = useAssessmentStore((state) => state.lastUpdated);
   const fil = useAssessmentStore((state) => state.language) === "fil";
   const t = fil ? RESULTS_ACTIONS_TEXT_FIL.email : null;
   const takenOn = resultsTakenOn(completedAt, lastUpdated);
-  const code = computeHollandCode(scores);
-  const password = resultsPdfPassword(profile.nickname, code);
+  const code = studentHollandCode(scores, tiePicks);
+  const pattern = resultPattern(scores, maxScorePerTrait(QUESTIONS));
+  const password = resultsPdfPassword(profile.nickname, code, pattern);
   const [email, setEmail] = useState("");
   const [consent, setConsent] = useState(false);
   // Honeypot: hidden from people and screen readers, so only bots fill it.
@@ -507,9 +534,13 @@ function EmailResultsDialog() {
             {t ? t.passwordSave : "Save it now. It isn't in the email."}
           </p>
           <p className="text-xs text-muted-foreground">
-            {t
-              ? t.passwordHint
-              : "Your nickname, then your three-letter code. Case-sensitive."}
+            {pattern === "code"
+              ? t
+                ? t.passwordHint
+                : "Your nickname, then your code letters. Case-sensitive."
+              : t
+                ? t.passwordHintUniform(UNIFORM_MARKER[pattern])
+                : `Your nickname, then ${UNIFORM_MARKER[pattern]}. Case-sensitive.`}
           </p>
         </div>
 

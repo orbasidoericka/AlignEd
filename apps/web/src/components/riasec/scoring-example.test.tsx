@@ -1,7 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { computeHollandCode, formatHollandCode } from "@/lib/riasec/scoring";
 import type { RiasecScores } from "@/store/useAssessmentStore";
 
 import { POINTS_PER_TRAIT, ScoringExample } from "./scoring-example";
@@ -16,11 +15,16 @@ const MIKA: RiasecScores = {
 };
 
 describe("ScoringExample", () => {
-  it("shows the code the real scoring gives for these scores", () => {
+  it("leaves tied places open for the student to choose", () => {
     render(<ScoringExample name="Mika" scores={MIKA} />);
-    const code = formatHollandCode(computeHollandCode(MIKA));
-    expect(code).toBe("A-I-S");
-    expect(screen.getByText(code)).toBeInTheDocument();
+    expect(screen.getByText("A-?-?")).toBeInTheDocument();
+  });
+
+  it("shows the full code when nothing ties", () => {
+    render(
+      <ScoringExample name="Ana" scores={{ ...MIKA, investigative: 4, social: 3, enterprising: 2 }} />,
+    );
+    expect(screen.getByText("A-I-S")).toBeInTheDocument();
   });
 
   it("reads every trait's score out of seven", () => {
@@ -49,20 +53,21 @@ describe("ScoringExample", () => {
     expect(container.querySelectorAll("li[data-in-code]")).toHaveLength(3);
   });
 
-  it("explains the tie with the fixed R-I-A-S-E-C order", () => {
+  it("explains that the student chooses on a tie", () => {
     render(<ScoringExample name="Mika" scores={MIKA} />);
     expect(
       screen.getByText(
-        /Investigative and Social both scored 5\. I comes before S in R-I-A-S-E-C, so I goes first\./,
+        /Investigative and Social both scored 5\. When types tie, you choose which comes first\./,
       ),
     ).toBeInTheDocument();
+    expect(screen.queryByText(/R-I-A-S-E-C/)).toBeNull();
   });
 
   it("says nothing about ties when there are none in the code", () => {
     render(
       <ScoringExample
         name="Ana"
-        scores={{ ...MIKA, investigative: 4, social: 3 }}
+        scores={{ ...MIKA, investigative: 4, social: 3, enterprising: 2 }}
       />,
     );
     expect(screen.queryByText(/both scored/)).toBeNull();

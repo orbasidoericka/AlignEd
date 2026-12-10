@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 
+import { UNIFORM_RESULT_MESSAGE } from "@/lib/riasec/scoring";
+
 import { buildResultsPdf } from "./build-results-pdf";
 
 const input = {
@@ -57,5 +59,53 @@ describe("buildResultsPdf", () => {
     expect(text).toContain("Photography");
     // Letters outside the code are scored but not expanded.
     expect(text).not.toContain("Accounting");
+  });
+
+  const flat = (value: number) => ({
+    realistic: value,
+    investigative: value,
+    artistic: value,
+    social: value,
+    enterprising: value,
+    conventional: value,
+  });
+
+  it("swaps the code for the all-Yes paragraph and lists all six types", () => {
+    const text = JSON.stringify(
+      buildResultsPdf({ ...input, scores: flat(7), code: ["R", "I", "A"] }).content,
+    );
+    expect(text).toContain(UNIFORM_RESULT_MESSAGE.all);
+    expect(text).not.toContain("R-I-A");
+    expect(text).toContain("MAJORS AND PATHWAYS FOR ALL SIX TYPES");
+    expect(text).toContain("Accounting");
+    expect(text).toContain("Marine Biology");
+  });
+
+  it("prints a short code with its note, and only its letters' majors", () => {
+    const text = JSON.stringify(
+      buildResultsPdf({
+        ...input,
+        scores: { ...flat(0), realistic: 3, social: 2 },
+        code: ["R", "S"],
+        password: "MARIRS",
+      }).content,
+    );
+    expect(text).toContain("R-S");
+    expect(text).not.toContain("R-S-");
+    expect(text).toContain(
+      "Only Realistic and Social got Yes answers, so your code has two letters.",
+    );
+    expect(text).toContain("Construction");
+    expect(text).not.toContain("Marine Biology");
+  });
+
+  it("swaps the code for the all-No paragraph and lists no pathways", () => {
+    const text = JSON.stringify(
+      buildResultsPdf({ ...input, scores: flat(0), code: ["R", "I", "A"] }).content,
+    );
+    expect(text).toContain(UNIFORM_RESULT_MESSAGE.none);
+    expect(text).not.toContain("R-I-A");
+    expect(text).not.toContain("MAJORS AND PATHWAYS");
+    expect(text).not.toContain("Marine Biology");
   });
 });

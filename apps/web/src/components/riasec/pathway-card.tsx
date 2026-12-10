@@ -36,14 +36,16 @@ const RANK_BANNER = [
 // One trait's card: rank banner, mascot cover, emblem, description, and every
 // major and related pathway. Shared by the carousel and the other-types popup,
 // so both look the same. Rank 1 (the student's highest score) gets the double
-// edge: a ring, a box-shadow, so the card's size never shifts.
+// edge: a ring, a box-shadow, so the card's size never shifts. Without a rank
+// (the other-types popup, and the all-Yes result where no type leads) the card
+// has no banner and no double edge.
 export function PathwayCard({
   letter,
   rank,
   className,
 }: {
   letter: RiasecLetter;
-  rank: number;
+  rank?: number | undefined;
   className?: string;
 }) {
   const fil = useAssessmentStore((state) => state.language) === "fil";
@@ -64,12 +66,14 @@ export function PathwayCard({
       header={
         // Bleeds to the card edges against BentoGridItem's p-5 / sm:p-6.
         <div className="-mx-5 -mt-5 overflow-hidden rounded-t-[1.25rem] sm:-mx-6 sm:-mt-6">
-          <RankBanner
-            letter={letter}
-            rank={rank}
-            text={(fil ? t.rankBanner : RANK_BANNER)[rank - 1] ?? ""}
-            lang={lang}
-          />
+          {rank !== undefined && (
+            <RankBanner
+              letter={letter}
+              rank={rank}
+              text={(fil ? t.rankBanner : RANK_BANNER)[rank - 1] ?? ""}
+              lang={lang}
+            />
+          )}
           <TraitMascot letter={letter} primary={primary} />
         </div>
       }

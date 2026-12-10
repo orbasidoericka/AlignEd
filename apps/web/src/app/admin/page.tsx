@@ -34,6 +34,7 @@ import {
 import { getAdminIdentity } from "@/lib/admin/session";
 import { loadAdminResults } from "@/lib/saved-results/admin-results";
 import { purgeExpired, type SavedResult } from "@/lib/saved-results/repository";
+import { labelLetters } from "@/lib/saved-results/stored-code";
 import {
   adminHref,
   manilaToday,
@@ -255,7 +256,7 @@ async function AdminDashboard({
       <div className="grid gap-4 md:grid-cols-2">
         <Panel
           title="Most common codes"
-          description="The ten three-letter Holland codes that come up most often."
+          description="The ten Holland codes that come up most often."
         >
           {summary.topCodes.length === 0 ? (
             <EmptyState>No results yet.</EmptyState>
@@ -745,22 +746,18 @@ function TopCodeTile({
   top: { code: string; count: number } | undefined;
   total: number;
 }) {
-  const letters = top ? (top.code.split("-") as RiasecLetter[]) : [];
   return (
     <div className="col-span-1 flex flex-col justify-between gap-4 rounded-3xl border border-border bg-card p-5 shadow-bento">
       <div className="flex flex-col gap-1">
         <p className="text-sm font-semibold text-foreground">Most common code</p>
         <p className="text-xs text-muted-foreground">
-          The three-letter Holland code students get most often.
+          The Holland code students get most often.
         </p>
       </div>
       {top ? (
         <>
           <div className="flex items-center gap-1.5">
-            <span className="sr-only">{top.code}</span>
-            {letters.map((letter, i) => (
-              <LetterChip key={i} letter={letter} size="lg" />
-            ))}
+            <CodeChips label={top.code} size="lg" />
           </div>
           <p className="text-sm text-muted-foreground">
             <span className="font-semibold text-foreground tabular-nums">
@@ -830,6 +827,33 @@ function LetterChip({
   );
 }
 
+// A code label as trait-coloured letter chips. All Yes / All No have no
+// letters: one neutral pill with the words, so they never read as a trait.
+function CodeChips({ label, size }: { label: string; size: "sm" | "lg" }) {
+  const letters = labelLetters(label);
+  if (letters) {
+    return (
+      <>
+        <span className="sr-only">{label}</span>
+        {letters.map((letter, i) => (
+          <LetterChip key={i} letter={letter} size={size} />
+        ))}
+      </>
+    );
+  }
+  return (
+    <span
+      className={cn(
+        "flex shrink-0 items-center justify-center rounded-full bg-muted font-heading font-extrabold whitespace-nowrap text-foreground",
+        size === "sm" && "h-6 px-2.5 text-xs",
+        size === "lg" && "h-12 px-5 text-xl",
+      )}
+    >
+      {label}
+    </span>
+  );
+}
+
 // The most common codes as a ranking: place, the code's letters, then a
 // bar against the most common one.
 function CodeRanking({
@@ -851,10 +875,7 @@ function CodeRanking({
             {i + 1}
           </span>
           <span className="flex shrink-0 items-center gap-1">
-            <span className="sr-only">{row.code}</span>
-            {(row.code.split("-") as RiasecLetter[]).map((letter, j) => (
-              <LetterChip key={j} letter={letter} size="sm" />
-            ))}
+            <CodeChips label={row.code} size="sm" />
           </span>
           <div className="h-2 flex-1 rounded-full bg-muted" aria-hidden>
             <div

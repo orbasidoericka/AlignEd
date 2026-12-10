@@ -96,6 +96,33 @@ describe("resultsSheetRows", () => {
     expect(bold).toEqual([true, true, true, false, false, false]);
   });
 
+  it("writes All Yes / All No across the code cells, with matching bold", () => {
+    const marked = resultsSheetRows(
+      [
+        { ...RESULT, code: "ALL" },
+        { ...RESULT, code: "NONE" },
+      ],
+      options,
+    );
+    expect(values(marked[5]!).slice(1, 4)).toEqual(["All Yes", "", ""]);
+    expect(values(marked[6]!).slice(1, 4)).toEqual(["All No", "", ""]);
+    // The row stays 14 columns wide, so nothing after the code shifts.
+    expect(marked[5]!).toHaveLength(rows[5]!.length);
+    const bold = (row: number) =>
+      marked[row]!.slice(8).map((cell) => Boolean(cell?.style?.bold));
+    expect(bold(5)).toEqual([true, true, true, true, true, true]);
+    expect(bold(6)).toEqual([false, false, false, false, false, false]);
+  });
+
+  it("leaves the code cells after a short code blank, and bolds only its scores", () => {
+    const short = resultsSheetRows([{ ...RESULT, code: ["R", "S"] }], options)[5]!;
+    expect(values(short).slice(1, 4)).toEqual(["R", "S", ""]);
+    expect(short).toHaveLength(rows[5]!.length);
+    expect(short.slice(8).map((cell) => Boolean(cell?.style?.bold))).toEqual([
+      true, false, false, true, false, false,
+    ]);
+  });
+
   it("says when grade, track, strand or age was not given", () => {
     expect(values(rows[6]!).slice(4, 8)).toEqual(["Not given", "Not given", "Not given", "Not given"]);
   });

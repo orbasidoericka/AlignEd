@@ -9,10 +9,12 @@ import { CareerLookDialog } from "@/components/career-look/career-look-dialog";
 import { ResultsKeepsakeActions } from "@/components/journey/results-actions";
 import { ResultsExpiryNote } from "@/components/journey/results-expiry-note";
 import { SavedResultsPanel } from "@/components/journey/saved-results-panel";
+import { TieChoiceDialog } from "@/components/journey/tie-choice-dialog";
 import { BlurFade } from "@/components/magic/blur-fade";
 import { HexagonPattern } from "@/components/magic/hexagon-pattern";
 import { NumberTicker } from "@/components/magic/number-ticker";
 import { ShineBorder } from "@/components/magic/shine-border";
+import { AnswersDialog } from "@/components/riasec/answers-dialog";
 import { PathwayResults } from "@/components/riasec/pathway-results";
 import { RiasecRadar } from "@/components/riasec/riasec-radar";
 import { Progress } from "@/components/ui/progress";
@@ -23,13 +25,16 @@ import { letterChip } from "@/lib/riasec/letter-chip-styles";
 import { QUESTIONS } from "@/lib/riasec/questions";
 import { RESULTS_TEXT_FIL } from "@/lib/riasec/results-fil";
 import {
-  computeHollandCode,
   rankTraits,
   formatHollandCode,
   maxScorePerTrait,
+  resultPattern,
   TRAIT_META,
   TRAIT_ORDER,
+  UNIFORM_RESULT_MESSAGE,
 } from "@/lib/riasec/scoring";
+import { shortCodeNote } from "@/lib/riasec/short-code";
+import { resolveHollandCode, studentHollandCode } from "@/lib/riasec/ties";
 import { useHydrated } from "@/hooks/use-hydrated";
 import type { RiasecLetter } from "@/lib/riasec/types";
 import { useAssessmentStore } from "@/store/useAssessmentStore";
@@ -37,6 +42,13 @@ import { cn } from "@/lib/utils";
 
 const DISCLAIMER_EN =
   "The RIASEC assessment is designed solely to evaluate career interests; it does not measure a student’s skills, abilities, or academic aptitudes. Results provide general suggestions for potential career pathways based on current preferences and should not be interpreted as a definitive prediction of future employment or career success. This inventory is best used as an exploratory tool alongside skill evaluations, academic performance records, and career counseling.";
+
+// One equal column per code letter (a code can have one to three).
+const EMBLEM_COLUMNS: Record<number, string> = {
+  1: "grid-cols-[repeat(1,1fr)]",
+  2: "grid-cols-[repeat(2,1fr)]",
+  3: "grid-cols-[repeat(3,1fr)]",
+};
 
 // Bento spans collapse in the printed PDF so it stays one column.
 const printSingle = "print:col-span-1 print:row-span-1";
@@ -58,9 +70,31 @@ export function ResultsDashboard() {
   // rendered outside the guard.
   const hydrated = useHydrated();
 
-  const code = useMemo(() => computeHollandCode(scores), [scores]);
-  const otherLetters = useMemo(() => rankTraits(scores).slice(3), [scores]);
+  const tiePicks = useAssessmentStore((state) => state.tiePicks);
+  const setTiePicks = useAssessmentStore((state) => state.setTiePicks);
   const max = useMemo(() => maxScorePerTrait(QUESTIONS), []);
+  // All 42 Yes or all 42 No: no code, a fixed paragraph in its place (PRD
+  // FR-4.4). All-Yes lists every type unranked; all-No lists none.
+  const pattern = useMemo(() => resultPattern(scores, max), [scores, max]);
+  // Types tied for a place in the code are ordered by the student, in the
+  // tie pop-up below, before anything else shows (PRD FR-4.2).
+  const choosing =
+    pattern === "code" && resolveHollandCode(scores, tiePicks) === null;
+  const code = useMemo(
+    () => studentHollandCode(scores, tiePicks),
+    [scores, tiePicks],
+  );
+  // The types outside the code, highest score first.
+  const otherLetters = useMemo(
+    () => rankTraits(scores).filter((letter) => !code.includes(letter)),
+    [scores, code],
+  );
+  const allLetters = useMemo(
+    () => TRAIT_ORDER.map((trait) => TRAIT_META[trait].letter),
+    [],
+  );
+  const highlighted: readonly RiasecLetter[] =
+    pattern === "code" ? code : pattern === "all" ? allLetters : [];
 
   return (
     <div className="flex flex-1 flex-col bg-background print:bg-white">
@@ -84,6 +118,9 @@ export function ResultsDashboard() {
           <ResultsExpiryNote />
         </div>
 
+        {choosing ? (
+          <TieChoiceDialog scores={scores} onDone={setTiePicks} />
+        ) : (
         <BentoGrid className="print:grid-cols-1">
           {/* Holland Code */}
           <BlurFade inView className={cn("md:col-span-3", printSingle)}>
@@ -132,6 +169,33 @@ export function ResultsDashboard() {
                   text so the wide card is not half empty. Grid placement
                   only, so the reading order stays label, code, emblems,
                   actions. */}
+              {pattern !== "code" ? (
+                // All Yes or all No: the label is the heading and the fixed
+                // paragraph stands where the code would. English in both
+                // languages, so the paragraph carries no lang="fil".
+                <div className="flex flex-col gap-4">
+                  <h2
+                    id="code-heading"
+                    lang={fil ? "fil" : undefined}
+                    className="text-sm font-semibold text-muted-foreground"
+                  >
+                    {fil ? t.hollandCodeLabel : "Your Holland Code"}
+                  </h2>
+                  <p
+                    lang="en"
+                    className="-mt-2 max-w-prose text-lg font-semibold text-pretty text-foreground sm:text-xl"
+                    data-testid="uniform-result"
+                  >
+                    {UNIFORM_RESULT_MESSAGE[pattern]}
+                  </p>
+                  <div
+                    className="flex flex-wrap items-center gap-2 print:hidden"
+                    data-print-hidden
+                  >
+                    <ResultsKeepsakeActions />
+                  </div>
+                </div>
+              ) : (
               <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center lg:gap-x-8">
               <p
                 lang={fil ? "fil" : undefined}
@@ -151,13 +215,27 @@ export function ResultsDashboard() {
                   {formatHollandCode(code)}
                 </span>
               </h2>
+              {code.length < 3 ? (
+                <p
+                  lang={fil ? "fil" : undefined}
+                  className="-mt-2 text-sm text-muted-foreground lg:col-start-1"
+                >
+                  {shortCodeNote(code, fil ? "fil" : "en")}
+                </p>
+              ) : null}
               {/* The code spelled as emblems, each centered over its own
                   name in equal-width columns. The emblems are decorative (the
                   h2 says the letters); the names stay readable. */}
               {/* Plain 1fr (not Tailwind's minmax(0,1fr)): under w-fit, only
                   an auto minimum makes the three columns share the widest
                   name's width. */}
-              <ul className="grid w-fit grid-cols-[repeat(3,1fr)] gap-x-1 min-[360px]:gap-x-2 min-[400px]:gap-x-3 sm:gap-x-5 lg:col-start-2 lg:row-span-3 lg:row-start-1 lg:mr-32 lg:gap-x-8">
+              <ul
+                className={cn(
+                  "grid w-fit gap-x-1 min-[360px]:gap-x-2 min-[400px]:gap-x-3 sm:gap-x-5 lg:col-start-2 lg:row-start-1 lg:mr-32 lg:gap-x-8",
+                  EMBLEM_COLUMNS[code.length],
+                  code.length < 3 ? "lg:row-span-4" : "lg:row-span-3",
+                )}
+              >
                 {code.map((letter) => (
                   <li
                     key={letter}
@@ -184,6 +262,7 @@ export function ResultsDashboard() {
                 <ResultsKeepsakeActions />
               </div>
               </div>
+              )}
             </BentoGridItem>
           </BlurFade>
 
@@ -205,10 +284,13 @@ export function ResultsDashboard() {
               description={
                 fil ? (
                   <span lang="fil">
-                    {t.sixTraitsDescription(max)} {t.radarCodeNote}
+                    {t.sixTraitsDescription(max)}
+                    {pattern === "code" && ` ${t.radarCodeNote}`}
                   </span>
+                ) : pattern === "code" ? (
+                  `Scores out of ${max}. Colored bars are the types in your code.`
                 ) : (
-                  `Scores out of ${max}. Colored bars are the three types in your code.`
+                  `Scores out of ${max}.`
                 )
               }
               className="h-full"
@@ -250,7 +332,7 @@ export function ResultsDashboard() {
                 >
                   {TRAIT_ORDER.map((trait) => {
                     const { letter } = TRAIT_META[trait];
-                    const inCode = code.includes(letter);
+                    const inCode = highlighted.includes(letter);
                     const percent =
                       max > 0 ? Math.round((scores[trait] / max) * 100) : 0;
                     return (
@@ -296,6 +378,11 @@ export function ResultsDashboard() {
                   })}
                 </ul>
               </div>
+              {/* The student's own answer sheet: each statement, their
+                  answer, and the type it counts toward. */}
+              <div className="flex justify-center pt-2 print:hidden" data-print-hidden>
+                <AnswersDialog />
+              </div>
             </BentoGridItem>
           </BlurFade>
 
@@ -305,13 +392,22 @@ export function ResultsDashboard() {
 
           {/* Majors and related pathways for each code letter (official
               RIASEC sheet). Every item listed, no ranking or match labels. */}
-          <BlurFade
-            inView
-            delay={0.1}
-            className={cn("md:col-span-3", printSingle)}
-          >
-            <PathwayResults topThreeLetters={code} otherLetters={otherLetters} />
-          </BlurFade>
+          {pattern !== "none" && (
+            <BlurFade
+              inView
+              delay={0.1}
+              className={cn("md:col-span-3", printSingle)}
+            >
+              {pattern === "all" ? (
+                <PathwayResults topThreeLetters={allLetters} ranked={false} />
+              ) : (
+                <PathwayResults
+                  topThreeLetters={code}
+                  otherLetters={otherLetters}
+                />
+              )}
+            </BlurFade>
+          )}
 
           {/* Scope disclaimer, closing the results: it frames everything
               above as exploratory. */}
@@ -337,6 +433,7 @@ export function ResultsDashboard() {
             </section>
           </BlurFade>
         </BentoGrid>
+        )}
 
         <p className="hidden text-center text-xs text-muted-foreground print:block">
           AlignEd results · generated {new Date().toLocaleDateString("en-PH")} ·

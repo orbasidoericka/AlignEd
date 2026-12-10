@@ -2,7 +2,10 @@
 
 import { describe, expect, it, vi } from "vitest";
 
-import type { HollandCode } from "@/lib/riasec/scoring";
+import {
+  UNIFORM_RESULT_MESSAGE,
+  type HollandCode,
+} from "@/lib/riasec/scoring";
 
 import {
   drawShareCard,
@@ -33,13 +36,39 @@ describe("drawShareCard", () => {
       closePath: vi.fn(),
       fill: vi.fn(),
       stroke: vi.fn(),
+      // 20px a character, so a 900px line holds about 45.
+      measureText: vi.fn((text: string) => ({ width: text.length * 20 })),
     }) as unknown as CanvasRenderingContext2D;
+
+  it("draws the all-Yes paragraph, wrapped, with no code or badges", () => {
+    const ctx = fakeContext();
+    const content = shareCardContent(["R", "I", "A"], "en", "all");
+    drawShareCard(ctx, content, palette, fonts, null);
+    expect(ctx.drawImage).not.toHaveBeenCalled();
+    expect(ctx.fill).not.toHaveBeenCalled();
+    const drawn = vi.mocked(ctx.fillText).mock.calls.map(([text]) => text);
+    expect(drawn).not.toContain("R-I-A");
+    const body = drawn.slice(1, -1);
+    expect(body.length).toBeGreaterThan(1);
+    expect(body.join(" ")).toBe(UNIFORM_RESULT_MESSAGE.all);
+  });
 
   it("draws the three emblems when the browser can load them", () => {
     const ctx = fakeContext();
     const emblems = [{}, {}, {}] as unknown as CanvasImageSource[];
     drawShareCard(ctx, shareCardContent(code), palette, fonts, emblems);
     expect(ctx.drawImage).toHaveBeenCalledTimes(3);
+  });
+
+  it("draws one emblem per letter of a short code", () => {
+    for (const short of [["R", "S"], ["A"]] as const) {
+      const ctx = fakeContext();
+      const emblems = short.map(() => ({})) as unknown as CanvasImageSource[];
+      drawShareCard(ctx, shareCardContent(short), palette, fonts, emblems);
+      expect(ctx.drawImage).toHaveBeenCalledTimes(short.length);
+      const drawn = vi.mocked(ctx.fillText).mock.calls.map(([text]) => text);
+      expect(drawn).toContain(short.join("-"));
+    }
   });
 
   it("still draws a full card, with each letter, when they cannot load", () => {
@@ -82,6 +111,13 @@ describe("shareCardContent", () => {
       { letter: "A", label: "Creators" },
       { letter: "C", label: "Organizers" },
     ]);
+  });
+
+  it("swaps the code for the all-No paragraph, English in both languages", () => {
+    const content = shareCardContent(["R", "I", "A"], "fil", "none");
+    expect(content.code).toBe("");
+    expect(content.traits).toEqual([]);
+    expect(content.message).toBe(UNIFORM_RESULT_MESSAGE.none);
   });
 
   it.each(["R", "I", "A", "S", "E", "C"] as const)(

@@ -23,9 +23,7 @@ interface TraitCarouselProps {
   className?: string | undefined;
 }
 
-type Position = "front" | "left" | "right";
-
-const POSITIONS: readonly Position[] = ["front", "left", "right"];
+type Position = "front" | "left" | "right" | "back";
 const SWIPE_DISTANCE = 40;
 const DRAG_START = 8;
 // A trackpad flick keeps firing wheel events through its inertia, so a gesture
@@ -39,9 +37,21 @@ const TRANSFORMS: Readonly<Record<Position, string>> = {
   left: "translateX(calc(var(--drag, 0px) - var(--shift))) rotate(calc(var(--tilt) * -1)) scale(0.88)",
   right:
     "translateX(calc(var(--drag, 0px) + var(--shift))) rotate(var(--tilt)) scale(0.88)",
+  back: "translateX(var(--drag, 0px)) scale(0.88)",
 };
 
 const wrap = (index: number, total: number) => (index + total) % total;
+
+// The next card waits on the left, the previous one on the right. With more
+// than three (the all-Yes result shows six), the rest sit out of sight behind
+// the front card until the ring brings them round.
+function positionOf(offset: number, total: number): Position {
+  if (offset === 0) return "front";
+  if (offset === 1) return "left";
+  // With two cards the other one waits on the left only.
+  if (offset === total - 1 && total > 2) return "right";
+  return "back";
+}
 
 // A ring, not a scroller: scroll-snap cannot wrap around, and the card that
 // leaves one side has to come back on the other.
@@ -59,7 +69,7 @@ export function TraitCarousel({
 
   const total = slides.length;
   const leftIndex = wrap(focused + 1, total);
-  const rightIndex = wrap(focused + 2, total);
+  const rightIndex = wrap(focused - 1, total);
   const showLeft = () => setFocused(leftIndex);
   const showRight = () => setFocused(rightIndex);
 
@@ -138,7 +148,7 @@ export function TraitCarousel({
         className="group/stage relative grid touch-pan-y justify-items-center overflow-x-clip py-3 [--shift:14.6cqw] [--tilt:2deg] sm:[--shift:17.4cqw] sm:[--tilt:3deg] lg:[--shift:18.6cqw] lg:[--tilt:4deg] print:block print:overflow-visible print:p-0"
       >
         {slides.map((slide, index) => {
-          const position = POSITIONS[wrap(index - focused, total)] ?? "front";
+          const position = positionOf(wrap(index - focused, total), total);
           const front = position === "front";
           return (
             <div
@@ -149,8 +159,10 @@ export function TraitCarousel({
               data-position={position}
               style={{ transform: TRANSFORMS[position] }}
               className={cn(
-                "relative w-[76cqw] [grid-area:1/1] group-data-dragging/stage:transition-none! motion-safe:transition-transform motion-safe:duration-500 motion-safe:ease-out sm:w-[56cqw] lg:w-[44cqw] print:mb-4 print:w-full print:transform-none!",
+                "relative w-[76cqw] [grid-area:1/1] group-data-dragging/stage:transition-none! motion-safe:transition-[transform,opacity] motion-safe:duration-500 motion-safe:ease-out sm:w-[56cqw] lg:w-[44cqw] print:mb-4 print:w-full print:transform-none!",
                 front ? "z-20" : "z-10",
+                position === "back" &&
+                  "pointer-events-none z-0! opacity-0 print:opacity-100",
               )}
             >
               {slide.content}
@@ -168,16 +180,20 @@ export function TraitCarousel({
           );
         })}
 
+        {total > 1 && (
         <SideArrow
           side="left"
           label={showLabel(slides[leftIndex]?.name ?? "")}
           onClick={showLeft}
         />
+        )}
+        {total > 2 && (
         <SideArrow
           side="right"
           label={showLabel(slides[rightIndex]?.name ?? "")}
           onClick={showRight}
         />
+        )}
       </div>
     </div>
   );

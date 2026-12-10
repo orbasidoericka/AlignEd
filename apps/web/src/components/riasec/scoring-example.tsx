@@ -5,12 +5,8 @@ import { Check } from "lucide-react";
 import { TraitEmblem } from "@/components/riasec/trait-emblem";
 import { RIASEC_PATHWAYS } from "@/lib/riasec/career-pathways";
 import { letterVar } from "@/lib/riasec/letter-chip-styles";
-import {
-  computeHollandCode,
-  formatHollandCode,
-  TRAIT_META,
-  TRAIT_ORDER,
-} from "@/lib/riasec/scoring";
+import { TRAIT_META, TRAIT_ORDER } from "@/lib/riasec/scoring";
+import { codeLength, nextTieQuestion, settledPlaces } from "@/lib/riasec/ties";
 import type { RiasecLetter } from "@/lib/riasec/types";
 import type { RiasecScores } from "@/store/useAssessmentStore";
 import { cn } from "@/lib/utils";
@@ -19,9 +15,10 @@ import { cn } from "@/lib/utils";
 export const POINTS_PER_TRAIT = 7;
 
 // The landing page's worked example of the scoring procedure. Every figure on
-// it is computed with the real scoring code (computeHollandCode), so the
+// it is computed with the real scoring code (lib/riasec/ties.ts), so the
 // example can never disagree with what the results page would show for the
-// same answers.
+// same answers. A tie in the top three is left open ("A-?-?"): on Results the
+// student picks the order.
 export function ScoringExample({
   name,
   scores,
@@ -30,8 +27,12 @@ export function ScoringExample({
   name: string;
   scores: RiasecScores;
 }) {
-  const code = computeHollandCode(scores);
-  const tie = firstTieInCode(code, scores);
+  const tie = nextTieQuestion(scores, []);
+  const settled = settledPlaces(scores, []);
+  const code = [...settled, ...Array(codeLength(scores) - settled.length).fill("?")].join("-");
+  // Everything scoring at least the third-highest score reaches the top
+  // three, tied types included.
+  const third = [...TRAIT_ORDER.map((t) => scores[t])].sort((a, b) => b - a)[2]!;
 
   return (
     <figure className="flex min-w-0 flex-col gap-5 rounded-3xl border border-border bg-card p-4 shadow-bento sm:p-6">
@@ -43,7 +44,7 @@ export function ScoringExample({
         {TRAIT_ORDER.map((trait) => {
           const { letter } = TRAIT_META[trait];
           const score = scores[trait];
-          const inCode = code.includes(letter);
+          const inCode = score >= third;
           const traitName = RIASEC_PATHWAYS[letter].name;
           return (
             <li
@@ -96,14 +97,14 @@ export function ScoringExample({
         <p className="text-base text-foreground">
           Top three, highest first:{" "}
           <strong className="font-heading text-xl font-extrabold tracking-wide">
-            {formatHollandCode(code)}
+            {code}
           </strong>
         </p>
         {tie && (
           <p className="text-sm text-pretty text-muted-foreground">
-            {nameOf(tie.first)} and {nameOf(tie.second)} both scored{" "}
-            {tie.score}. {tie.first} comes before {tie.second} in
-            R-I-A-S-E-C, so {tie.first} goes first.
+            {joinNames(tie.candidates.map(nameOf))}{" "}
+            {tie.candidates.length === 2 ? "both" : "all"} scored {tie.score}.
+            When types tie, you choose which comes first.
           </p>
         )}
       </div>
@@ -142,22 +143,9 @@ function Pips({ letter, filled }: { letter: RiasecLetter; filled: number }) {
   );
 }
 
-// The first pair of neighbours in the code with the same score: that is where
-// the fixed R-I-A-S-E-C order decided the order of the letters.
-function firstTieInCode(
-  code: readonly RiasecLetter[],
-  scores: RiasecScores,
-): { first: RiasecLetter; second: RiasecLetter; score: number } | null {
-  const scoreOf = (letter: RiasecLetter) =>
-    scores[TRAIT_ORDER.find((t) => TRAIT_META[t].letter === letter)!];
-  for (let i = 0; i < code.length - 1; i++) {
-    const first = code[i]!;
-    const second = code[i + 1]!;
-    if (scoreOf(first) === scoreOf(second)) {
-      return { first, second, score: scoreOf(first) };
-    }
-  }
-  return null;
+function joinNames(names: readonly string[]): string {
+  if (names.length <= 1) return names.join("");
+  return `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`;
 }
 
 function nameOf(letter: RiasecLetter): string {

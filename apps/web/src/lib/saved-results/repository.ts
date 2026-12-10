@@ -7,12 +7,12 @@ import type { ScoredResults } from "@/lib/riasec/validate-results";
 import {
   isShsStrand,
   type GradeLevel,
-  type RiasecLetter,
   type ShsStrand,
 } from "@/lib/riasec/types";
 import type { RiasecScores } from "@/store/useAssessmentStore";
 
 import { generateResultsId } from "./results-id";
+import { parseStoredCode, storedCodeFor, type StoredCode } from "./stored-code";
 
 // Reads and writes public.saved_results (supabase/migrations/0003). Server
 // only: every call needs the service role client.
@@ -21,7 +21,8 @@ const TABLE = "saved_results";
 
 export interface SavedResult {
   resultsId: string;
-  code: [RiasecLetter, RiasecLetter, RiasecLetter];
+  // Three letters, or ALL / NONE for the all-Yes / all-No results.
+  code: StoredCode;
   scores: RiasecScores;
   maxScore: number;
   gradeLevel: GradeLevel | null;
@@ -63,7 +64,7 @@ export function fromRow(row: Row): SavedResult {
   for (const trait of TRAIT_ORDER) scores[trait] = row[trait];
   return {
     resultsId: row.results_id,
-    code: row.holland_code.split("") as SavedResult["code"],
+    code: parseStoredCode(row.holland_code),
     scores,
     maxScore: row.max_score,
     gradeLevel: row.grade_level,
@@ -90,7 +91,7 @@ export async function saveResult(
       results_id: resultsId,
       ...results.scores,
       max_score: results.maxScore,
-      holland_code: results.code.join(""),
+      holland_code: storedCodeFor(results.code, results.scores, results.maxScore),
       grade_level: results.gradeLevel,
       strand: results.strand,
       age: results.age,

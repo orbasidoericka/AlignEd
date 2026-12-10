@@ -1,6 +1,10 @@
 // Copyright (c) 2026 EdTech. All rights reserved.
 
 import {
+  resultPattern,
+  UNIFORM_MARKER,
+} from "@/lib/riasec/scoring";
+import {
   isRecord,
   validateScoredResults,
   type ScoredResults,
@@ -110,8 +114,15 @@ const MUTED = "#5c6475";
 export function buildResultsEmail(results: ResultsPayload): ResultsEmail {
   const greeting = results.nickname ? `Hi ${results.nickname},` : "Hi,";
   const attached = "Your AlignEd results are attached as a PDF.";
-  const passwordHint =
-    "To open it, use your password: your nickname followed by your three-letter RIASEC code, in capital letters. For example, nickname JUAN and code S-E-C gives JUANSEC.";
+  // All-Yes / all-No results have no code: the password ends in ALL or NONE.
+  // The hint names both, so the email body still does not give away which.
+  const uniform = resultPattern(results.scores, results.maxScore) !== "code";
+  const passwordHint = uniform
+    ? `To open it, use your password: your nickname followed by ${UNIFORM_MARKER.all} or ${UNIFORM_MARKER.none}, as shown on your results screen, in capital letters.`
+    : "To open it, use your password: your nickname followed by the letters of your RIASEC code, in capital letters. For example, nickname JUAN and code S-E-C gives JUANSEC.";
+  const closing = uniform
+    ? "Talk your results over with your guidance counselor or family. Your results are a starting point for exploring, not a final answer."
+    : "Talk your results over with your guidance counselor or family. Your code is a starting point for exploring, not a final answer.";
 
   const text = [
     greeting,
@@ -120,7 +131,7 @@ export function buildResultsEmail(results: ResultsPayload): ResultsEmail {
     "",
     passwordHint,
     "",
-    "Talk your results over with your guidance counselor or family. Your code is a starting point for exploring, not a final answer.",
+    closing,
     "",
     "You asked AlignEd to email your results. We sent this once and did not keep your address.",
   ].join("\n");
@@ -132,7 +143,7 @@ export function buildResultsEmail(results: ResultsPayload): ResultsEmail {
   <p style="margin:0 0 12px">${escapeHtml(greeting)}</p>
   <p style="margin:0 0 12px">${escapeHtml(attached)}</p>
   <p style="margin:0 0 12px;padding:12px;background:#f1f3f7;border-radius:8px">${escapeHtml(passwordHint)}</p>
-  <p style="margin:0 0 12px;color:${MUTED};font-style:italic">Talk your results over with your guidance counselor or family. Your code is a starting point for exploring, not a final answer.</p>
+  <p style="margin:0 0 12px;color:${MUTED};font-style:italic">${escapeHtml(closing)}</p>
   <p style="margin:24px 0 0;font-size:12px;color:${MUTED}">You asked AlignEd to email your results. We sent this once and did not keep your address.</p>
 </div>
 </body></html>`;

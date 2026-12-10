@@ -7,11 +7,14 @@ import type {
 } from "pdfmake/interfaces";
 
 import { pathwaysForCode } from "@/lib/riasec/career-pathways";
+import { shortCodeNote } from "@/lib/riasec/short-code";
 import {
   formatHollandCode,
+  resultPattern,
   TRAIT_META,
   TRAIT_ORDER,
   traitForLetter,
+  UNIFORM_RESULT_MESSAGE,
   type HollandCode,
 } from "@/lib/riasec/scoring";
 import type { RiasecLetter } from "@/lib/riasec/types";
@@ -127,6 +130,13 @@ function scoreBar(letter: RiasecLetter, score: number, max: number): Content {
 
 export function buildResultsPdf(input: ResultsPdfInput): TDocumentDefinitions {
   const { nickname, gradeLevel, strand, age, scores, code, maxScore } = input;
+  // All Yes or all No: no code, the fixed paragraph in its place (PRD
+  // FR-4.4). All-Yes lists every type's pathways, all-No none.
+  const pattern = resultPattern(scores, maxScore);
+  const allLetters = TRAIT_ORDER.map((trait) => TRAIT_META[trait].letter);
+  // The letters set in bold and given pathway blocks.
+  const shown: readonly RiasecLetter[] =
+    pattern === "code" ? code : pattern === "all" ? allLetters : [];
 
   const who = [
     nickname || "Student",
@@ -139,7 +149,7 @@ export function buildResultsPdf(input: ResultsPdfInput): TDocumentDefinitions {
 
   const traitRows: Content[][] = TRAIT_ORDER.map((trait) => {
     const { letter, label } = TRAIT_META[trait];
-    const inCode = code.includes(letter);
+    const inCode = shown.includes(letter);
     return [
       { text: letter, bold: true, color: TRAIT_COLOR[letter], fontSize: 12 },
       { text: label, bold: inCode, margin: [0, 1, 0, 0] },
@@ -156,7 +166,7 @@ export function buildResultsPdf(input: ResultsPdfInput): TDocumentDefinitions {
 
   // Each letter of the code gets its own block, hung off a colour bar in that
   // trait's colour so the three sections stay told apart at a glance.
-  const pathways: Content[] = pathwaysForCode(code).map((profile) => ({
+  const pathways: Content[] = pathwaysForCode(shown).map((profile) => ({
     table: {
       widths: [3, "*"],
       body: [
@@ -206,6 +216,41 @@ export function buildResultsPdf(input: ResultsPdfInput): TDocumentDefinitions {
     // splitting the bar and orphaning the heading at a page end.
     unbreakable: true,
   }));
+
+  const codeSection: Content[] =
+    pattern === "code"
+      ? [
+          {
+            table: {
+              widths: ["*", 10, "*", 10, "*"],
+              body: [
+                // A one- or two-letter code keeps the tile size: the unused
+                // columns stay empty.
+                [0, 1, 2].flatMap((i): Content[] => [
+                  ...(i > 0 ? [{ text: "" }] : []),
+                  code[i] ? codeTile(code[i]) : { text: "" },
+                ]),
+              ],
+            },
+            layout: "noBorders",
+          },
+          {
+            text:
+              code.length === 3
+                ? `Your Holland Code is ${formatHollandCode(code)} — your three strongest interest areas, in order.`
+                : `Your Holland Code is ${formatHollandCode(code)}. ${shortCodeNote(code)}`,
+            color: MUTED,
+            margin: [0, 8, 0, 0],
+          },
+        ]
+      : [
+          {
+            text: UNIFORM_RESULT_MESSAGE[pattern],
+            fontSize: 12.5,
+            bold: true,
+            lineHeight: 1.35,
+          },
+        ];
 
   return {
     info: {
@@ -261,26 +306,7 @@ export function buildResultsPdf(input: ResultsPdfInput): TDocumentDefinitions {
       { text: `Assessment taken ${longDate(input.takenOn)}`, color: MUTED },
 
       eyebrow("Your Holland Code"),
-      {
-        table: {
-          widths: ["*", 10, "*", 10, "*"],
-          body: [
-            [
-              codeTile(code[0]),
-              { text: "" },
-              codeTile(code[1]),
-              { text: "" },
-              codeTile(code[2]),
-            ],
-          ],
-        },
-        layout: "noBorders",
-      },
-      {
-        text: `Your Holland Code is ${formatHollandCode(code)} — your three strongest interest areas, in order.`,
-        color: MUTED,
-        margin: [0, 8, 0, 0],
-      },
+      ...codeSection,
 
       eyebrow("Your six RIASEC types"),
       {
@@ -295,11 +321,22 @@ export function buildResultsPdf(input: ResultsPdfInput): TDocumentDefinitions {
         },
       },
 
-      eyebrow("Majors and pathways for your code"),
-      ...pathways,
+      ...(pathways.length > 0
+        ? [
+            eyebrow(
+              pattern === "all"
+                ? "Majors and pathways for all six types"
+                : "Majors and pathways for your code",
+            ),
+            ...pathways,
+          ]
+        : []),
 
       {
-        text: "Talk these matches over with your guidance counselor or family. Your code is a starting point for exploring, not a final answer.",
+        text:
+          pattern === "code"
+            ? "Talk these matches over with your guidance counselor or family. Your code is a starting point for exploring, not a final answer."
+            : "Talk your results over with your guidance counselor or family. Your results are a starting point for exploring, not a final answer.",
         italics: true,
         color: MUTED,
         margin: [0, 4, 0, 0],

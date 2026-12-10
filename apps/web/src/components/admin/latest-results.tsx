@@ -15,6 +15,11 @@ import {
   trackOfStrand,
 } from "@/lib/riasec/types";
 import type { SavedResult } from "@/lib/saved-results/repository";
+import {
+  emphasizedLetters,
+  isUniformMarker,
+  storedCodeLabel,
+} from "@/lib/saved-results/stored-code";
 import { cn } from "@/lib/utils";
 
 // The admin page's latest results, ten rows per page.
@@ -92,8 +97,14 @@ export function LatestResults({ results }: { results: SavedResult[] }) {
                   {dateFormat.format(new Date(`${result.takenOn}T00:00:00`))}
                 </td>
                 <td className="px-3 py-3">
+                  {isUniformMarker(result.code) ? (
+                    // All Yes / All No: words on a neutral pill, not a trait.
+                    <span className="rounded-full bg-muted px-2.5 py-0.5 text-xs font-extrabold whitespace-nowrap text-foreground">
+                      {storedCodeLabel(result.code)}
+                    </span>
+                  ) : (
                   <span className="flex items-center gap-1">
-                    <span className="sr-only">{result.code.join("-")}</span>
+                    <span className="sr-only">{storedCodeLabel(result.code)}</span>
                     {result.code.map((letter, i) => (
                       <span
                         key={i}
@@ -107,6 +118,7 @@ export function LatestResults({ results }: { results: SavedResult[] }) {
                       </span>
                     ))}
                   </span>
+                  )}
                 </td>
                 <td className="px-3 py-3 whitespace-nowrap">
                   {result.gradeLevel ? (
@@ -135,7 +147,9 @@ export function LatestResults({ results }: { results: SavedResult[] }) {
                   {result.age ?? <span className="text-muted-foreground">N/A</span>}
                 </td>
                 {TRAIT_ORDER.map((trait) => {
-                  const inCode = result.code.includes(TRAIT_META[trait].letter);
+                  const inCode = emphasizedLetters(result.code).includes(
+                    TRAIT_META[trait].letter,
+                  );
                   return (
                     <td
                       key={trait}

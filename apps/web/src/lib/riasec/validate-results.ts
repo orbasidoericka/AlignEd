@@ -18,7 +18,8 @@ import type { RiasecScores } from "@/store/useAssessmentStore";
 
 export interface ScoredResults {
   gradeLevel: GradeLevel | null;
-  code: [RiasecLetter, RiasecLetter, RiasecLetter];
+  // One to three distinct letters (PRD FR-4.1: only types scored above 0).
+  code: readonly RiasecLetter[];
   scores: RiasecScores;
   maxScore: number;
   // The student's local calendar date when they finished, "YYYY-MM-DD".
@@ -95,9 +96,10 @@ export function validateScoredResults(
   const code = results.code;
   if (
     !Array.isArray(code) ||
-    code.length !== 3 ||
+    code.length < 1 ||
+    code.length > 3 ||
     !code.every((letter) => LETTERS.includes(letter as RiasecLetter)) ||
-    new Set(code).size !== 3
+    new Set(code).size !== code.length
   ) {
     return { ok: false, error: "Invalid Holland Code." };
   }
@@ -122,7 +124,7 @@ export function validateScoredResults(
     ok: true,
     value: {
       gradeLevel: gradeLevel as GradeLevel | null,
-      code: code as [RiasecLetter, RiasecLetter, RiasecLetter],
+      code: code as RiasecLetter[],
       scores,
       maxScore,
       takenOn,

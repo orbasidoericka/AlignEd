@@ -1,7 +1,8 @@
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { QUESTIONS } from "@/lib/riasec/questions";
+import { UNIFORM_RESULT_MESSAGE } from "@/lib/riasec/scoring";
 import { useAssessmentStore } from "@/store/useAssessmentStore";
 
 import { ResultsDashboard } from "./results-dashboard";
@@ -13,14 +14,41 @@ vi.mock("next/navigation", () => ({
 const saveResults = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/saved-results/client", () => ({ saveResults }));
 
-function completeAssessment(nickname: string) {
+// Yes counts per type: R 7, I 6, A 5, S 4, E 3, C 0, an ordinary result
+// with no tie, whose code is R-I-A. `yesPerType` overrides it, e.g. all Yes,
+// all No, or a tie.
+const ORDINARY = {
+  realistic: 7,
+  investigative: 6,
+  artistic: 5,
+  social: 4,
+  enterprising: 3,
+  conventional: 0,
+};
+
+function completeAssessment(
+  nickname: string,
+  yesPerType: Record<string, number> = ORDINARY,
+) {
   const { reset, setProfile, setAnswer } = useAssessmentStore.getState();
   reset();
   setProfile({ nickname, gradeLevel: "11" });
+  const given: Record<string, number> = {};
   for (const question of QUESTIONS) {
-    setAnswer(question.id, { trait: question.trait, value: 1 });
+    given[question.trait] = (given[question.trait] ?? 0) + 1;
+    const value = given[question.trait]! <= (yesPerType[question.trait] ?? 0) ? 1 : 0;
+    setAnswer(question.id, { trait: question.trait, value });
   }
 }
+
+const every = (count: number) => ({
+  realistic: count,
+  investigative: count,
+  artistic: count,
+  social: count,
+  enterprising: count,
+  conventional: count,
+});
 
 describe("ResultsDashboard greeting", () => {
   beforeEach(() => {
@@ -169,5 +197,134 @@ describe("ResultsDashboard greeting", () => {
     const heading = screen.getByRole("heading", { level: 1 });
     expect(heading).toHaveTextContent("Here are your results");
     expect(heading.textContent).not.toMatch(/,\s*$/);
+  });
+
+  it("swaps the code for the all-Yes paragraph and lists all six types unranked", () => {
+    completeAssessment("FERF", every(7));
+    render(<ResultsDashboard />);
+
+    expect(screen.getByTestId("uniform-result")).toHaveTextContent(
+      UNIFORM_RESULT_MESSAGE.all,
+    );
+    expect(screen.queryByRole("heading", { name: /You are an/ })).toBeNull();
+    expect(screen.queryByText("R-I-A")).toBeNull();
+    expect(screen.queryByRole("button", { name: /Try your career look/ })).toBeNull();
+    expect(screen.getByRole("button", { name: "Download PDF" })).toBeInTheDocument();
+    expect(screen.getAllByRole("group", { name: "All six RIASEC types" })[0]).toBeInTheDocument();
+    expect(screen.queryByText(/Your top RIASEC type/)).toBeNull();
+  });
+
+  it("swaps the code for the all-No paragraph and lists no pathways", () => {
+    completeAssessment("FERF", every(0));
+    render(<ResultsDashboard />);
+
+    expect(screen.getByTestId("uniform-result")).toHaveTextContent(
+      UNIFORM_RESULT_MESSAGE.none,
+    );
+    expect(screen.queryByRole("heading", { name: /You are an/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: /Try your career look/ })).toBeNull();
+    expect(screen.queryByRole("group", { name: /RIASEC types/ })).toBeNull();
+    expect(screen.queryByText("College majors")).toBeNull();
+  });
+
+  it("shows a two-letter code when only two types got Yes answers", () => {
+    completeAssessment("FERF", {
+      realistic: 3,
+      investigative: 0,
+      artistic: 0,
+      social: 2,
+      enterprising: 0,
+      conventional: 0,
+    });
+    render(<ResultsDashboard />);
+
+    const heading = screen.getByRole("heading", { level: 2, name: /You are an/ });
+    expect(heading).toHaveTextContent("R-S");
+    expect(heading).not.toHaveTextContent("R-S-");
+    expect(
+      screen.getByText("Only Realistic and Social got Yes answers, so your code has two letters."),
+    ).toBeInTheDocument();
+    const codeCard = heading.closest("section")!;
+    expect(within(codeCard).getAllByRole("listitem")).toHaveLength(2);
+    expect(
+      screen.getAllByRole("group", { name: "Your top RIASEC types" })[0],
+    ).toBeInTheDocument();
+    expect(screen.queryByText("It's a tie!")).toBeNull();
+  });
+
+  it("shows a one-letter code when only one type got Yes answers", () => {
+    completeAssessment("FERF", {
+      realistic: 0,
+      investigative: 0,
+      artistic: 4,
+      social: 0,
+      enterprising: 0,
+      conventional: 0,
+    });
+    render(<ResultsDashboard />);
+
+    expect(
+      screen.getByRole("heading", { level: 2, name: /You are an/ }),
+    ).toHaveTextContent(/You are an\s*A$/);
+    expect(
+      screen.getByText("Only Artistic got Yes answers, so your code has one letter."),
+    ).toBeInTheDocument();
+  });
+
+  it("adds no note to a three-letter code", () => {
+    completeAssessment("FERF");
+    render(<ResultsDashboard />);
+    expect(screen.queryByText(/so your code has/)).toBeNull();
+  });
+
+  describe("with types tied for the code", () => {
+    // R 7, then S, E and C all on 5.
+    const TIED = { realistic: 7, investigative: 2, artistic: 1, social: 5, enterprising: 5, conventional: 5 };
+
+    it("asks the student to order the tie before showing or saving any code", async () => {
+      completeAssessment("FERF", TIED);
+      render(<ResultsDashboard />);
+
+      const dialog = screen.getByRole("dialog", { name: "It's a tie!" });
+      expect(dialog).toHaveTextContent("Social, Enterprising and Conventional all scored 5.");
+      expect(dialog).toHaveTextContent("Which one should be your second type?");
+      expect(dialog).not.toHaveTextContent(/so far/i);
+      expect(screen.queryByRole("heading", { name: /You are an/ })).toBeNull();
+
+      fireEvent.click(within(dialog).getByRole("button", { name: /Conventional/ }));
+      expect(screen.getByRole("dialog")).toHaveTextContent("Which one should be your third type?");
+      expect(within(screen.getByRole("dialog")).queryByRole("button", { name: /Conventional/ })).toBeNull();
+      fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: /Social/ }));
+
+      expect(screen.getByRole("dialog", { name: "Your Holland Code" })).toHaveTextContent("R-C-S");
+      expect(saveResults).not.toHaveBeenCalled();
+      fireEvent.click(screen.getByRole("button", { name: "See my results" }));
+
+      expect(
+        screen.getByRole("heading", { level: 2, name: /You are an R-C-S/ }),
+      ).toBeInTheDocument();
+      expect(useAssessmentStore.getState().tiePicks).toEqual(["C", "S"]);
+      await waitFor(() => expect(saveResults).toHaveBeenCalledTimes(1));
+      expect(saveResults.mock.calls[0]![0].code).toEqual(["R", "C", "S"]);
+    });
+
+    it("starts the choice over with Choose again, and cannot be dismissed", () => {
+      completeAssessment("FERF", TIED);
+      render(<ResultsDashboard />);
+
+      fireEvent.keyDown(document.activeElement ?? document.body, { key: "Escape" });
+      expect(screen.getByRole("dialog", { name: "It's a tie!" })).toBeInTheDocument();
+
+      fireEvent.click(screen.getByRole("button", { name: /Enterprising/ }));
+      fireEvent.click(screen.getByRole("button", { name: /Social/ }));
+      fireEvent.click(screen.getByRole("button", { name: "Choose again" }));
+      expect(screen.getByRole("dialog", { name: "It's a tie!" })).not.toHaveTextContent(/so far/i);
+    });
+
+    it("asks nothing for all Yes or all No", () => {
+      completeAssessment("FERF", every(7));
+      render(<ResultsDashboard />);
+      expect(screen.queryByRole("dialog", { name: "It's a tie!" })).toBeNull();
+    });
   });
 });

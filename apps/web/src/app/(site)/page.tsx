@@ -135,8 +135,9 @@ const heroCells = scatterHexagons({
 // words. Change the scoring and this changes too.
 const scoringSteps = SCORING_NOTICE_EN.steps;
 
-// Steph's example: Artistic leads, and Investigative and Social tie for the
-// next two places, so the example shows the tie rule at work.
+// Steph's example: Artistic, Investigative, then Social, with no tie, so the
+// example shows a complete code. (scoring-example.tsx also explains a tie
+// when one is in the top three.)
 const EXAMPLE_SCORES: RiasecScores = {
   realistic: 2,
   investigative: 5,

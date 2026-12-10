@@ -348,7 +348,7 @@ describe("AssessmentRunner hardening", () => {
     expect(playSound).not.toHaveBeenCalled();
   });
 
-  it("warns instead of celebrating when every answer is No", () => {
+  it("shows All done! and celebrates when every answer is No", () => {
     const { setAnswer } = useAssessmentStore.getState();
     QUESTIONS.slice(0, -1).forEach((question) =>
       setAnswer(question.id, { trait: question.trait, value: 0 }),
@@ -359,13 +359,8 @@ describe("AssessmentRunner hardening", () => {
     fireEvent.keyDown(document, { key: "n" });
     wait(ADVANCE_DELAY_MS + 10);
 
-    expect(
-      screen.getByRole("dialog", { name: "Your results may not be accurate" }),
-    ).toBeInTheDocument();
-    expect(screen.queryByRole("dialog", { name: "All done!" })).toBeNull();
-    expect(screen.getByRole("button", { name: "See my results" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /Review my answers/ })).toBeInTheDocument();
-    expect(playSound).not.toHaveBeenCalledWith("celebration");
+    expect(screen.getByRole("dialog", { name: "All done!" })).toBeInTheDocument();
+    expect(playSound).toHaveBeenCalledWith("celebration");
   });
 
   it("shows All done! once any answer is Yes", () => {

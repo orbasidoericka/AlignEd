@@ -14,19 +14,22 @@ import { cn } from "@/lib/utils";
 interface PathwayResultsProps {
   /** The student's Holland code, e.g. ["R", "I", "A"]. */
   topThreeLetters: readonly RiasecLetter[];
-  /** The other three letters, ranks 4 to 6, for the "other types" popup. */
+  /** The letters outside the code, for the "other types" popup. */
   otherLetters?: readonly RiasecLetter[];
+  /** False for the all-Yes result: every type shown, none ranked. */
+  ranked?: boolean;
   className?: string;
 }
 
 // One card per top letter, in code order, as a swipeable carousel, with a
-// button below that opens the other three types (ranks 4 to 6) in a popup.
+// button below that opens the types outside the code in a popup.
 // The banner ranks the student's own traits by score. Careers are never ranked:
 // every major and related pathway from the official sheet is listed as an
 // equal-weight tag in the sheet's order, with no match labels or scores.
 export function PathwayResults({
   topThreeLetters,
   otherLetters,
+  ranked = true,
   className,
 }: PathwayResultsProps) {
   const fil = useAssessmentStore((state) => state.language) === "fil";
@@ -37,14 +40,29 @@ export function PathwayResults({
     letter,
     name: fil ? PATHWAY_NAME_FIL[letter] : RIASEC_PATHWAYS[letter].name,
     lang,
-    content: <PathwayCard letter={letter} rank={index + 1} />,
+    content: (
+      <PathwayCard letter={letter} rank={ranked ? index + 1 : undefined} />
+    ),
   }));
+
+  const short = topThreeLetters.length < 3;
+  const label = ranked
+    ? fil
+      ? short
+        ? t.carousel.labelShort
+        : t.carousel.label
+      : short
+        ? "Your top RIASEC types"
+        : "Your top three RIASEC types"
+    : fil
+      ? t.carousel.labelAll
+      : "All six RIASEC types";
 
   return (
     <div className={cn("flex flex-col items-center gap-4", className)}>
       <TraitCarousel
         slides={slides}
-        label={fil ? t.carousel.label : "Your top three RIASEC types"}
+        label={label}
         showLabel={fil ? t.carousel.show : (name) => `Show ${name}`}
         slideLabel={
           fil ? t.carousel.slideOf : (position, total) => `${position} of ${total}`
@@ -52,10 +70,7 @@ export function PathwayResults({
         className="w-full"
       />
       {otherLetters && otherLetters.length > 0 && (
-        <OtherTypesDialog
-          letters={otherLetters}
-          firstRank={topThreeLetters.length + 1}
-        />
+        <OtherTypesDialog letters={otherLetters} />
       )}
     </div>
   );

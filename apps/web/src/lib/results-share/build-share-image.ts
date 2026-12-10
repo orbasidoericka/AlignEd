@@ -4,7 +4,9 @@ import {
   formatHollandCode,
   TRAIT_META,
   traitForLetter,
+  UNIFORM_RESULT_MESSAGE,
   type HollandCode,
+  type ResultPattern,
 } from "@/lib/riasec/scoring";
 import { TRAIT_SHADE_KEEP } from "@/lib/riasec/letter-chip-styles";
 import { TRAIT_LABEL_FIL } from "@/lib/riasec/results-fil";
@@ -19,14 +21,30 @@ export interface ShareCardContent {
   title: string;
   code: string;
   traits: { letter: RiasecLetter; label: string }[];
+  // The all-Yes / all-No paragraph, drawn in place of the code and badges.
+  message?: string;
   footer: string;
 }
 
 export function shareCardContent(
   code: HollandCode,
   language: QuestionLanguage = "en",
+  pattern: ResultPattern = "code",
 ): ShareCardContent {
   const fil = language === "fil";
+  const footer = fil
+    ? "AlignEd · mga interes sa karera ng RIASEC"
+    : "AlignEd · RIASEC career interests";
+  if (pattern !== "code") {
+    // English in both languages, like the results page.
+    return {
+      title: fil ? "Aking resulta sa RIASEC" : "My RIASEC results",
+      code: "",
+      traits: [],
+      message: UNIFORM_RESULT_MESSAGE[pattern],
+      footer,
+    };
+  }
   return {
     title: fil ? "Aking Holland Code" : "My Holland Code",
     code: formatHollandCode(code),
@@ -37,9 +55,7 @@ export function shareCardContent(
         label: fil ? TRAIT_LABEL_FIL[trait] : TRAIT_META[trait].label,
       };
     }),
-    footer: fil
-      ? "AlignEd · mga interes sa karera ng RIASEC"
-      : "AlignEd · RIASEC career interests",
+    footer,
   };
 }
 
@@ -57,7 +73,12 @@ export interface ShareFonts {
 }
 
 const SIZE = 1080;
-const BADGE_CENTERS = [220, 540, 860];
+// Badge centres for a one-, two- or three-letter code.
+const BADGE_CENTERS: Record<number, readonly number[]> = {
+  1: [540],
+  2: [360, 720],
+  3: [220, 540, 860],
+};
 // The emblem's own viewBox is 448x534.
 const BADGE_WIDTH = 252;
 const BADGE_HEIGHT = 300;
@@ -148,6 +169,29 @@ function hexagonPath(
   ctx.closePath();
 }
 
+// Greedy word wrap to `maxWidth` in the context's current font.
+function wrapLines(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  maxWidth: number,
+): string[] {
+  const lines: string[] = [];
+  let line = "";
+  for (const word of text.split(/\s+/)) {
+    const next = line ? `${line} ${word}` : word;
+    if (line && ctx.measureText(next).width > maxWidth) {
+      lines.push(line);
+      line = word;
+    } else {
+      line = next;
+    }
+  }
+  if (line) lines.push(line);
+  return lines;
+}
+
+const MESSAGE_LINE_HEIGHT = 64;
+
 // `emblems` is null when this browser cannot draw the emblem art: each trait
 // then gets a plain hexagon with its letter, so the student still has a card.
 export function drawShareCard(
@@ -165,11 +209,26 @@ export function drawShareCard(
   ctx.fillStyle = palette.foreground;
   ctx.font = `600 56px ${fonts.heading}`;
   ctx.fillText(content.title, SIZE / 2, 150);
+
+  if (content.message) {
+    // The paragraph, centred in the space the code and badges would take.
+    ctx.font = `700 44px ${fonts.body}`;
+    const lines = wrapLines(ctx, content.message, 900);
+    const top = 560 - ((lines.length - 1) * MESSAGE_LINE_HEIGHT) / 2;
+    lines.forEach((line, index) => {
+      ctx.fillText(line, SIZE / 2, top + index * MESSAGE_LINE_HEIGHT);
+    });
+    ctx.fillStyle = palette.muted;
+    ctx.font = `600 36px ${fonts.body}`;
+    ctx.fillText(content.footer, SIZE / 2, 960);
+    return;
+  }
+
   ctx.font = `800 168px ${fonts.heading}`;
   ctx.fillText(content.code, SIZE / 2, 310);
 
   content.traits.forEach(({ letter, label }, index) => {
-    const x = BADGE_CENTERS[index]!;
+    const x = BADGE_CENTERS[content.traits.length]![index]!;
     if (emblems) {
       ctx.drawImage(
         emblems[index]!,
@@ -202,10 +261,12 @@ export function drawShareCard(
 }
 
 // `badges` are the rendered TraitEmblem SVGs, one per code letter, in order.
+// For the all-Yes / all-No patterns the card has no badges.
 export async function buildShareImage(
   code: HollandCode,
   badges: readonly SVGSVGElement[],
   language: QuestionLanguage = "en",
+  pattern: ResultPattern = "code",
 ): Promise<File> {
   const root = getComputedStyle(document.documentElement);
   const fonts: ShareFonts = {
@@ -219,10 +280,11 @@ export async function buildShareImage(
     document.fonts.load(`700 42px ${fonts.heading}`),
     document.fonts.load(`600 56px ${fonts.heading}`),
     document.fonts.load(`600 36px ${fonts.body}`),
+    document.fonts.load(`700 44px ${fonts.body}`),
   ]);
 
   const palette = readSharePalette(root);
-  const content = shareCardContent(code, language);
+  const content = shareCardContent(code, language, pattern);
 
   const render = async (
     emblems: readonly HTMLImageElement[] | null,
@@ -239,6 +301,8 @@ export async function buildShareImage(
     if (!blob) throw new Error("The image could not be encoded.");
     return new File([blob], "aligned-holland-code.png", { type: "image/png" });
   };
+
+  if (content.message) return render(null);
 
   // Some phone browsers cannot load an SVG into a canvas, or refuse to export
   // a canvas that has one drawn on it. Neither should cost the student the

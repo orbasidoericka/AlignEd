@@ -31,6 +31,25 @@ describe("useAssessmentStore", () => {
     expect(scores.social).toBe(0);
   });
 
+  it("drops the tie picks whenever an answer changes, and on reset", () => {
+    const store = () => useAssessmentStore.getState();
+    store().setTiePicks(["S", "E"]);
+    store().setAnswer("q1", { trait: "social", value: 1 });
+    expect(store().tiePicks).toEqual([]);
+
+    store().setTiePicks(["S", "E"]);
+    store().clearAnswer("q1");
+    expect(store().tiePicks).toEqual([]);
+
+    store().setTiePicks(["S", "E"]);
+    store().resetAnswers();
+    expect(store().tiePicks).toEqual([]);
+
+    store().setTiePicks(["S", "E"]);
+    store().reset();
+    expect(store().tiePicks).toEqual([]);
+  });
+
   it("counts a no answer as answered without scoring it", () => {
     const { setAnswer } = useAssessmentStore.getState();
     setAnswer("q1", { trait: "social", value: 0 });
