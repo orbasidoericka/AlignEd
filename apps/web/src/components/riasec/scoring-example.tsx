@@ -6,7 +6,8 @@ import { TraitEmblem } from "@/components/riasec/trait-emblem";
 import { RIASEC_PATHWAYS } from "@/lib/riasec/career-pathways";
 import { letterVar } from "@/lib/riasec/letter-chip-styles";
 import { TRAIT_META, TRAIT_ORDER } from "@/lib/riasec/scoring";
-import { codeLength, nextTieQuestion, settledPlaces } from "@/lib/riasec/ties";
+import { interestProfile } from "@/lib/riasec/profile";
+import { joinNames } from "@/lib/riasec/profile-copy";
 import type { RiasecLetter } from "@/lib/riasec/types";
 import type { RiasecScores } from "@/store/useAssessmentStore";
 import { cn } from "@/lib/utils";
@@ -15,10 +16,10 @@ import { cn } from "@/lib/utils";
 export const POINTS_PER_TRAIT = 7;
 
 // The landing page's worked example of the scoring procedure. Every figure on
-// it is computed with the real scoring code (lib/riasec/ties.ts), so the
+// it is computed with the real scoring code (lib/riasec/profile.ts), so the
 // example can never disagree with what the results page would show for the
-// same answers. A tie in the top three is left open ("A-?-?"): on Results the
-// student picks the order.
+// same answers. A tie in the top three is shown as a tie, with no ordered
+// code (PRD FR-4.2).
 export function ScoringExample({
   name,
   scores,
@@ -27,12 +28,11 @@ export function ScoringExample({
   name: string;
   scores: RiasecScores;
 }) {
-  const tie = nextTieQuestion(scores, []);
-  const settled = settledPlaces(scores, []);
-  const code = [...settled, ...Array(codeLength(scores) - settled.length).fill("?")].join("-");
-  // Everything scoring at least the third-highest score reaches the top
-  // three, tied types included.
-  const third = [...TRAIT_ORDER.map((t) => scores[t])].sort((a, b) => b - a)[2]!;
+  const profile = interestProfile(scores, POINTS_PER_TRAIT);
+  const shown = new Set(profile.shown);
+  const tiedTier = profile.tiers.find(
+    (tier) => tier.tied && tier.letters.some((letter) => shown.has(letter)),
+  );
 
   return (
     <figure className="flex min-w-0 flex-col gap-5 rounded-3xl border border-border bg-card p-4 shadow-bento sm:p-6">
@@ -44,7 +44,7 @@ export function ScoringExample({
         {TRAIT_ORDER.map((trait) => {
           const { letter } = TRAIT_META[trait];
           const score = scores[trait];
-          const inCode = score >= third;
+          const inCode = shown.has(letter);
           const traitName = RIASEC_PATHWAYS[letter].name;
           return (
             <li
@@ -94,17 +94,27 @@ export function ScoringExample({
       </ul>
 
       <div className="flex flex-col gap-2 border-t border-border pt-4">
-        <p className="text-base text-foreground">
-          Top three, highest first:{" "}
-          <strong className="font-heading text-xl font-extrabold tracking-wide">
-            {code}
-          </strong>
-        </p>
-        {tie && (
+        {profile.status === "clear" ? (
+          <p className="text-base text-foreground">
+            Top three, highest first:{" "}
+            <strong className="font-heading text-xl font-extrabold tracking-wide">
+              {(profile.code ?? []).join("-")}
+            </strong>
+          </p>
+        ) : (
+          <p className="text-base text-foreground">
+            Your top interests:{" "}
+            <strong className="font-heading text-xl font-extrabold tracking-wide">
+              {joinNames(profile.shown)}
+            </strong>
+          </p>
+        )}
+        {tiedTier && (
           <p className="text-sm text-pretty text-muted-foreground">
-            {joinNames(tie.candidates.map(nameOf))}{" "}
-            {tie.candidates.length === 2 ? "both" : "all"} scored {tie.score}.
-            When types tie, you choose which comes first.
+            {joinNames(tiedTier.letters)}{" "}
+            {tiedTier.letters.length === 2 ? "both" : "all"} scored{" "}
+            {tiedTier.score}. When types tie, they are shown as tied, not put
+            in order, and no three-letter code is given.
           </p>
         )}
       </div>
@@ -141,13 +151,4 @@ function Pips({ letter, filled }: { letter: RiasecLetter; filled: number }) {
       })}
     </span>
   );
-}
-
-function joinNames(names: readonly string[]): string {
-  if (names.length <= 1) return names.join("");
-  return `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`;
-}
-
-function nameOf(letter: RiasecLetter): string {
-  return RIASEC_PATHWAYS[letter].name;
 }

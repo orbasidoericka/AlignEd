@@ -4,7 +4,8 @@ import type { RiasecQuestion } from "./questions";
 import type { RiasecLetter, RiasecTrait } from "./types";
 import type { RiasecScores } from "@/store/useAssessmentStore";
 
-// Fixed trait order doubles as the deterministic tie-breaker (PRD FR-4.2).
+// The fixed order of the six types (R, I, A, S, E, C). A display and storage
+// order only: it never breaks a tie or ranks a type (PRD FR-4.2).
 export const TRAIT_ORDER: readonly RiasecTrait[] = [
   "realistic",
   "investigative",
@@ -30,38 +31,10 @@ export const TRAIT_META: Record<RiasecTrait, TraitMeta> = {
   conventional: { letter: "C", label: "Organizers" },
 };
 
-// One to three letters: only types the student scored above 0 enter the code
-// (PRD FR-4.1), so a student who said Yes in only one or two types gets a
-// one- or two-letter code.
-export type HollandCode = readonly RiasecLetter[];
-
-// All six letters by score, ties broken by TRAIT_ORDER (R→I→A→S→E→C), so the
-// same answer set always yields the same order (PRD FR-4.1, FR-4.2).
-export function rankTraits(scores: RiasecScores): RiasecLetter[] {
-  return [...TRAIT_ORDER]
-    .sort((a, b) => {
-      const diff = scores[b] - scores[a];
-      if (diff !== 0) return diff;
-      return TRAIT_ORDER.indexOf(a) - TRAIT_ORDER.indexOf(b);
-    })
-    .map((trait) => TRAIT_META[trait].letter);
-}
-
-// The Holland Code by score alone: the top three of rankTraits, without the
-// types scored 0. When every type is 0 it is the plain top three, but that
-// result shows no code (resultPattern "none").
-export function computeHollandCode(scores: RiasecScores): HollandCode {
-  const ranked = rankTraits(scores);
-  const positive = ranked.filter(
-    (letter) => scores[traitForLetter(letter)] > 0,
-  );
-  return (positive.length > 0 ? positive : ranked).slice(0, 3);
-}
-
 // The two answer sets with no dominant interest (PRD FR-4.4): every statement
 // answered Yes (each trait at the ceiling) or every one answered No (each trait
 // at 0). Neither gets a Holland Code: the results show a fixed paragraph in its
-// place. Any other profile, equal scores included, keeps its tie-broken code.
+// place. Every other profile goes through interestProfile (profile.ts).
 export type ResultPattern = "all" | "none" | "code";
 export type UniformPattern = Exclude<ResultPattern, "code">;
 
@@ -70,17 +43,6 @@ export function resultPattern(scores: RiasecScores, max: number): ResultPattern 
   if (max > 0 && values.every((value) => value === max)) return "all";
   if (values.every((value) => value === 0)) return "none";
   return "code";
-}
-
-// All six types on the same score, short of all Yes / all No: the student's
-// tie picks give a code, but the scores point to no pattern, so Results calls
-// it inconclusive (PRD FR-4.6).
-export function isFlatProfile(scores: RiasecScores, max: number): boolean {
-  const values = TRAIT_ORDER.map((trait) => scores[trait]);
-  return (
-    resultPattern(scores, max) === "code" &&
-    values.every((value) => value === values[0])
-  );
 }
 
 // Shown verbatim, in English in both languages.

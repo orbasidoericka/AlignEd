@@ -56,7 +56,7 @@ export function FinishDialog({
         <div className="flex flex-col items-center gap-2">
           <DialogTitle className="text-3xl font-bold">All done!</DialogTitle>
           <DialogDescription className="text-base">
-            Every answer is in. Your Holland Code is ready.
+            Every answer is in. Your results are ready.
           </DialogDescription>
         </div>
         <div className="flex w-full flex-col items-center gap-2">

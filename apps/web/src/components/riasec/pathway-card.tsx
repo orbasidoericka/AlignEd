@@ -24,6 +24,16 @@ import type { RiasecLetter } from "@/lib/riasec/types";
 import { useAssessmentStore } from "@/store/useAssessmentStore";
 import { cn } from "@/lib/utils";
 
+// For types that share a score: the place they compete for, never a rank.
+const TIED_BANNER = [
+  "Tied for first place",
+  "Tied for second place",
+  "Tied for third place",
+  "Tied for fourth place",
+  "Tied for fifth place",
+  "Tied for sixth place",
+] as const;
+
 const RANK_BANNER = [
   "Your top RIASEC type",
   "Your second RIASEC type",
@@ -42,10 +52,13 @@ const RANK_BANNER = [
 export function PathwayCard({
   letter,
   rank,
+  tiedPlace,
   className,
 }: {
   letter: RiasecLetter;
   rank?: number | undefined;
+  /** The first place a group of tied types shares: shows "Tied for ...". */
+  tiedPlace?: number | undefined;
   className?: string;
 }) {
   const fil = useAssessmentStore((state) => state.language) === "fil";
@@ -66,6 +79,9 @@ export function PathwayCard({
       header={
         // Bleeds to the card edges against BentoGridItem's p-5 / sm:p-6.
         <div className="-mx-5 -mt-5 overflow-hidden rounded-t-[1.25rem] sm:-mx-6 sm:-mt-6">
+          {tiedPlace !== undefined && (
+            <TiedBanner letter={letter} text={TIED_BANNER[tiedPlace - 1] ?? "Tied"} />
+          )}
           {rank !== undefined && (
             <RankBanner
               letter={letter}
@@ -95,6 +111,21 @@ export function PathwayCard({
         lang={lang}
       />
     </BentoGridItem>
+  );
+}
+
+// Stated in words, with no number: a group of tied types has no order.
+function TiedBanner({ letter, text }: { letter: RiasecLetter; text: string }) {
+  return (
+    <p
+      lang="en"
+      className={cn(
+        "flex items-center gap-2 px-5 py-2 font-heading text-sm font-bold sm:px-6",
+        letterChip(letter),
+      )}
+    >
+      {text}
+    </p>
   );
 }
 

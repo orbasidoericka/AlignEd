@@ -16,7 +16,6 @@ vi.mock("next/cache", async (importOriginal) => ({
 const results = {
   gradeLevel: "11",
   takenOn: "2026-09-30",
-  code: ["I", "R", "A"],
   scores: {
     realistic: 6,
     investigative: 7,
@@ -137,40 +136,28 @@ describe("/api/results", () => {
   it("rejects invalid results without saving", async () => {
     const { POST } = await load();
     const response = await POST(
-      request("POST", "/api/results", { ...results, code: ["I", "I", "A"] }),
+      request("POST", "/api/results", {
+        ...results,
+        scores: { ...results.scores, social: 8 },
+      }),
     );
     expect(response.status).toBe(400);
     expect(saveResult).not.toHaveBeenCalled();
   });
 
-  it("saves a one- or two-letter code, and rejects four letters", async () => {
+  it("takes no code from the browser: the server works it out from the scores", async () => {
     const { POST } = await load();
-    const short = {
+    const response = await POST(
+      request("POST", "/api/results", { ...results, code: ["S", "E", "C"] }),
+    );
+    expect(response.status).toBe(200);
+    expect(saveResult.mock.calls[0]![1]).not.toHaveProperty("code");
+    // Tied or short results save the same way: nothing here needs a code.
+    const tied = {
       ...results,
-      code: ["R", "S"],
-      scores: {
-        realistic: 3,
-        investigative: 0,
-        artistic: 0,
-        social: 2,
-        enterprising: 0,
-        conventional: 0,
-      },
+      scores: { ...results.scores, realistic: 7, investigative: 5, artistic: 5, social: 5 },
     };
-    expect((await POST(request("POST", "/api/results", short))).status).toBe(200);
-    expect(
-      (await POST(request("POST", "/api/results", { ...short, code: ["R"] }))).status,
-    ).toBe(200);
-    expect(
-      (
-        await POST(
-          request("POST", "/api/results", { ...results, code: ["I", "R", "A", "S"] }),
-        )
-      ).status,
-    ).toBe(400);
-    expect(
-      (await POST(request("POST", "/api/results", { ...results, code: [] }))).status,
-    ).toBe(400);
+    expect((await POST(request("POST", "/api/results", tied))).status).toBe(200);
     expect(saveResult).toHaveBeenCalledTimes(2);
   });
 

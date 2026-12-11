@@ -1,20 +1,17 @@
 // Copyright (c) 2026 EdTech. All rights reserved.
 
-import {
-  resultPattern,
-  TRAIT_META,
-  TRAIT_ORDER,
-  UNIFORM_MARKER,
-} from "@/lib/riasec/scoring";
+import { TRAIT_META, TRAIT_ORDER } from "@/lib/riasec/scoring";
 import type { RiasecLetter } from "@/lib/riasec/types";
-import type { RiasecScores } from "@/store/useAssessmentStore";
 
-// What saved_results.holland_code holds (migration 0011): three RIASEC
-// letters, or a marker for the two answer sets with no code: ALL (every
-// statement Yes) and NONE (every statement No). Shared by the save path, the
-// admin page and the Excel export.
+// What saved_results.holland_code holds (migrations 0011, 0012, 0013): one to
+// three RIASEC letters for a clear result, or a marker for a result with no
+// ordered code: ALL (every statement Yes), NONE (every statement No) or TIED
+// (types share a score for the top three, or all six are equal from 1 to 6).
+// The value is worked out from the scores on the server (lib/riasec/profile.ts,
+// storedCodeValue). Shared by the save path, the admin page and the Excel
+// export.
 
-export type UniformMarker = "ALL" | "NONE";
+export type UniformMarker = "ALL" | "NONE" | "TIED";
 
 const LETTERS: readonly RiasecLetter[] = TRAIT_ORDER.map(
   (trait) => TRAIT_META[trait].letter,
@@ -26,21 +23,11 @@ export type StoredCode = readonly RiasecLetter[] | UniformMarker;
 export const UNIFORM_LABEL: Record<UniformMarker, string> = {
   ALL: "All Yes",
   NONE: "All No",
+  TIED: "Tied (no code)",
 };
 
 export function isUniformMarker(code: StoredCode | string): code is UniformMarker {
-  return code === "ALL" || code === "NONE";
-}
-
-// The column value for a save. Derived from the scores on the server, so a
-// marker never depends on what the browser claims.
-export function storedCodeFor(
-  code: readonly RiasecLetter[],
-  scores: RiasecScores,
-  maxScore: number,
-): string {
-  const pattern = resultPattern(scores, maxScore);
-  return pattern === "code" ? code.join("") : UNIFORM_MARKER[pattern];
+  return code === "ALL" || code === "NONE" || code === "TIED";
 }
 
 export function parseStoredCode(raw: string): StoredCode {
@@ -64,10 +51,10 @@ export function labelLetters(label: string): RiasecLetter[] | null {
     : null;
 }
 
-// The letters whose scores are set in bold: the code's three, every letter
-// for ALL (all at the ceiling), none for NONE.
+// The letters whose scores are set in bold: the code's letters, every letter
+// for ALL (all at the ceiling), none for NONE or TIED.
 export function emphasizedLetters(code: StoredCode): readonly RiasecLetter[] {
   if (code === "ALL") return LETTERS;
-  if (code === "NONE") return [];
+  if (code === "NONE" || code === "TIED") return [];
   return code;
 }

@@ -34,7 +34,7 @@ const pillars = [
   },
   {
     title: "What it does",
-    body: "You answer 42 yes-or-no statements about what you enjoy. AlignEd scores them into your three-letter Holland Code (RIASEC), then shows the careers and college programs that match it.",
+    body: "You answer 42 yes-or-no statements about what you enjoy. AlignEd scores them into your three-letter Holland Code (RIASEC), then shows the careers and college programs to explore for it.",
     icon: Compass,
   },
   {

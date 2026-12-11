@@ -17,7 +17,6 @@ const input = {
     enterprising: 1,
     conventional: 0,
   },
-  code: ["I", "R", "A"] as const,
   maxScore: 7,
   takenOn: new Date(2026, 8, 30),
   password: "MARIIRA",
@@ -72,7 +71,7 @@ describe("buildResultsPdf", () => {
 
   it("swaps the code for the all-Yes paragraph and lists all six types", () => {
     const text = JSON.stringify(
-      buildResultsPdf({ ...input, scores: flat(7), code: ["R", "I", "A"] }).content,
+      buildResultsPdf({ ...input, scores: flat(7) }).content,
     );
     expect(text).toContain(UNIFORM_RESULT_MESSAGE.all);
     expect(text).not.toContain("R-I-A");
@@ -86,7 +85,6 @@ describe("buildResultsPdf", () => {
       buildResultsPdf({
         ...input,
         scores: { ...flat(0), realistic: 3, social: 2 },
-        code: ["R", "S"],
         password: "MARIRS",
       }).content,
     );
@@ -99,19 +97,61 @@ describe("buildResultsPdf", () => {
     expect(text).not.toContain("Marine Biology");
   });
 
-  it("states what the results do not measure, and calls a flat profile inconclusive", () => {
+  it("states what the results do not measure and that scores are provisional", () => {
     const ordinary = JSON.stringify(buildResultsPdf(input).content);
     expect(ordinary).toContain("decide admission eligibility");
+    expect(ordinary).toContain("provisional indicators");
     expect(ordinary).not.toContain("inconclusive");
-    const level = JSON.stringify(
-      buildResultsPdf({ ...input, scores: flat(4), code: ["R", "I", "A"] }).content,
+    expect(ordinary).not.toContain("strongest");
+  });
+
+  it("shows tied types as tied, with no code, for a tie inside the top three", () => {
+    const text = JSON.stringify(
+      buildResultsPdf({
+        ...input,
+        scores: { ...flat(0), realistic: 7, investigative: 5, artistic: 5, social: 3 },
+        password: "MARIRIA",
+      }).content,
     );
-    expect(level).toContain("this result is inconclusive");
+    expect(text).toContain("YOUR TOP INTERESTS");
+    expect(text).toContain("Investigative and Artistic scored the same (5)");
+    expect(text).toContain("Thinkers (tied)");
+    expect(text).not.toContain("Your Holland Code is");
+    expect(text).not.toContain("R-I-A");
+    expect(text).toContain("MAJORS AND PATHWAYS FOR THE TYPES SHOWN");
+  });
+
+  it("shows every competing type, and says no code is given, when four types compete", () => {
+    const text = JSON.stringify(
+      buildResultsPdf({
+        ...input,
+        scores: { ...flat(0), realistic: 7, investigative: 6, artistic: 5, social: 5, enterprising: 2 },
+        password: "MARIRIAS",
+      }).content,
+    );
+    expect(text).toContain("Artistic and Social all scored 5");
+    expect(text).toContain("No three-letter code is given");
+    expect(text).toContain("cannot say which comes first");
+    expect(text).toContain("retake the assessment");
+    expect(text).not.toContain("invalid");
+    // Every type in the competition is expanded; types outside it are only scored.
+    expect(text).toContain("Counseling");
+    expect(text).toContain("Photography");
+    expect(text).not.toContain("Accounting");
+  });
+
+  it("calls six equal scores an undifferentiated profile and lists all six types", () => {
+    const text = JSON.stringify(
+      buildResultsPdf({ ...input, scores: flat(4), password: "MARIRIASEC" }).content,
+    );
+    expect(text).toContain("undifferentiated");
+    expect(text).toContain("MAJORS AND PATHWAYS FOR ALL SIX TYPES");
+    expect(text).not.toContain("Your Holland Code is");
   });
 
   it("swaps the code for the all-No paragraph and lists no pathways", () => {
     const text = JSON.stringify(
-      buildResultsPdf({ ...input, scores: flat(0), code: ["R", "I", "A"] }).content,
+      buildResultsPdf({ ...input, scores: flat(0) }).content,
     );
     expect(text).toContain(UNIFORM_RESULT_MESSAGE.none);
     expect(text).not.toContain("R-I-A");

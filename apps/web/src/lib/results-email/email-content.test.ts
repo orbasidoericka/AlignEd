@@ -31,6 +31,15 @@ const valid = {
 };
 
 describe("validateRequest", () => {
+  it("ignores a Holland Code the browser sends: the server works it out from the scores", () => {
+    const result = validateRequest({
+      ...valid,
+      results: { ...valid.results, code: ["S", "E", "C"] },
+    });
+    expect(result.ok).toBe(true);
+    if (result.ok) expect(result.value.results).not.toHaveProperty("code");
+  });
+
   it("accepts a well-formed request and trims the address", () => {
     const result = validateRequest(valid);
     expect(result.ok).toBe(true);
@@ -47,8 +56,7 @@ describe("validateRequest", () => {
     const withResults = (results: object) =>
       validateRequest({ ...valid, results: { ...valid.results, ...results } });
     expect(withResults({ nickname: "<b>hi</b>" }).ok).toBe(false);
-    expect(withResults({ code: ["I", "R", "X"] }).ok).toBe(false);
-    expect(withResults({ code: ["I", "I", "A"] }).ok).toBe(false);
+    expect(withResults({ gradeLevel: "13" }).ok).toBe(false);
     expect(withResults({ scores: { ...scores, social: 8 } }).ok).toBe(false);
     expect(withResults({ scores: { ...scores, social: "lots" } }).ok).toBe(false);
   });
@@ -114,7 +122,6 @@ describe("buildResultsEmail", () => {
   const email = buildResultsEmail({
     nickname: "MARI",
     gradeLevel: "11",
-    code: ["I", "R", "A"],
     scores,
     maxScore: 7,
     takenOn: "2026-09-30",
@@ -129,7 +136,7 @@ describe("buildResultsEmail", () => {
 
   it("explains the password rule without giving away the password", () => {
     for (const body of [email.html, email.text]) {
-      expect(body).toContain("the letters of your RIASEC code");
+      expect(body).toContain("the letters shown on your results screen");
       // This student's real password must never be in the email.
       expect(body).not.toContain("MARIIRA");
     }
@@ -153,22 +160,29 @@ describe("buildResultsEmail", () => {
     expect(email.text).toContain("did not keep your address");
   });
 
-  it("gives the ALL / NONE password rule for an all-Yes result, without saying which", () => {
+  it("covers every result in one password rule, never naming which applies", () => {
+    for (const body of [email.html, email.text]) {
+      expect(body).toContain("your code letters");
+      expect(body).toContain("ALL or NONE");
+      expect(body).not.toContain("MARIALL");
+    }
+  });
+
+  it("closes with the code wording only when there is a clear code", () => {
     const full = { ...scores };
     for (const key of Object.keys(full) as (keyof typeof full)[]) full[key] = 7;
     const uniform = buildResultsEmail({
       nickname: "MARI",
       gradeLevel: "11",
-      code: ["R", "I", "A"],
       scores: full,
       maxScore: 7,
       takenOn: "2026-09-30",
     });
     for (const body of [uniform.html, uniform.text]) {
-      expect(body).toContain("ALL or NONE");
-      expect(body).not.toContain("the letters of your RIASEC code");
-      expect(body).not.toContain("MARIALL");
+      expect(body).toContain("Your results are a starting point");
+      expect(body).not.toContain("Your code is a starting point");
       expect(body).not.toContain("R-I-A");
     }
+    expect(email.text).toContain("Your code is a starting point");
   });
 });

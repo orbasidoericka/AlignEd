@@ -1,6 +1,5 @@
 // Copyright (c) 2026 EdTech. All rights reserved.
 
-import type { HollandCode } from "@/lib/riasec/scoring";
 import type { GradeLevel } from "@/lib/riasec/types";
 import type { RiasecScores } from "@/store/useAssessmentStore";
 
@@ -22,7 +21,6 @@ export interface SendResultsInput {
   website: string;
   nickname: string;
   gradeLevel: GradeLevel | null;
-  code: HollandCode;
   scores: RiasecScores;
   maxScore: number;
   // When the assessment was finished; printed on the PDF.
@@ -52,7 +50,6 @@ export async function sendResultsEmail(
         results: {
           nickname: input.nickname,
           gradeLevel: input.gradeLevel,
-          code: input.code,
           scores: input.scores,
           maxScore: input.maxScore,
           takenOn: localDate(input.takenOn),

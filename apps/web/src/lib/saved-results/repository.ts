@@ -12,7 +12,9 @@ import {
 import type { RiasecScores } from "@/store/useAssessmentStore";
 
 import { generateResultsId } from "./results-id";
-import { parseStoredCode, storedCodeFor, type StoredCode } from "./stored-code";
+import { interestProfile, storedCodeValue } from "@/lib/riasec/profile";
+
+import { parseStoredCode, type StoredCode } from "./stored-code";
 
 // Reads and writes public.saved_results (supabase/migrations/0003). Server
 // only: every call needs the service role client.
@@ -21,7 +23,7 @@ const TABLE = "saved_results";
 
 export interface SavedResult {
   resultsId: string;
-  // Three letters, or ALL / NONE for the all-Yes / all-No results.
+  // One to three letters, or ALL / NONE / TIED when there is no ordered code.
   code: StoredCode;
   scores: RiasecScores;
   maxScore: number;
@@ -91,7 +93,9 @@ export async function saveResult(
       results_id: resultsId,
       ...results.scores,
       max_score: results.maxScore,
-      holland_code: storedCodeFor(results.code, results.scores, results.maxScore),
+      holland_code: storedCodeValue(
+        interestProfile(results.scores, results.maxScore),
+      ),
       grade_level: results.gradeLevel,
       strand: results.strand,
       age: results.age,

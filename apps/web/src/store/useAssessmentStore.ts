@@ -21,7 +21,6 @@ import {
 } from "@/lib/riasec/types";
 import type {
   GradeLevel,
-  RiasecLetter,
   ShsStrand,
   ShsTrack,
 } from "@/lib/riasec/types";
@@ -70,10 +69,6 @@ interface AssessmentState {
   // The saved-results ID (ALGN-XXXX-XXXX) once these results are saved to
   // the server, so they are saved only once. Cleared with the answers.
   resultsId: string | null;
-  // The student's picks for tied places in the Holland Code, in place order
-  // (lib/riasec/ties.ts). Set once from the tie pop-up on Results; cleared
-  // whenever an answer changes, since that can change the tie.
-  tiePicks: RiasecLetter[];
 }
 
 interface AssessmentActions {
@@ -84,7 +79,6 @@ interface AssessmentActions {
   setLanguage: (language: QuestionLanguage) => void;
   setProfile: (patch: Partial<ProfileState>) => void;
   setResultsId: (resultsId: string | null) => void;
-  setTiePicks: (picks: RiasecLetter[]) => void;
   resetAnswers: () => void;
   reset: () => void;
 }
@@ -290,7 +284,6 @@ export const useAssessmentStore = create<AssessmentStore>()(
       lastUpdated: null,
       completedAt: null,
       resultsId: null,
-      tiePicks: [],
       setTotalQuestions: (total) =>
         set({ totalQuestions: total, lastUpdated: new Date().toISOString() }),
       setCurrentStep: (step) =>
@@ -318,7 +311,6 @@ export const useAssessmentStore = create<AssessmentStore>()(
             scores,
             lastUpdated: now,
             completedAt: state.completedAt ?? (finished ? now : null),
-            tiePicks: [],
           };
         }),
       // Discards a single answer (e.g. after a rapid-answer block) so the
@@ -343,7 +335,6 @@ export const useAssessmentStore = create<AssessmentStore>()(
             scores,
             lastUpdated: new Date().toISOString(),
             completedAt: finished ? state.completedAt : null,
-            tiePicks: [],
           };
         }),
       // A display preference, not session activity: it must not restart the
@@ -355,7 +346,6 @@ export const useAssessmentStore = create<AssessmentStore>()(
           lastUpdated: new Date().toISOString(),
         })),
       setResultsId: (resultsId) => set({ resultsId }),
-      setTiePicks: (tiePicks) => set({ tiePicks }),
       // Retake keeps the profile (PRD FR-3.6): only answers and scores clear.
       resetAnswers: () =>
         set({
@@ -365,7 +355,6 @@ export const useAssessmentStore = create<AssessmentStore>()(
           lastUpdated: new Date().toISOString(),
           completedAt: null,
           resultsId: null,
-          tiePicks: [],
         }),
       reset: () =>
         set({
@@ -378,12 +367,11 @@ export const useAssessmentStore = create<AssessmentStore>()(
           lastUpdated: null,
           completedAt: null,
           resultsId: null,
-          tiePicks: [],
         }),
     }),
     {
       name: STORAGE_KEY,
-      version: 10,
+      version: 11,
       storage: createJSONStorage(() => ssrSafeStorage()),
       // 30-minute TTL. zustand calls this after `merge` has set the rehydrated state
       // but *before* it flips `hasHydrated`, so JourneyGuard — which gates on
@@ -434,7 +422,6 @@ export const useAssessmentStore = create<AssessmentStore>()(
         lastUpdated: state.lastUpdated,
         completedAt: state.completedAt,
         resultsId: state.resultsId,
-        tiePicks: state.tiePicks,
       }),
       migrate: (persisted, version) => {
         // v1 payloads predate the profile step; inject an empty profile.
@@ -479,8 +466,9 @@ export const useAssessmentStore = create<AssessmentStore>()(
         // The track step (Academic / Tech-Pro, with a new strand list) needed
         // no bump either: merge's normalizeProfile clears a retired strand,
         // drops the old typed "Others" text, and fills in the track.
-        // tiePicks needed none: merge's spread over the defaults leaves an
-        // older session with no picks, so a tie is simply asked about.
+        // v11 removed the student's tie picks (PRD FR-4.2): ties are now shown
+        // as ties, never ordered by a choice, so a stored `tiePicks` key is
+        // dropped below.
 
         // v10 split the combined notice into separate Data Privacy Policy and
         // Terms and Conditions tabs: an older accept never saw that split, so
@@ -493,6 +481,13 @@ export const useAssessmentStore = create<AssessmentStore>()(
               }
             : withNickname;
 
+        if (version < 11) {
+          const { tiePicks: _dropped, ...rest } = withPrivacyReset as typeof withPrivacyReset & {
+            tiePicks?: unknown;
+          };
+          void _dropped;
+          return rest;
+        }
         return withPrivacyReset;
       },
     },

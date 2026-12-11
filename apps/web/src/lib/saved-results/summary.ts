@@ -22,8 +22,11 @@ export interface ResultsSummary {
   // All-Yes / all-No results have no strongest letter and are not counted.
   byTopLetter: { letter: RiasecLetter; count: number }[];
   // Most common full codes ("I-R-A", or "All Yes" / "All No"), most frequent
-  // first.
+  // first. Results saved as TIED have no code and are not in this list.
   topCodes: { code: string; count: number }[];
+  // Results with no ordered code because types tied for the top three, or all
+  // six were equal (saved as TIED).
+  tiedCount: number;
   byGrade: { grade: string; count: number }[];
   // Students per track, Academic then Tech-Pro, both always listed.
   byTrack: { track: ShsTrack; count: number }[];
@@ -55,14 +58,18 @@ export function summarize(
   let strandNotGiven = 0;
   let ageNotGiven = 0;
   let last30Days = 0;
+  let tiedCount = 0;
 
   for (const result of results) {
     if (!isUniformMarker(result.code)) {
       const [first] = result.code;
       if (first) topLetters.set(first, (topLetters.get(first) ?? 0) + 1);
     }
-    const code = storedCodeLabel(result.code);
-    codes.set(code, (codes.get(code) ?? 0) + 1);
+    if (result.code === "TIED") tiedCount++;
+    else {
+      const code = storedCodeLabel(result.code);
+      codes.set(code, (codes.get(code) ?? 0) + 1);
+    }
     const grade = result.gradeLevel ?? "Not given";
     grades.set(grade, (grades.get(grade) ?? 0) + 1);
     if (result.strand === null) strandNotGiven++;
@@ -85,6 +92,7 @@ export function summarize(
       const letter = TRAIT_META[trait].letter;
       return { letter, count: topLetters.get(letter) ?? 0 };
     }),
+    tiedCount,
     topCodes: [...codes]
       .map(([code, count]) => ({ code, count }))
       .sort((a, b) => b.count - a.count || a.code.localeCompare(b.code))

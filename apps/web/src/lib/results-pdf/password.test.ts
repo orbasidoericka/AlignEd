@@ -1,23 +1,49 @@
 import { describe, expect, it } from "vitest";
 
+import { interestProfile } from "@/lib/riasec/profile";
+
 import { resultsPdfPassword, resultsTakenOn } from "./password";
+
+const profile = (r: number, i: number, a: number, s: number, e: number, c: number) =>
+  interestProfile(
+    {
+      realistic: r,
+      investigative: i,
+      artistic: a,
+      social: s,
+      enterprising: e,
+      conventional: c,
+    },
+    7,
+  );
 
 describe("results PDF password", () => {
   it("is the nickname followed by the RIASEC code", () => {
-    expect(resultsPdfPassword("MARI", ["I", "R", "A"])).toBe("MARIIRA");
+    expect(resultsPdfPassword("MARI", profile(5, 7, 4, 0, 0, 0))).toBe("MARIIRA");
   });
 
   it("keeps the code's letter order", () => {
-    expect(resultsPdfPassword("JUAN", ["S", "E", "C"])).toBe("JUANSEC");
+    expect(resultsPdfPassword("JUAN", profile(0, 0, 0, 7, 6, 5))).toBe("JUANSEC");
   });
 
   it("keeps hyphens in the nickname, exactly as the student typed it", () => {
-    expect(resultsPdfPassword("MARI-EL", ["A", "S", "E"])).toBe("MARI-ELASE");
+    expect(resultsPdfPassword("MARI-EL", profile(0, 0, 7, 6, 5, 0))).toBe(
+      "MARI-ELASE",
+    );
   });
 
   it("ends in ALL or NONE for the all-Yes and all-No results", () => {
-    expect(resultsPdfPassword("MARI", ["R", "I", "A"], "all")).toBe("MARIALL");
-    expect(resultsPdfPassword("MARI", ["R", "I", "A"], "none")).toBe("MARINONE");
+    expect(resultsPdfPassword("MARI", profile(7, 7, 7, 7, 7, 7))).toBe("MARIALL");
+    expect(resultsPdfPassword("MARI", profile(0, 0, 0, 0, 0, 0))).toBe("MARINONE");
+  });
+
+  it("ends in the letters shown when scores are tied, in R-I-A-S-E-C order within a tie", () => {
+    // Boundary tie: R and I lead, A and S compete for the last place.
+    expect(resultsPdfPassword("MARI", profile(7, 6, 5, 5, 2, 1))).toBe("MARIRIAS");
+    // A tie inside a settled top three.
+    expect(resultsPdfPassword("MARI", profile(7, 5, 5, 3, 2, 1))).toBe("MARIRIA");
+    // All six equal, between the extremes.
+    expect(resultsPdfPassword("MARI", profile(4, 4, 4, 4, 4, 4))).toBe("MARIRIASEC");
   });
 });
 

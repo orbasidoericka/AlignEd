@@ -56,21 +56,6 @@ export const RESULTS_TEXT_FIL = {
     description:
       "Ang mga uri na wala sa iyong code. Maaari pa rin nilang ipakita ang mga bagay na gusto mo.",
   },
-  tie: {
-    title: "Patas ang iskor!",
-    tied: (names: string, score: number) =>
-      `Parehong ${score} ang iskor ng ${names}.`,
-    ask: [
-      "Alin ang pinakagusto mo?",
-      "Alin ang gusto mong maging ikalawa mong uri?",
-      "Alin ang gusto mong maging ikatlo mong uri?",
-    ],
-    doneTitle: "Ang Iyong Holland Code",
-    doneDescription:
-      "Mula sa iyong mga iskor at sa iyong pinili. Makikita pa rin sa iyong mga iskor kung aling mga uri ang patas.",
-    seeResults: "Tingnan ang aking resulta",
-    chooseAgain: "Pumili ulit",
-  },
   carousel: {
     label: "Ang iyong tatlong nangungunang uri ng RIASEC",
     labelShort: "Ang iyong mga nangungunang uri ng RIASEC",
@@ -78,11 +63,9 @@ export const RESULTS_TEXT_FIL = {
     show: (name: string) => `Ipakita ang ${name}`,
     slideOf: (position: number, total: number) => `${position} sa ${total}`,
   },
-  inconclusive:
-    "Pare-pareho ang iskor mo sa anim na uri, kaya hindi tiyak ang resultang ito. Ang iyong code ay galing sa iyong mga pinili, hindi sa pagkakaiba ng iskor. Tingnan ang lahat ng anim na uri, kumausap ng guidance counselor, o ulitin ang assessment.",
   disclaimerTitle: "Paunawa",
   disclaimer:
-    "Ang RIASEC assessment ay idinisenyo lamang upang suriin ang mga interes sa karera; hindi nito sinusukat ang kakayahan, kasanayan, pangkalahatang talino, o akademikong talino ng mag-aaral, at hindi nito tinutukoy kung kwalipikado siyang matanggap sa isang paaralan o kurso. Ang mga resulta ay nagbibigay ng pangkalahatang mungkahi para sa mga posibleng landas ng karera batay sa kasalukuyang kagustuhan at hindi dapat ituring na tiyak na hula ng hinaharap na trabaho o tagumpay sa karera. Pinakamainam gamitin ang imbentaryong ito bilang panimulang tool kasabay ng pagsusuri sa kasanayan, mga rekord ng akademikong pagganap, at career counseling.",
+    "Ang RIASEC assessment ay idinisenyo lamang upang suriin ang mga interes sa karera; hindi nito sinusukat ang kakayahan, kasanayan, pangkalahatang talino, o akademikong talino ng mag-aaral, at hindi nito tinutukoy kung kwalipikado siyang matanggap sa isang paaralan o kurso. Ang mga resulta ay nagbibigay ng pangkalahatang mungkahi para sa mga posibleng landas ng karera batay sa kasalukuyang kagustuhan at hindi dapat ituring na tiyak na hula ng hinaharap na trabaho o tagumpay sa karera. Ang mga iskor ay pansamantalang indikasyon ng mga interes na ipinahayag mo; ang online na Yes/No na bersyong ito ay adaptasyon ng nakalimbag na pagsusulit at hindi pa pormal na naikukumpara sa orihinal. Pinakamainam gamitin ang imbentaryong ito bilang panimulang tool kasabay ng pagsusuri sa kasanayan, mga rekord ng akademikong pagganap, at career counseling.",
   expiry: {
     srPrefix: "Mananatili ang iyong resulta sa device na ito nang halos",
     srMoreMinute: "minuto pa",

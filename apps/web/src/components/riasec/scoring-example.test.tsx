@@ -15,9 +15,13 @@ const MIKA: RiasecScores = {
 };
 
 describe("ScoringExample", () => {
-  it("leaves tied places open for the student to choose", () => {
+  it("shows tied types as tied, with no made-up code", () => {
     render(<ScoringExample name="Mika" scores={MIKA} />);
-    expect(screen.getByText("A-?-?")).toBeInTheDocument();
+    expect(
+      screen.getByText("Artistic, Investigative and Social"),
+    ).toBeInTheDocument();
+    expect(screen.queryByText("A-I-S")).toBeNull();
+    expect(screen.queryByText(/\?/)).toBeNull();
   });
 
   it("shows the full code when nothing ties", () => {
@@ -53,11 +57,11 @@ describe("ScoringExample", () => {
     expect(container.querySelectorAll("li[data-in-code]")).toHaveLength(3);
   });
 
-  it("explains that the student chooses on a tie", () => {
+  it("explains that tied types are shown as tied, not put in order", () => {
     render(<ScoringExample name="Mika" scores={MIKA} />);
     expect(
       screen.getByText(
-        /Investigative and Social both scored 5\. When types tie, you choose which comes first\./,
+        /Investigative and Social both scored 5\. When types tie, they are shown as tied, not put in order, and no three-letter code is given\./,
       ),
     ).toBeInTheDocument();
     expect(screen.queryByText(/R-I-A-S-E-C/)).toBeNull();

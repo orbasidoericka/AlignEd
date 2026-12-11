@@ -1,9 +1,6 @@
 // Copyright (c) 2026 EdTech. All rights reserved.
 
-import {
-  resultPattern,
-  UNIFORM_MARKER,
-} from "@/lib/riasec/scoring";
+import { interestProfile } from "@/lib/riasec/profile";
 import {
   isRecord,
   validateScoredResults,
@@ -114,15 +111,16 @@ const MUTED = "#5c6475";
 export function buildResultsEmail(results: ResultsPayload): ResultsEmail {
   const greeting = results.nickname ? `Hi ${results.nickname},` : "Hi,";
   const attached = "Your AlignEd results are attached as a PDF.";
-  // All-Yes / all-No results have no code: the password ends in ALL or NONE.
-  // The hint names both, so the email body still does not give away which.
-  const uniform = resultPattern(results.scores, results.maxScore) !== "code";
-  const passwordHint = uniform
-    ? `To open it, use your password: your nickname followed by ${UNIFORM_MARKER.all} or ${UNIFORM_MARKER.none}, as shown on your results screen, in capital letters.`
-    : "To open it, use your password: your nickname followed by the letters of your RIASEC code, in capital letters. For example, nickname JUAN and code S-E-C gives JUANSEC.";
-  const closing = uniform
-    ? "Talk your results over with your guidance counselor or family. Your results are a starting point for exploring, not a final answer."
-    : "Talk your results over with your guidance counselor or family. Your code is a starting point for exploring, not a final answer.";
+  // The password ends in the code letters for a clear result, the letters
+  // shown for a tied one, or ALL / NONE (PRD FR-7.3). The hint covers every
+  // case without saying which applies.
+  const clear =
+    interestProfile(results.scores, results.maxScore).status === "clear";
+  const passwordHint =
+    "To open it, use your password: your nickname followed by the letters shown on your results screen (your code letters, the types shown if your scores were tied, or ALL or NONE), in capital letters. For example, nickname JUAN and code S-E-C gives JUANSEC.";
+  const closing = clear
+    ? "Talk your results over with your guidance counselor or family. Your code is a starting point for exploring, not a final answer."
+    : "Talk your results over with your guidance counselor or family. Your results are a starting point for exploring, not a final answer.";
 
   const text = [
     greeting,

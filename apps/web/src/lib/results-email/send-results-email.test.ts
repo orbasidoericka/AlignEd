@@ -8,7 +8,6 @@ const input = {
   website: "",
   nickname: "MARI",
   gradeLevel: "11" as const,
-  code: ["I", "R", "A"] as const,
   scores: {
     realistic: 6,
     investigative: 7,
@@ -47,7 +46,6 @@ describe("sendResultsEmail", () => {
       results: {
         nickname: "MARI",
         gradeLevel: "11",
-        code: ["I", "R", "A"],
         scores: input.scores,
         maxScore: 7,
         takenOn: "2026-09-30",

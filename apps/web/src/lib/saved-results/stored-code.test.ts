@@ -2,13 +2,13 @@
 
 import { describe, expect, it } from "vitest";
 
+import { interestProfile, storedCodeValue } from "@/lib/riasec/profile";
 import type { RiasecScores } from "@/store/useAssessmentStore";
 
 import {
   emphasizedLetters,
   labelLetters,
   parseStoredCode,
-  storedCodeFor,
   storedCodeLabel,
 } from "./stored-code";
 
@@ -21,23 +21,28 @@ const flat = (value: number): RiasecScores => ({
   conventional: value,
 });
 
-describe("storedCodeFor", () => {
-  it("stores the three letters for an ordinary result", () => {
-    expect(storedCodeFor(["I", "R", "A"], { ...flat(2), investigative: 6 }, 7)).toBe("IRA");
+describe("storedCodeValue", () => {
+  const value = (scores: RiasecScores) =>
+    storedCodeValue(interestProfile(scores, 7));
+
+  it("stores the letters for a result with a clear top three", () => {
+    expect(value({ ...flat(2), investigative: 6, realistic: 4, artistic: 3 })).toBe("IRA");
   });
 
-  it("stores ALL / NONE from the scores, whatever code the browser sent", () => {
-    expect(storedCodeFor(["R", "I", "A"], flat(7), 7)).toBe("ALL");
-    expect(storedCodeFor(["R", "I", "A"], flat(0), 7)).toBe("NONE");
+  it("stores ALL / NONE from the scores", () => {
+    expect(value(flat(7))).toBe("ALL");
+    expect(value(flat(0))).toBe("NONE");
   });
 
-  it("stores a one- or two-letter code as sent", () => {
-    expect(storedCodeFor(["R", "S"], { ...flat(0), realistic: 3, social: 2 }, 7)).toBe("RS");
-    expect(storedCodeFor(["A"], { ...flat(0), artistic: 4 }, 7)).toBe("A");
+  it("stores a one- or two-letter code, never padded with zero scores", () => {
+    expect(value({ ...flat(0), realistic: 3, social: 2 })).toBe("RS");
+    expect(value({ ...flat(0), artistic: 4 })).toBe("A");
   });
 
-  it("keeps R-I-A for an equal profile between the extremes", () => {
-    expect(storedCodeFor(["R", "I", "A"], flat(3), 7)).toBe("RIA");
+  it("stores TIED when types share a score across the top three, never a made-up code", () => {
+    expect(value(flat(3))).toBe("TIED");
+    expect(value({ ...flat(0), realistic: 7, investigative: 5, artistic: 5, social: 3 })).toBe("TIED");
+    expect(value({ ...flat(0), realistic: 3, social: 3 })).toBe("TIED");
   });
 });
 
@@ -46,6 +51,7 @@ describe("reading the column", () => {
     expect(parseStoredCode("SEC")).toEqual(["S", "E", "C"]);
     expect(parseStoredCode("ALL")).toBe("ALL");
     expect(parseStoredCode("NONE")).toBe("NONE");
+    expect(parseStoredCode("TIED")).toBe("TIED");
     expect(parseStoredCode("RS")).toEqual(["R", "S"]);
     expect(parseStoredCode("A")).toEqual(["A"]);
   });
@@ -54,6 +60,7 @@ describe("reading the column", () => {
     expect(storedCodeLabel(["S", "E", "C"])).toBe("S-E-C");
     expect(storedCodeLabel("ALL")).toBe("All Yes");
     expect(storedCodeLabel("NONE")).toBe("All No");
+    expect(storedCodeLabel("TIED")).toBe("Tied (no code)");
   });
 
   it("splits only real code labels into chip letters", () => {
@@ -62,11 +69,13 @@ describe("reading the column", () => {
     expect(labelLetters("A")).toEqual(["A"]);
     expect(labelLetters("All Yes")).toBeNull();
     expect(labelLetters("All No")).toBeNull();
+    expect(labelLetters("Tied (no code)")).toBeNull();
   });
 
   it("bolds every letter for ALL and none for NONE", () => {
     expect(emphasizedLetters("ALL")).toHaveLength(6);
     expect(emphasizedLetters("NONE")).toEqual([]);
+    expect(emphasizedLetters("TIED")).toEqual([]);
     expect(emphasizedLetters(["I", "R", "A"])).toEqual(["I", "R", "A"]);
   });
 });

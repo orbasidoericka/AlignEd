@@ -7,17 +7,18 @@ import type {
 } from "pdfmake/interfaces";
 
 import { pathwaysForCode } from "@/lib/riasec/career-pathways";
-import { INCONCLUSIVE_EN } from "@/lib/riasec/score-notes";
+import { interestProfile } from "@/lib/riasec/profile";
+import {
+  NO_CODE_HEADING,
+  noCodeSummary,
+  statusNote,
+} from "@/lib/riasec/profile-copy";
 import { shortCodeNote } from "@/lib/riasec/short-code";
 import {
   formatHollandCode,
-  resultPattern,
-  isFlatProfile,
   TRAIT_META,
-  TRAIT_ORDER,
   traitForLetter,
   UNIFORM_RESULT_MESSAGE,
-  type HollandCode,
 } from "@/lib/riasec/scoring";
 import type { RiasecLetter } from "@/lib/riasec/types";
 import type { RiasecScores } from "@/store/useAssessmentStore";
@@ -35,7 +36,6 @@ export interface ResultsPdfInput {
   strand: string | null;
   age: string;
   scores: RiasecScores;
-  code: HollandCode;
   maxScore: number;
   takenOn: Date;
   password: string;
@@ -131,14 +131,14 @@ function scoreBar(letter: RiasecLetter, score: number, max: number): Content {
 }
 
 export function buildResultsPdf(input: ResultsPdfInput): TDocumentDefinitions {
-  const { nickname, gradeLevel, strand, age, scores, code, maxScore } = input;
-  // All Yes or all No: no code, the fixed paragraph in its place (PRD
-  // FR-4.4). All-Yes lists every type's pathways, all-No none.
-  const pattern = resultPattern(scores, maxScore);
-  const allLetters = TRAIT_ORDER.map((trait) => TRAIT_META[trait].letter);
+  const { nickname, gradeLevel, strand, age, scores, maxScore } = input;
+  // Derived from the scores alone, exactly as on the results page (PRD FR-4):
+  // an ordered code only when the top three can be told apart; ties shown as
+  // ties; all Yes / all No with the fixed paragraph and no code (FR-4.4).
+  const profile = interestProfile(scores, maxScore);
+  const code = profile.code ?? [];
   // The letters set in bold and given pathway blocks.
-  const shown: readonly RiasecLetter[] =
-    pattern === "code" ? code : pattern === "all" ? allLetters : [];
+  const shown: readonly RiasecLetter[] = profile.shown;
 
   const who = [
     nickname || "Student",
@@ -149,12 +149,20 @@ export function buildResultsPdf(input: ResultsPdfInput): TDocumentDefinitions {
     .filter(Boolean)
     .join(" · ");
 
-  const traitRows: Content[][] = TRAIT_ORDER.map((trait) => {
-    const { letter, label } = TRAIT_META[trait];
+  // Highest score first; types on the same score sit together and say so.
+  const traitRows: Content[][] = profile.tiers
+    .flatMap((tier) => tier.letters.map((letter) => ({ letter, tier })))
+    .map(({ letter, tier }) => {
+    const trait = traitForLetter(letter);
+    const { label } = TRAIT_META[trait];
     const inCode = shown.includes(letter);
     return [
       { text: letter, bold: true, color: TRAIT_COLOR[letter], fontSize: 12 },
-      { text: label, bold: inCode, margin: [0, 1, 0, 0] },
+      {
+        text: tier.tied ? `${label} (tied)` : label,
+        bold: inCode,
+        margin: [0, 1, 0, 0],
+      },
       scoreBar(letter, scores[trait], maxScore),
       {
         text: `${scores[trait]} / ${maxScore}`,
@@ -219,40 +227,59 @@ export function buildResultsPdf(input: ResultsPdfInput): TDocumentDefinitions {
     unbreakable: true,
   }));
 
-  const codeSection: Content[] =
-    pattern === "code"
-      ? [
-          {
-            table: {
-              widths: ["*", 10, "*", 10, "*"],
-              body: [
-                // A one- or two-letter code keeps the tile size: the unused
-                // columns stay empty.
-                [0, 1, 2].flatMap((i): Content[] => [
-                  ...(i > 0 ? [{ text: "" }] : []),
-                  code[i] ? codeTile(code[i]) : { text: "" },
-                ]),
-              ],
-            },
-            layout: "noBorders",
+  // Tiles for up to six types, three to a row.
+  const tileRows = (letters: readonly RiasecLetter[]): Content[][] => {
+    const rows: Content[][] = [];
+    for (let at = 0; at < letters.length; at += 3) {
+      rows.push(
+        [0, 1, 2].flatMap((i): Content[] => [
+          ...(i > 0 ? [{ text: "" }] : []),
+          letters[at + i] ? codeTile(letters[at + i]!) : { text: "" },
+        ]),
+      );
+    }
+    return rows;
+  };
+
+  const uniform =
+    profile.status === "all" || profile.status === "none"
+      ? profile.status
+      : null;
+  const codeSection: Content[] = uniform
+    ? [
+        {
+          text: UNIFORM_RESULT_MESSAGE[uniform],
+          fontSize: 12.5,
+          bold: true,
+          lineHeight: 1.35,
+        },
+      ]
+    : [
+        {
+          table: {
+            widths: ["*", 10, "*", 10, "*"],
+            // A one- or two-letter code keeps the tile size: the unused
+            // columns stay empty.
+            body: tileRows(profile.shown),
           },
-          {
-            text:
-              code.length === 3
-                ? `Your Holland Code is ${formatHollandCode(code)} — your three strongest interest areas, in order.`
-                : `Your Holland Code is ${formatHollandCode(code)}. ${shortCodeNote(code)}`,
-            color: MUTED,
-            margin: [0, 8, 0, 0],
+          layout: {
+            hLineWidth: () => 0,
+            vLineWidth: () => 0,
+            paddingTop: () => 0,
+            paddingBottom: (i: number) => (i < Math.ceil(profile.shown.length / 3) - 1 ? 8 : 0),
           },
-        ]
-      : [
-          {
-            text: UNIFORM_RESULT_MESSAGE[pattern],
-            fontSize: 12.5,
-            bold: true,
-            lineHeight: 1.35,
-          },
-        ];
+        },
+        {
+          text:
+            profile.status === "clear"
+              ? code.length === 3
+                ? `Your Holland Code is ${formatHollandCode(code)}: the three types with your highest scores.`
+                : `Your Holland Code is ${formatHollandCode(code)}. ${shortCodeNote(code)}`
+              : noCodeSummary(profile),
+          color: MUTED,
+          margin: [0, 8, 0, 0],
+        },
+      ];
 
   return {
     info: {
@@ -307,7 +334,9 @@ export function buildResultsPdf(input: ResultsPdfInput): TDocumentDefinitions {
       { text: who, color: MUTED },
       { text: `Assessment taken ${longDate(input.takenOn)}`, color: MUTED },
 
-      eyebrow("Your Holland Code"),
+      eyebrow(
+        profile.status === "clear" || uniform ? "Your Holland Code" : NO_CODE_HEADING,
+      ),
       ...codeSection,
 
       eyebrow("Your six RIASEC types"),
@@ -326,24 +355,26 @@ export function buildResultsPdf(input: ResultsPdfInput): TDocumentDefinitions {
       ...(pathways.length > 0
         ? [
             eyebrow(
-              pattern === "all"
+              profile.status === "all" || profile.status === "undifferentiated"
                 ? "Majors and pathways for all six types"
-                : "Majors and pathways for your code",
+                : profile.status === "clear"
+                  ? "Majors and pathways for your code"
+                  : "Majors and pathways for the types shown",
             ),
             ...pathways,
           ]
         : []),
 
       ...[
-        isFlatProfile(scores, maxScore) ? INCONCLUSIVE_EN : null,
-        "These results show your interests. They do not measure general intelligence or academic aptitude, decide admission eligibility, or guarantee career success.",
+        statusNote(profile),
+        "These results show your interests. They do not measure general intelligence or academic aptitude, decide admission eligibility, or guarantee career success. Scores are provisional indicators of the interests you expressed: this online Yes/No version adapts the printed test, and the two have not been formally compared.",
       ].flatMap((text) =>
         text ? [{ text, color: MUTED, margin: [0, 0, 0, 4] as [number, number, number, number] }] : [],
       ),
 
       {
         text:
-          pattern === "code"
+          profile.status === "clear"
             ? "Talk these options over with your guidance counselor or family. Your code is a starting point for exploring, not a final answer."
             : "Talk your results over with your guidance counselor or family. Your results are a starting point for exploring, not a final answer.",
         italics: true,

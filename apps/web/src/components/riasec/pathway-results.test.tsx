@@ -8,7 +8,13 @@ import {
 import { describe, expect, it } from "vitest";
 
 import { RIASEC_PATHWAYS } from "@/lib/riasec/career-pathways";
-import { useAssessmentStore } from "@/store/useAssessmentStore";
+import { interestProfile } from "@/lib/riasec/profile";
+import { TRAIT_META, TRAIT_ORDER, traitForLetter } from "@/lib/riasec/scoring";
+import type { RiasecLetter } from "@/lib/riasec/types";
+import {
+  useAssessmentStore,
+  type RiasecScores,
+} from "@/store/useAssessmentStore";
 
 import { PathwayResults } from "./pathway-results";
 
@@ -18,16 +24,42 @@ import { PathwayResults } from "./pathway-results";
 const MASCOT = "svg[viewBox='0 0 800 600']";
 const EMBLEM = "svg[viewBox='176 32 448 534']";
 
+const LETTERS = TRAIT_ORDER.map((trait) => TRAIT_META[trait].letter);
+const zero = (): RiasecScores => ({
+  realistic: 0,
+  investigative: 0,
+  artistic: 0,
+  social: 0,
+  enterprising: 0,
+  conventional: 0,
+});
+
+// A clear result: the given letters score 7, 6, 5 ... in that order, and the
+// other types 3, 2, 1 ..., so every type sits on a score of its own.
+function clear(top: readonly RiasecLetter[]) {
+  const scores = zero();
+  top.forEach((letter, i) => (scores[traitForLetter(letter)] = 7 - i));
+  LETTERS.filter((letter) => !top.includes(letter)).forEach(
+    (letter, i) => (scores[traitForLetter(letter)] = 3 - i),
+  );
+  return interestProfile(scores, 7);
+}
+const allYes = () =>
+  interestProfile(
+    Object.fromEntries(TRAIT_ORDER.map((trait) => [trait, 7])) as RiasecScores,
+    7,
+  );
+
 describe("PathwayResults", () => {
   it("renders one card per top letter, in code order", () => {
-    render(<PathwayResults topThreeLetters={["R", "I", "A"]} />);
+    render(<PathwayResults profile={clear(["R", "I", "A"])} />);
     expect(
       screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent),
     ).toEqual(["Realistic", "Investigative", "Artistic"]);
   });
 
   it("lists every major and related pathway for each letter, in sheet order", () => {
-    render(<PathwayResults topThreeLetters={["R", "I", "A"]} />);
+    render(<PathwayResults profile={clear(["R", "I", "A"])} />);
     for (const letter of ["R", "I", "A"] as const) {
       const profile = RIASEC_PATHWAYS[letter];
       const card = screen
@@ -49,10 +81,7 @@ describe("PathwayResults", () => {
 
   it("shows all six types without any rank when unranked (all-Yes result)", () => {
     const { container } = render(
-      <PathwayResults
-        topThreeLetters={["R", "I", "A", "S", "E", "C"]}
-        ranked={false}
-      />,
+      <PathwayResults profile={allYes()} />,
     );
     expect(
       screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent),
@@ -70,10 +99,7 @@ describe("PathwayResults", () => {
 
   it("rotates through all six when unranked, one front card at a time", () => {
     render(
-      <PathwayResults
-        topThreeLetters={["R", "I", "A", "S", "E", "C"]}
-        ranked={false}
-      />,
+      <PathwayResults profile={allYes()} />,
     );
     const positions = () =>
       [...document.querySelectorAll("[data-position]")].map((slide) =>
@@ -90,7 +116,7 @@ describe("PathwayResults", () => {
 
   it("omits letters outside the code", () => {
     const { container } = render(
-      <PathwayResults topThreeLetters={["R", "I", "A"]} />,
+      <PathwayResults profile={clear(["R", "I", "A"])} />,
     );
     for (const letter of ["S", "E", "C"] as const) {
       expect(container).not.toHaveTextContent(RIASEC_PATHWAYS[letter].name);
@@ -103,7 +129,7 @@ describe("PathwayResults", () => {
   // numbers, and says nothing about how well a career fits them.
   it("never labels match strength or shows percentages", () => {
     const { container } = render(
-      <PathwayResults topThreeLetters={["S", "E", "C"]} />,
+      <PathwayResults profile={clear(["S", "E", "C"])} />,
     );
     expect(container.textContent).not.toMatch(
       /match|strongest|weakest|top choice|best fit|%/i,
@@ -111,7 +137,7 @@ describe("PathwayResults", () => {
   });
 
   it("gives each card the mascot cover and the emblem icon for its own letter", () => {
-    const { container } = render(<PathwayResults topThreeLetters={["R", "I", "A"]} />);
+    const { container } = render(<PathwayResults profile={clear(["R", "I", "A"])} />);
     const cards = Array.from(container.querySelectorAll("section"));
 
     // Both paint from `currentColor`, so the letter -> trait token mapping is
@@ -127,7 +153,7 @@ describe("PathwayResults", () => {
   });
 
   it("shows no bare letter chip beside the trait name", () => {
-    render(<PathwayResults topThreeLetters={["R", "I", "A"]} />);
+    render(<PathwayResults profile={clear(["R", "I", "A"])} />);
     // The emblem replaced the letter; the heading is the only text label.
     for (const letter of ["R", "I", "A"]) {
       expect(screen.queryByText(letter, { exact: true })).toBeNull();
@@ -135,7 +161,7 @@ describe("PathwayResults", () => {
   });
 
   it("keeps the art decorative, so the card reads the same aloud", () => {
-    const { container } = render(<PathwayResults topThreeLetters={["R", "I", "A"]} />);
+    const { container } = render(<PathwayResults profile={clear(["R", "I", "A"])} />);
     const art = Array.from(container.querySelectorAll(`${MASCOT}, ${EMBLEM}`));
     expect(art).toHaveLength(6);
     for (const svg of art) {
@@ -144,7 +170,7 @@ describe("PathwayResults", () => {
   });
 
   it("never lets two cards share an SVG id", () => {
-    const { container } = render(<PathwayResults topThreeLetters={["S", "E", "C"]} />);
+    const { container } = render(<PathwayResults profile={clear(["S", "E", "C"])} />);
     // Every mascot clips its neck with an id; unscoped, the three would
     // collide and two figures would clip against the wrong shape.
     const ids = Array.from(container.querySelectorAll("[id]"))
@@ -155,7 +181,7 @@ describe("PathwayResults", () => {
   });
 
   it("keeps every cover the same height, so the cards' text lines up", () => {
-    const { container } = render(<PathwayResults topThreeLetters={["R", "I", "A"]} />);
+    const { container } = render(<PathwayResults profile={clear(["R", "I", "A"])} />);
     const mascots = Array.from(container.querySelectorAll("section")).map(
       (card) => card.querySelector(MASCOT)!,
     );
@@ -176,7 +202,7 @@ describe("PathwayResults", () => {
     );
 
   it("starts with the first letter in front, the second left, the third right", () => {
-    render(<PathwayResults topThreeLetters={["R", "I", "A"]} />);
+    render(<PathwayResults profile={clear(["R", "I", "A"])} />);
 
     expect(
       screen.getByRole("group", { name: "Your top three RIASEC types" }),
@@ -185,7 +211,7 @@ describe("PathwayResults", () => {
   });
 
   it("rotates the side card it names into the front, and keeps going around", () => {
-    render(<PathwayResults topThreeLetters={["R", "I", "A"]} />);
+    render(<PathwayResults profile={clear(["R", "I", "A"])} />);
 
     fireEvent.click(screen.getByRole("button", { name: "Show Investigative" }));
     expect(positions()).toEqual(["right", "front", "left"]);
@@ -198,7 +224,7 @@ describe("PathwayResults", () => {
   });
 
   it("rotates once per horizontal scroll gesture and ignores vertical scrolling", () => {
-    render(<PathwayResults topThreeLetters={["R", "I", "A"]} />);
+    render(<PathwayResults profile={clear(["R", "I", "A"])} />);
     const slide = screen.getByRole("group", { name: "1 of 3" });
 
     fireEvent.wheel(slide, { deltaY: 80 });
@@ -210,7 +236,7 @@ describe("PathwayResults", () => {
   });
 
   it("banners each card with its rank, in code order", () => {
-    render(<PathwayResults topThreeLetters={["R", "I", "A"]} />);
+    render(<PathwayResults profile={clear(["R", "I", "A"])} />);
 
     const expected = [
       ["Realistic", "Your top RIASEC type", "#1"],
@@ -229,7 +255,7 @@ describe("PathwayResults", () => {
   it("translates the rank banner", () => {
     useAssessmentStore.setState({ language: "fil" });
     try {
-      render(<PathwayResults topThreeLetters={["R", "I", "A"]} />);
+      render(<PathwayResults profile={clear(["R", "I", "A"])} />);
       expect(screen.getByText("Pangunahin mong uri ng RIASEC")).toBeInTheDocument();
       expect(screen.queryByText("Your top RIASEC type")).toBeNull();
     } finally {
@@ -239,7 +265,7 @@ describe("PathwayResults", () => {
 
   it("edges only the top card, in that letter's own color, without resizing it", () => {
     const { container } = render(
-      <PathwayResults topThreeLetters={["S", "E", "C"]} />,
+      <PathwayResults profile={clear(["S", "E", "C"])} />,
     );
     const frames = Array.from(container.querySelectorAll("section")).map(
       (card) => card.parentElement!.className,
@@ -256,12 +282,7 @@ describe("PathwayResults", () => {
 
   describe("other types popup", () => {
     const renderWithOthers = () =>
-      render(
-        <PathwayResults
-          topThreeLetters={["R", "I", "A"]}
-          otherLetters={["S", "E", "C"]}
-        />,
-      );
+      render(<PathwayResults profile={clear(["R", "I", "A"])} />);
 
     it("keeps the other types out of the page until the button is pressed", () => {
       renderWithOthers();
@@ -311,5 +332,74 @@ describe("PathwayResults", () => {
       fireEvent.keyDown(dialog, { key: "Escape" });
       await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
     });
+  });
+});
+
+describe("PathwayResults for results with ties", () => {
+  const profileOf = (
+    r: number,
+    i: number,
+    a: number,
+    s: number,
+    e: number,
+    c: number,
+  ) =>
+    interestProfile(
+      {
+        realistic: r,
+        investigative: i,
+        artistic: a,
+        social: s,
+        enterprising: e,
+        conventional: c,
+      },
+      7,
+    );
+
+  it("banners types that share a score 'Tied for ...' and never ranks them", () => {
+    render(<PathwayResults profile={profileOf(7, 5, 5, 3, 2, 1)} />);
+    expect(
+      screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent),
+    ).toEqual(["Realistic", "Investigative", "Artistic"]);
+    expect(screen.getByText("Your top RIASEC type")).toBeInTheDocument();
+    expect(screen.getAllByText("Tied for second place")).toHaveLength(2);
+    expect(screen.queryByText("Your second RIASEC type")).toBeNull();
+    expect(screen.queryByText("Your third RIASEC type")).toBeNull();
+    expect(document.body).not.toHaveTextContent(/#2|#3/);
+  });
+
+  it("shows every type competing for the last places, without discarding any", () => {
+    render(<PathwayResults profile={profileOf(7, 6, 5, 5, 2, 1)} />);
+    expect(
+      screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent),
+    ).toEqual(["Realistic", "Investigative", "Artistic", "Social"]);
+    expect(screen.getAllByText("Tied for third place")).toHaveLength(2);
+    expect(screen.queryByText("Your third RIASEC type")).toBeNull();
+    expect(
+      screen.getByRole("group", { name: "Your top RIASEC types" }),
+    ).toBeInTheDocument();
+  });
+
+  it("shows all six types with no banner when every score is equal", () => {
+    render(<PathwayResults profile={profileOf(4, 4, 4, 4, 4, 4)} />);
+    expect(screen.getAllByRole("heading", { level: 2 })).toHaveLength(6);
+    expect(document.body).not.toHaveTextContent(/Tied for|RIASEC type$|#\d/);
+    expect(
+      screen.getByRole("group", { name: "All six RIASEC types" }),
+    ).toBeInTheDocument();
+  });
+
+  it("keeps ties among the other types, labelled by the place they share", async () => {
+    render(<PathwayResults profile={profileOf(7, 6, 5, 2, 2, 0)} />);
+    fireEvent.click(screen.getByRole("button", { name: "See the other types" }));
+    const dialog = await screen.findByRole("dialog", {
+      name: "The other RIASEC types",
+    });
+    const cards = within(dialog).getAllByRole("region");
+    expect(
+      cards.map((card) => within(card).getByRole("heading", { level: 2 }).textContent),
+    ).toEqual(["Social", "Enterprising", "Conventional"]);
+    expect(within(dialog).getAllByText("Tied for fourth place")).toHaveLength(2);
+    expect(dialog.textContent).not.toMatch(/#\d/);
   });
 });

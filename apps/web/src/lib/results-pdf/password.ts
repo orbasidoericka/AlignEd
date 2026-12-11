@@ -1,21 +1,19 @@
 // Copyright (c) 2026 EdTech. All rights reserved.
 
-import { UNIFORM_MARKER, type ResultPattern } from "@/lib/riasec/scoring";
-import type { RiasecLetter } from "@/lib/riasec/types";
+import { passwordSuffix, type InterestProfile } from "@/lib/riasec/profile";
 
-// The results PDF opens with NICKNAME + the student's RIASEC code letters
-// (one to three): e.g. MARI with code I-R-A gives MARIIRA. Nicknames are already
-// uppercase letters and hyphens (sanitizeNickname), so the password is
-// exactly what the student sees on screen. The all-Yes and all-No results
-// show no code, so they end in ALL or NONE instead (MARIALL, MARINONE).
-
+// The results PDF opens with NICKNAME + the letters on the student's results
+// (PRD FR-7.3): the code letters for a clear result (e.g. MARI with code I-R-A
+// gives MARIIRA), the types shown for a tied, unresolved or undifferentiated
+// one (MARIRIA), and ALL / NONE for the all-Yes and all-No results (MARIALL,
+// MARINONE). Nicknames are already uppercase letters and hyphens
+// (sanitizeNickname), so the password is exactly what the student sees on
+// screen.
 export function resultsPdfPassword(
   nickname: string,
-  code: readonly RiasecLetter[],
-  pattern: ResultPattern = "code",
+  profile: InterestProfile,
 ): string {
-  const suffix = pattern === "code" ? code.join("") : UNIFORM_MARKER[pattern];
-  return `${nickname}${suffix}`;
+  return `${nickname}${passwordSuffix(profile)}`;
 }
 
 // The date the results were taken: completion when recorded, else the last

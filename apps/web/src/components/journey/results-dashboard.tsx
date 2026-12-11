@@ -6,10 +6,12 @@ import { Radar as RadarIcon } from "lucide-react";
 
 import { BentoGrid, BentoGridItem } from "@/components/aceternity/bento-grid";
 import { CareerLookDialog } from "@/components/career-look/career-look-dialog";
-import { ResultsKeepsakeActions } from "@/components/journey/results-actions";
+import {
+  ResultsKeepsakeActions,
+  RetakeDialog,
+} from "@/components/journey/results-actions";
 import { ResultsExpiryNote } from "@/components/journey/results-expiry-note";
 import { SavedResultsPanel } from "@/components/journey/saved-results-panel";
-import { TieChoiceDialog } from "@/components/journey/tie-choice-dialog";
 import { BlurFade } from "@/components/magic/blur-fade";
 import { HexagonPattern } from "@/components/magic/hexagon-pattern";
 import { NumberTicker } from "@/components/magic/number-ticker";
@@ -24,32 +26,37 @@ import { PATHWAY_NAME_FIL } from "@/lib/riasec/career-pathways-fil";
 import { letterChip } from "@/lib/riasec/letter-chip-styles";
 import { QUESTIONS } from "@/lib/riasec/questions";
 import { RESULTS_TEXT_FIL } from "@/lib/riasec/results-fil";
+import { interestProfile } from "@/lib/riasec/profile";
 import {
-  rankTraits,
+  NO_CODE_HEADING,
+  noCodeSummary,
+  statusNote,
+} from "@/lib/riasec/profile-copy";
+import {
   formatHollandCode,
-  isFlatProfile,
   maxScorePerTrait,
-  resultPattern,
-  TRAIT_META,
-  TRAIT_ORDER,
+  traitForLetter,
   UNIFORM_RESULT_MESSAGE,
 } from "@/lib/riasec/scoring";
-import { INCONCLUSIVE_EN } from "@/lib/riasec/score-notes";
 import { shortCodeNote } from "@/lib/riasec/short-code";
-import { resolveHollandCode, studentHollandCode } from "@/lib/riasec/ties";
 import { useHydrated } from "@/hooks/use-hydrated";
 import type { RiasecLetter } from "@/lib/riasec/types";
 import { useAssessmentStore } from "@/store/useAssessmentStore";
 import { cn } from "@/lib/utils";
 
 const DISCLAIMER_EN =
-  "The RIASEC assessment is designed solely to evaluate career interests; it does not measure a student’s skills, abilities, general intelligence, or academic aptitudes, and it does not decide admission eligibility. Results provide general suggestions for potential career pathways based on current preferences and should not be interpreted as a definitive prediction of future employment or career success. This inventory is best used as an exploratory tool alongside skill evaluations, academic performance records, and career counseling.";
+  "The RIASEC assessment is designed solely to evaluate career interests; it does not measure a student’s skills, abilities, general intelligence, or academic aptitudes, and it does not decide admission eligibility. Results provide general suggestions for potential career pathways based on current preferences and should not be interpreted as a definitive prediction of future employment or career success. This inventory is best used as an exploratory tool alongside skill evaluations, academic performance records, and career counseling. Scores are provisional indicators of the interests you expressed: this online Yes/No version adapts the printed test, and the two have not been formally compared.";
 
-// One equal column per code letter (a code can have one to three).
+// One equal column per shown letter (a code has one to three; a tied result
+// can show up to six).
 const EMBLEM_COLUMNS: Record<number, string> = {
   1: "grid-cols-[repeat(1,1fr)]",
   2: "grid-cols-[repeat(2,1fr)]",
   3: "grid-cols-[repeat(3,1fr)]",
+  // Four to six tied types wrap onto a second row.
+  4: "grid-cols-[repeat(3,1fr)]",
+  5: "grid-cols-[repeat(3,1fr)]",
+  6: "grid-cols-[repeat(3,1fr)]",
 };
 
 // Bento spans collapse in the printed PDF so it stays one column.
@@ -72,31 +79,19 @@ export function ResultsDashboard() {
   // rendered outside the guard.
   const hydrated = useHydrated();
 
-  const tiePicks = useAssessmentStore((state) => state.tiePicks);
-  const setTiePicks = useAssessmentStore((state) => state.setTiePicks);
   const max = useMemo(() => maxScorePerTrait(QUESTIONS), []);
-  // All 42 Yes or all 42 No: no code, a fixed paragraph in its place (PRD
-  // FR-4.4). All-Yes lists every type unranked; all-No lists none.
-  const pattern = useMemo(() => resultPattern(scores, max), [scores, max]);
-  // Types tied for a place in the code are ordered by the student, in the
-  // tie pop-up below, before anything else shows (PRD FR-4.2).
-  const choosing =
-    pattern === "code" && resolveHollandCode(scores, tiePicks) === null;
-  const code = useMemo(
-    () => studentHollandCode(scores, tiePicks),
-    [scores, tiePicks],
-  );
-  // The types outside the code, highest score first.
-  const otherLetters = useMemo(
-    () => rankTraits(scores).filter((letter) => !code.includes(letter)),
-    [scores, code],
-  );
-  const allLetters = useMemo(
-    () => TRAIT_ORDER.map((trait) => TRAIT_META[trait].letter),
-    [],
-  );
-  const highlighted: readonly RiasecLetter[] =
-    pattern === "code" ? code : pattern === "all" ? allLetters : [];
+  // Everything below derives from the scores alone (PRD FR-4): an ordered
+  // code only when the top three can be told apart, ties shown as ties, and
+  // all-Yes / all-No with a fixed paragraph in place of a code (FR-4.4).
+  const profile = useMemo(() => interestProfile(scores, max), [scores, max]);
+  const uniform =
+    profile.status === "all" || profile.status === "none"
+      ? profile.status
+      : null;
+  const code = profile.code ?? [];
+  const note = statusNote(profile);
+  const noCode = !uniform && profile.status !== "clear";
+  const highlighted: readonly RiasecLetter[] = profile.shown;
 
   return (
     <div className="flex flex-1 flex-col bg-background print:bg-white">
@@ -120,9 +115,6 @@ export function ResultsDashboard() {
           <ResultsExpiryNote />
         </div>
 
-        {choosing ? (
-          <TieChoiceDialog scores={scores} onDone={setTiePicks} />
-        ) : (
         <BentoGrid className="print:grid-cols-1">
           {/* Holland Code */}
           <BlurFade inView className={cn("md:col-span-3", printSingle)}>
@@ -171,7 +163,7 @@ export function ResultsDashboard() {
                   text so the wide card is not half empty. Grid placement
                   only, so the reading order stays label, code, emblems,
                   actions. */}
-              {pattern !== "code" ? (
+              {uniform ? (
                 // All Yes or all No: the label is the heading and the fixed
                 // paragraph stands where the code would. English in both
                 // languages, so the paragraph carries no lang="fil".
@@ -188,12 +180,72 @@ export function ResultsDashboard() {
                     className="-mt-2 max-w-prose text-lg font-semibold text-pretty text-foreground sm:text-xl"
                     data-testid="uniform-result"
                   >
-                    {UNIFORM_RESULT_MESSAGE[pattern]}
+                    {UNIFORM_RESULT_MESSAGE[uniform]}
                   </p>
                   <div
                     className="flex flex-wrap items-center gap-2 print:hidden"
                     data-print-hidden
                   >
+                    <ResultsKeepsakeActions />
+                  </div>
+                </div>
+              ) : noCode ? (
+                // Tied, unresolved or undifferentiated: every relevant type
+                // is shown and no ordered code is made up (FR-4.1, FR-4.2).
+                <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center lg:gap-x-8">
+                  <h2
+                    id="code-heading"
+                    lang="en"
+                    className="text-3xl font-bold text-foreground sm:text-4xl lg:col-start-1 lg:text-5xl"
+                  >
+                    {NO_CODE_HEADING}
+                  </h2>
+                  <p
+                    lang="en"
+                    className="max-w-prose text-base text-pretty text-foreground lg:col-start-1"
+                    data-testid="no-code-summary"
+                  >
+                    {noCodeSummary(profile)}
+                  </p>
+                  <ul
+                    className={cn(
+                      "grid w-fit gap-x-1 gap-y-3 min-[360px]:gap-x-2 min-[400px]:gap-x-3 sm:gap-x-5 lg:col-start-2 lg:row-start-1 lg:row-span-3 lg:mr-32 lg:gap-x-8",
+                      EMBLEM_COLUMNS[profile.shown.length],
+                    )}
+                  >
+                    {profile.shown.map((letter) => {
+                      const tied = profile.tiers.find((tier) =>
+                        tier.letters.includes(letter),
+                      )?.tied;
+                      return (
+                        <li
+                          key={letter}
+                          className="flex flex-col items-center gap-1.5 text-center"
+                        >
+                          <TraitEmblem
+                            letter={letter}
+                            className="size-14 sm:size-16 lg:size-20"
+                          />
+                          <span
+                            lang={fil ? "fil" : undefined}
+                            className="text-[0.6875rem] text-muted-foreground min-[360px]:text-xs min-[400px]:text-sm"
+                          >
+                            {typeName(letter)}
+                          </span>
+                          {tied && (
+                            <span className="rounded-full bg-tag px-2 py-0.5 text-[0.6875rem] font-semibold text-tag-foreground">
+                              Tied
+                            </span>
+                          )}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                  <div
+                    className="flex flex-wrap items-center gap-2 lg:col-start-1 print:hidden"
+                    data-print-hidden
+                  >
+                    <CareerLookDialog code={profile.shown} />
                     <ResultsKeepsakeActions />
                   </div>
                 </div>
@@ -287,12 +339,14 @@ export function ResultsDashboard() {
                 fil ? (
                   <span lang="fil">
                     {t.sixTraitsDescription(max)}
-                    {pattern === "code" && ` ${t.radarCodeNote}`}
+                    {profile.status === "clear" && ` ${t.radarCodeNote}`}
                   </span>
-                ) : pattern === "code" ? (
+                ) : profile.status === "clear" ? (
                   `Scores out of ${max}. Colored bars are the types in your code.`
-                ) : (
+                ) : profile.status === "none" ? (
                   `Scores out of ${max}.`
+                ) : (
+                  `Scores out of ${max}. Colored bars are the types shown above.`
                 )
               }
               className="h-full"
@@ -324,16 +378,20 @@ export function ResultsDashboard() {
                   </p>
                 </div>
 
-                {/* All six scores as bars, in the radar's R to C order. The
-                    three in the code wear their trait color; the rest stay
-                    quiet so the code still reads first. Visual only: the
-                    radar's sr-only table carries the data. */}
+                {/* All six scores as bars, highest first; types on the same
+                    score sit together and say so (PRD FR-4.3). The types
+                    shown above wear their trait color; the rest stay quiet.
+                    Visual only: the radar's sr-only table carries the data. */}
                 <ul
                   className="flex flex-col gap-2.5 md:col-start-2 md:row-start-1 md:self-end"
                   aria-hidden
                 >
-                  {TRAIT_ORDER.map((trait) => {
-                    const { letter } = TRAIT_META[trait];
+                  {profile.tiers
+                    .flatMap((tier) =>
+                      tier.letters.map((letter) => ({ letter, tier })),
+                    )
+                    .map(({ letter, tier }) => {
+                    const trait = traitForLetter(letter);
                     const inCode = highlighted.includes(letter);
                     const percent =
                       max > 0 ? Math.round((scores[trait] / max) * 100) : 0;
@@ -350,6 +408,11 @@ export function ResultsDashboard() {
                             )}
                           >
                             {typeName(letter)}
+                            {tier.tied && (
+                              <span className="ml-2 rounded-full bg-tag px-1.5 py-0.5 align-middle text-[0.625rem] font-semibold text-tag-foreground">
+                                {fil ? "Patas" : "Tied"}
+                              </span>
+                            )}
                           </span>
                           <span
                             className={cn(
@@ -394,37 +457,35 @@ export function ResultsDashboard() {
 
           {/* Majors and related pathways for each code letter (official
               RIASEC sheet). Every item listed, no ranking or match labels. */}
-          {pattern !== "none" && (
+          {profile.status !== "none" && (
             <BlurFade
               inView
               delay={0.1}
               className={cn("md:col-span-3", printSingle)}
             >
-              {pattern === "all" ? (
-                <PathwayResults topThreeLetters={allLetters} ranked={false} />
-              ) : (
-                <PathwayResults
-                  topThreeLetters={code}
-                  otherLetters={otherLetters}
-                />
-              )}
+              <PathwayResults profile={profile} />
             </BlurFade>
           )}
 
-          {/* Only for a flat profile: the code came from the student's tie
-              picks, not the scores (PRD FR-4.6). */}
-          {isFlatProfile(scores, max) && (
+          {/* Limits of a result with no ordered code, and the next steps
+              (PRD FR-4.6): never called invalid. */}
+          {note && (
             <BlurFade
               inView
               delay={0.12}
               className={cn("md:col-span-3", printSingle)}
             >
-              <p
-                lang={fil ? "fil" : undefined}
-                className="rounded-2xl border border-border bg-card p-5 text-sm font-semibold text-foreground shadow-bento sm:p-6 print:shadow-none"
+              <div
+                data-testid="status-note"
+                className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-5 shadow-bento sm:p-6 print:shadow-none"
               >
-                {fil ? RESULTS_TEXT_FIL.inconclusive : INCONCLUSIVE_EN}
-              </p>
+                <p lang="en" className="text-sm font-semibold text-foreground">
+                  {note}
+                </p>
+                <div className="print:hidden" data-print-hidden>
+                  <RetakeDialog variant="button" />
+                </div>
+              </div>
             </BlurFade>
           )}
 
@@ -452,7 +513,6 @@ export function ResultsDashboard() {
             </section>
           </BlurFade>
         </BentoGrid>
-        )}
 
         <p className="hidden text-center text-xs text-muted-foreground print:block">
           AlignEd results · generated {new Date().toLocaleDateString("en-PH")} ·

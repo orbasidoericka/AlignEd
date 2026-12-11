@@ -156,7 +156,7 @@ const PRIVACY_POLICY_SECTIONS: PolicySection[] = [
       { type: "subheading", text: "To give you your results" },
       {
         type: "para",
-        text: "Your answers are scored on your device to find your interest scores in six areas: Realistic, Investigative, Artistic, Social, Enterprising, and Conventional. Then we show you careers and college programs that fit.",
+        text: "Your answers are scored on your device to find your interest scores in six areas: Realistic, Investigative, Artistic, Social, Enterprising, and Conventional. Then we show you careers and college programs to explore.",
       },
       { type: "subheading", text: "For program statistics" },
       {
@@ -335,7 +335,7 @@ const TERMS_SECTIONS: PolicySection[] = [
         type: "list",
         items: [
           "**AlignEd is free career guidance.** It is not a test you can pass or fail, and it does not decide your future.",
-          "**Answer honestly** so your results fit you.",
+          "**Answer honestly** so your results reflect you.",
           "**Do not type private details** such as your full name, address, phone number, or passwords.",
           "**Do not misuse AlignEd.** No spamming the email feature, no trying to break or overload the service, and no trying to get into the admin page.",
           "AlignEd may change, pause, or be unavailable at times. We do our best to keep results accurate, but they can be wrong, so use them together with advice from people you trust.",

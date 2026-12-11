@@ -1,6 +1,5 @@
 // Copyright (c) 2026 EdTech. All rights reserved.
 
-import type { HollandCode } from "@/lib/riasec/scoring";
 import type { GradeLevel, ShsStrand } from "@/lib/riasec/types";
 import type { RiasecScores } from "@/store/useAssessmentStore";
 
@@ -48,7 +47,6 @@ export function saveResults(input: {
   strand: ShsStrand | null;
   // As typed on the profile step; "" when not given.
   age: string;
-  code: HollandCode;
   scores: RiasecScores;
   maxScore: number;
   takenOn: Date;

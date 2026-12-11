@@ -2,10 +2,9 @@
 
 import { describe, expect, it, vi } from "vitest";
 
-import {
-  UNIFORM_RESULT_MESSAGE,
-  type HollandCode,
-} from "@/lib/riasec/scoring";
+import { interestProfile } from "@/lib/riasec/profile";
+import { UNIFORM_RESULT_MESSAGE } from "@/lib/riasec/scoring";
+import type { RiasecScores } from "@/store/useAssessmentStore";
 
 import {
   drawShareCard,
@@ -14,7 +13,28 @@ import {
   type SharePalette,
 } from "./build-share-image";
 
-const code: HollandCode = ["I", "A", "C"];
+// Scores in R, I, A, S, E, C order.
+const profileOf = (
+  r: number,
+  i: number,
+  a: number,
+  s: number,
+  e: number,
+  c: number,
+) => {
+  const scores: RiasecScores = {
+    realistic: r,
+    investigative: i,
+    artistic: a,
+    social: s,
+    enterprising: e,
+    conventional: c,
+  };
+  return interestProfile(scores, 7);
+};
+
+// A clear I-A-C code.
+const code = profileOf(0, 7, 5, 0, 0, 3);
 
 describe("drawShareCard", () => {
   const palette: SharePalette = {
@@ -42,7 +62,7 @@ describe("drawShareCard", () => {
 
   it("draws the all-Yes paragraph, wrapped, with no code or badges", () => {
     const ctx = fakeContext();
-    const content = shareCardContent(["R", "I", "A"], "en", "all");
+    const content = shareCardContent(profileOf(7, 7, 7, 7, 7, 7), "en");
     drawShareCard(ctx, content, palette, fonts, null);
     expect(ctx.drawImage).not.toHaveBeenCalled();
     expect(ctx.fill).not.toHaveBeenCalled();
@@ -61,14 +81,43 @@ describe("drawShareCard", () => {
   });
 
   it("draws one emblem per letter of a short code", () => {
-    for (const short of [["R", "S"], ["A"]] as const) {
+    for (const short of [
+      { profile: profileOf(5, 0, 0, 2, 0, 0), letters: ["R", "S"] },
+      { profile: profileOf(0, 0, 4, 0, 0, 0), letters: ["A"] },
+    ]) {
       const ctx = fakeContext();
-      const emblems = short.map(() => ({})) as unknown as CanvasImageSource[];
-      drawShareCard(ctx, shareCardContent(short), palette, fonts, emblems);
-      expect(ctx.drawImage).toHaveBeenCalledTimes(short.length);
+      const emblems = short.letters.map(() => ({})) as unknown as CanvasImageSource[];
+      drawShareCard(ctx, shareCardContent(short.profile), palette, fonts, emblems);
+      expect(ctx.drawImage).toHaveBeenCalledTimes(short.letters.length);
       const drawn = vi.mocked(ctx.fillText).mock.calls.map(([text]) => text);
-      expect(drawn).toContain(short.join("-"));
+      expect(drawn).toContain(short.letters.join("-"));
     }
+  });
+
+  it("draws every tied type as a badge, with a plain note and no code", () => {
+    const ctx = fakeContext();
+    const tied = profileOf(7, 6, 5, 5, 2, 1); // R, I lead; A and S compete
+    const content = shareCardContent(tied);
+    expect(content.code).toBe("");
+    expect(content.note).toMatch(/scored the same/);
+    expect(content.traits.map((trait) => trait.letter)).toEqual(["R", "I", "A", "S"]);
+    const emblems = content.traits.map(() => ({})) as unknown as CanvasImageSource[];
+    drawShareCard(ctx, content, palette, fonts, emblems);
+    expect(ctx.drawImage).toHaveBeenCalledTimes(4);
+    const drawn = vi.mocked(ctx.fillText).mock.calls.map(([text]) => String(text));
+    expect(drawn.join(" ")).not.toMatch(/R-I-A/);
+  });
+
+  it("fits six badges for an undifferentiated profile", () => {
+    const ctx = fakeContext();
+    const content = shareCardContent(profileOf(4, 4, 4, 4, 4, 4));
+    expect(content.traits).toHaveLength(6);
+    const emblems = content.traits.map(() => ({})) as unknown as CanvasImageSource[];
+    drawShareCard(ctx, content, palette, fonts, emblems);
+    const xs = vi.mocked(ctx.drawImage).mock.calls.map(([, x]) => x as number);
+    expect(xs).toHaveLength(6);
+    expect(Math.min(...xs)).toBeGreaterThanOrEqual(0);
+    expect(xs[5]! + 100).toBeLessThanOrEqual(1080);
   });
 
   it("still draws a full card, with each letter, when they cannot load", () => {
@@ -114,24 +163,26 @@ describe("shareCardContent", () => {
   });
 
   it("swaps the code for the all-No paragraph, English in both languages", () => {
-    const content = shareCardContent(["R", "I", "A"], "fil", "none");
+    const content = shareCardContent(profileOf(0, 0, 0, 0, 0, 0), "fil");
     expect(content.code).toBe("");
     expect(content.traits).toEqual([]);
     expect(content.message).toBe(UNIFORM_RESULT_MESSAGE.none);
   });
 
-  it.each(["R", "I", "A", "S", "E", "C"] as const)(
-    "publishes no scores or ranking words for %s",
-    (first) => {
-      const others = (["R", "I", "A"] as const).filter((l) => l !== first);
-      const content = shareCardContent([first, others[0]!, others[1]!]);
-      const text = [
-        content.title,
-        content.code,
-        content.footer,
-        ...content.traits.map((trait) => trait.label),
-      ].join(" ");
-      expect(text).not.toMatch(/\d|%|best|match|top|rank/i);
-    },
-  );
+  it.each([
+    ["clear", profileOf(0, 7, 5, 0, 0, 3)],
+    ["tied", profileOf(7, 5, 5, 3, 2, 1)],
+    ["unresolved", profileOf(7, 6, 5, 5, 2, 1)],
+    ["undifferentiated", profileOf(4, 4, 4, 4, 4, 4)],
+  ])("publishes no scores or ranking words for a %s result", (_name, profile) => {
+    const content = shareCardContent(profile);
+    const text = [
+      content.title,
+      content.code,
+      content.note ?? "",
+      content.footer,
+      ...content.traits.map((trait) => trait.label),
+    ].join(" ");
+    expect(text).not.toMatch(/\d|%|best|match|top|rank/i);
+  });
 });

@@ -18,6 +18,7 @@ import { RIASEC_PATHWAYS } from "@/lib/riasec/career-pathways";
 import { PATHWAY_NAME_FIL } from "@/lib/riasec/career-pathways-fil";
 import { letterChip } from "@/lib/riasec/letter-chip-styles";
 import { RESULTS_TEXT_FIL } from "@/lib/riasec/results-fil";
+import type { ScoreTier } from "@/lib/riasec/profile";
 import type { RiasecLetter } from "@/lib/riasec/types";
 import { useAssessmentStore } from "@/store/useAssessmentStore";
 import { cn } from "@/lib/utils";
@@ -26,14 +27,16 @@ const cardId = (letter: RiasecLetter) => `other-type-${letter.toLowerCase()}`;
 
 // The types outside the student's code, for browsing only. Nothing renders
 // until the button is pressed. Same cards as the carousel, laid out side by
-// side with no carousel motion, and with no rank or tie banner: none of these
-// is a "top" type. Each card still lists every major and related pathway in
-// sheet order.
-export function OtherTypesDialog({
-  letters,
-}: {
-  letters: readonly RiasecLetter[];
-}) {
+// side with no carousel motion, and with no rank banner: none of these is a
+// "top" type. Types that share a score say "Tied for ... place" (PRD FR-5.5):
+// their scores are equal, not one ahead of another. Each card still lists
+// every major and related pathway in sheet order.
+export function OtherTypesDialog({ tiers }: { tiers: readonly ScoreTier[] }) {
+  const letters = tiers.flatMap((tier) => tier.letters);
+  const tiedPlace = (letter: RiasecLetter) => {
+    const tier = tiers.find((candidate) => candidate.letters.includes(letter));
+    return tier?.tied ? tier.firstPlace : undefined;
+  };
   const fil = useAssessmentStore((state) => state.language) === "fil";
   const t = RESULTS_TEXT_FIL.otherTypes;
   const lang = fil ? "fil" : undefined;
@@ -108,7 +111,7 @@ export function OtherTypesDialog({
           <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
             {letters.map((letter) => (
               <div key={letter} id={cardId(letter)} className="scroll-mt-24">
-                <PathwayCard letter={letter} />
+                <PathwayCard letter={letter} tiedPlace={tiedPlace(letter)} />
               </div>
             ))}
           </div>

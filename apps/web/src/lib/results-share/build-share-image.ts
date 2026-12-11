@@ -1,12 +1,11 @@
 // Copyright (c) 2026 EdTech. All rights reserved.
 
+import type { InterestProfile } from "@/lib/riasec/profile";
 import {
   formatHollandCode,
   TRAIT_META,
   traitForLetter,
   UNIFORM_RESULT_MESSAGE,
-  type HollandCode,
-  type ResultPattern,
 } from "@/lib/riasec/scoring";
 import { TRAIT_SHADE_KEEP } from "@/lib/riasec/letter-chip-styles";
 import { TRAIT_LABEL_FIL } from "@/lib/riasec/results-fil";
@@ -20,6 +19,9 @@ import type { QuestionLanguage } from "@/lib/riasec/questions";
 export interface ShareCardContent {
   title: string;
   code: string;
+  // Drawn in place of the code when the result has none (tied, unresolved or
+  // undifferentiated): a plain line, never a ranking.
+  note?: string;
   traits: { letter: RiasecLetter; label: string }[];
   // The all-Yes / all-No paragraph, drawn in place of the code and badges.
   message?: string;
@@ -27,34 +29,46 @@ export interface ShareCardContent {
 }
 
 export function shareCardContent(
-  code: HollandCode,
+  profile: InterestProfile,
   language: QuestionLanguage = "en",
-  pattern: ResultPattern = "code",
 ): ShareCardContent {
   const fil = language === "fil";
   const footer = fil
     ? "AlignEd · mga interes sa karera ng RIASEC"
     : "AlignEd · RIASEC career interests";
-  if (pattern !== "code") {
+  if (profile.status === "all" || profile.status === "none") {
     // English in both languages, like the results page.
     return {
       title: fil ? "Aking resulta sa RIASEC" : "My RIASEC results",
       code: "",
       traits: [],
-      message: UNIFORM_RESULT_MESSAGE[pattern],
+      message: UNIFORM_RESULT_MESSAGE[profile.status],
+      footer,
+    };
+  }
+  const traits = profile.shown.map((letter) => {
+    const trait = traitForLetter(letter);
+    return {
+      letter,
+      label: fil ? TRAIT_LABEL_FIL[trait] : TRAIT_META[trait].label,
+    };
+  });
+  if (profile.status === "clear") {
+    return {
+      title: fil ? "Aking Holland Code" : "My Holland Code",
+      code: formatHollandCode(profile.code ?? []),
+      traits,
       footer,
     };
   }
   return {
-    title: fil ? "Aking Holland Code" : "My Holland Code",
-    code: formatHollandCode(code),
-    traits: code.map((letter) => {
-      const trait = traitForLetter(letter);
-      return {
-        letter,
-        label: fil ? TRAIT_LABEL_FIL[trait] : TRAIT_META[trait].label,
-      };
-    }),
+    title: fil ? "Aking mga interes sa RIASEC" : "My RIASEC interests",
+    code: "",
+    note:
+      profile.status === "undifferentiated"
+        ? "All six types scored the same."
+        : "These types scored the same, so no ordered code is given.",
+    traits,
     footer,
   };
 }
@@ -73,15 +87,22 @@ export interface ShareFonts {
 }
 
 const SIZE = 1080;
-// Badge centres for a one-, two- or three-letter code.
-const BADGE_CENTERS: Record<number, readonly number[]> = {
-  1: [540],
-  2: [360, 720],
-  3: [220, 540, 860],
-};
 // The emblem's own viewBox is 448x534.
 const BADGE_WIDTH = 252;
 const BADGE_HEIGHT = 300;
+
+// Evenly spaced badge centres for one to six types. Up to three keep the
+// original size and spacing (1: 540; 2: 360, 720; 3: 220, 540, 860); four to
+// six shrink so they still fit the 1080 card.
+function badgeLayout(count: number): { centers: number[]; scale: number } {
+  const scale = count <= 3 ? 1 : (3 / count) * 0.95;
+  const spacing = Math.min(360, count <= 3 ? 320 + (3 - count) * 20 : 960 / count);
+  const first = SIZE / 2 - (spacing * (count - 1)) / 2;
+  return {
+    centers: Array.from({ length: count }, (_, i) => first + i * spacing),
+    scale,
+  };
+}
 
 // A canvas cannot resolve var(), so the tokens are read off the root element.
 // The card therefore follows whichever theme the student is using.
@@ -224,21 +245,27 @@ export function drawShareCard(
     return;
   }
 
-  ctx.font = `800 168px ${fonts.heading}`;
-  ctx.fillText(content.code, SIZE / 2, 310);
+  if (content.note) {
+    ctx.font = `700 46px ${fonts.body}`;
+    const lines = wrapLines(ctx, content.note, 900);
+    const top = 290 - ((lines.length - 1) * 56) / 2;
+    lines.forEach((line, index) => {
+      ctx.fillText(line, SIZE / 2, top + index * 56);
+    });
+  } else {
+    ctx.font = `800 168px ${fonts.heading}`;
+    ctx.fillText(content.code, SIZE / 2, 310);
+  }
 
+  const { centers, scale } = badgeLayout(content.traits.length);
   content.traits.forEach(({ letter, label }, index) => {
-    const x = BADGE_CENTERS[content.traits.length]![index]!;
+    const x = centers[index]!;
     if (emblems) {
-      ctx.drawImage(
-        emblems[index]!,
-        x - BADGE_WIDTH / 2,
-        435,
-        BADGE_WIDTH,
-        BADGE_HEIGHT,
-      );
+      const width = BADGE_WIDTH * scale;
+      const height = BADGE_HEIGHT * scale;
+      ctx.drawImage(emblems[index]!, x - width / 2, 585 - height / 2, width, height);
     } else {
-      hexagonPath(ctx, x, 585, 130);
+      hexagonPath(ctx, x, 585, 130 * scale);
       ctx.fillStyle = palette.traits[letter];
       ctx.strokeStyle = palette.traits[letter];
       ctx.lineWidth = 16;
@@ -246,12 +273,12 @@ export function drawShareCard(
       ctx.fill();
       ctx.stroke();
       ctx.fillStyle = palette.traitInk;
-      ctx.font = `800 120px ${fonts.heading}`;
-      ctx.fillText(letter, x, 589);
+      ctx.font = `800 ${Math.round(120 * scale)}px ${fonts.heading}`;
+      ctx.fillText(letter, x, 585 + 4 * scale);
     }
 
     ctx.fillStyle = palette.foreground;
-    ctx.font = `700 42px ${fonts.heading}`;
+    ctx.font = `700 ${Math.round(42 * Math.max(scale, 0.7))}px ${fonts.heading}`;
     ctx.fillText(label, x, 800);
   });
 
@@ -263,10 +290,9 @@ export function drawShareCard(
 // `badges` are the rendered TraitEmblem SVGs, one per code letter, in order.
 // For the all-Yes / all-No patterns the card has no badges.
 export async function buildShareImage(
-  code: HollandCode,
+  profile: InterestProfile,
   badges: readonly SVGSVGElement[],
   language: QuestionLanguage = "en",
-  pattern: ResultPattern = "code",
 ): Promise<File> {
   const root = getComputedStyle(document.documentElement);
   const fonts: ShareFonts = {
@@ -284,7 +310,7 @@ export async function buildShareImage(
   ]);
 
   const palette = readSharePalette(root);
-  const content = shareCardContent(code, language, pattern);
+  const content = shareCardContent(profile, language);
 
   const render = async (
     emblems: readonly HTMLImageElement[] | null,
@@ -309,7 +335,7 @@ export async function buildShareImage(
   // whole card, so both land on the plain version.
   try {
     const emblems = await Promise.all(
-      code.map((letter, index) => {
+      profile.shown.map((letter, index) => {
         const trait = palette.traits[letter];
         const ink = palette.traitInk;
         return loadEmblem(

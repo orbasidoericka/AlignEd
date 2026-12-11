@@ -244,7 +244,7 @@ async function AdminDashboard({
 
       <Panel
         title="Strongest interest area"
-        description="The first letter of each student's code, on Holland's hexagon. Areas next to each other are closely related; the shape stretches toward the areas more students lead with."
+        description={`The first letter of each student's code, on Holland's hexagon. Areas next to each other are closely related; the shape stretches toward the areas more students lead with. Results with no code (All Yes, All No, or tied scores) are not counted here.`}
       >
         {summary.count === 0 ? (
           <EmptyState>No results yet.</EmptyState>
@@ -256,7 +256,11 @@ async function AdminDashboard({
       <div className="grid gap-4 md:grid-cols-2">
         <Panel
           title="Most common codes"
-          description="The ten Holland codes that come up most often."
+          description={`The ten Holland codes that come up most often.${
+            summary.tiedCount > 0
+              ? ` ${summary.tiedCount.toLocaleString()} ${summary.tiedCount === 1 ? "result" : "results"} had tied scores and no code, so ${summary.tiedCount === 1 ? "it is" : "they are"} not listed.`
+              : ""
+          }`}
         >
           {summary.topCodes.length === 0 ? (
             <EmptyState>No results yet.</EmptyState>

@@ -196,6 +196,11 @@ export function summarySheet(
       text(top ? top.code : "N/A"),
       top ? `${top.count} ${top.count === 1 ? "student" : "students"}, ${percent(top.count)}.` : "No results yet.",
     ],
+    [
+      "Tied results",
+      num(summary.tiedCount),
+      "Results with no code because types tied for the top three. Not in the code lists below.",
+    ],
   ];
   rows.push([text("Overview", SECTION)]);
   mergeAB();
@@ -260,14 +265,14 @@ export function summarySheet(
 
   table(
     "Strongest interest area",
-    "Each student counted once, under the first letter of their code.",
+    "Each student counted once, under the first letter of their code. All Yes, All No and tied results have none.",
     "Interest area",
     summary.byTopLetter.map((row) => ({ letter: row.letter, name: RIASEC_PATHWAYS[row.letter].name, count: row.count })),
     true,
   );
   table(
     "Most common codes",
-    "Full Holland codes, most frequent first (top 10).",
+    "Full Holland codes, most frequent first (top 10). Tied results have no code and are not listed.",
     "Code",
     summary.topCodes.map((row) => ({ name: row.code, count: row.count })),
     false,
@@ -325,12 +330,12 @@ export function resultsSheetRows(
   return [
     [text("Latest results", TITLE)],
     [text(`${scopeLine(results.length, scope)}. Newest first, with each student's score in every interest area.`, NOTE)],
-    [text(`Scores run from 0 to ${maxScore}. Bold scores are the letters in that student's code (every score for All Yes, none for All No). ${key}.`, NOTE)],
+    [text(`Scores run from 0 to ${maxScore}. Bold scores are the letters in that student's code (every score for All Yes, none for All No or Tied). ${key}.`, NOTE)],
     [],
     COLUMNS.map((column) => text(column.header ?? "", column.h === "left" ? HEAD_LEFT : HEAD)),
     ...results.map((result, i) => [
       num(excelDate(result.takenOn), body(i, { numFmt: "mmm d, yyyy", h: "left" })),
-      // ALL / NONE: the label across the three code cells (merged in
+      // ALL / NONE / TIED: the label across the three code cells (merged in
       // resultsToXlsx), on the row's own ground.
       ...(isUniformMarker(result.code)
         ? [
@@ -362,7 +367,7 @@ export function resultsSheetRows(
   ];
 }
 
-// Sheet rows (1-based) of the ALL / NONE results, whose label spans the
+// Sheet rows (1-based) of the ALL / NONE / TIED results, whose label spans the
 // three code columns.
 function markerRows(results: readonly SavedResult[]): number[] {
   return results.flatMap((result, i) =>

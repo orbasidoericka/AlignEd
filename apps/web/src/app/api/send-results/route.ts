@@ -15,7 +15,7 @@ import {
 } from "@/lib/results-email/email-content";
 import { createRateLimiter } from "@/lib/results-email/rate-limiter";
 import { resultsPdfPassword } from "@/lib/results-pdf/password";
-import { resultPattern } from "@/lib/riasec/scoring";
+import { interestProfile } from "@/lib/riasec/profile";
 import { renderResultsPdf } from "@/lib/results-pdf/render-results-pdf";
 
 // POST /api/send-results (PRD FR-8): emails a student their results as a
@@ -87,13 +87,11 @@ export async function POST(request: Request) {
       // attachment, and it is optional on the download too.
       age: "",
       scores: results.scores,
-      code: results.code,
       maxScore: results.maxScore,
       takenOn,
       password: resultsPdfPassword(
         results.nickname,
-        results.code,
-        resultPattern(results.scores, results.maxScore),
+        interestProfile(results.scores, results.maxScore),
       ),
     });
   } catch (error) {

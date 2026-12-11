@@ -55,12 +55,11 @@ import { buildShareImage } from "@/lib/results-share/build-share-image";
 import { QUESTIONS } from "@/lib/riasec/questions";
 import { RESULTS_ACTIONS_TEXT_FIL } from "@/lib/riasec/results-fil";
 import {
-  formatHollandCode,
-  maxScorePerTrait,
-  resultPattern,
-  UNIFORM_MARKER,
-} from "@/lib/riasec/scoring";
-import { studentHollandCode } from "@/lib/riasec/ties";
+  interestProfile,
+  passwordSuffix,
+  type InterestProfile,
+} from "@/lib/riasec/profile";
+import { formatHollandCode, maxScorePerTrait } from "@/lib/riasec/scoring";
 import { strandLabel } from "@/lib/riasec/types";
 import { useAssessmentStore } from "@/store/useAssessmentStore";
 
@@ -115,9 +114,24 @@ function IconTooltip({
   );
 }
 
-// Retake from the results navbar. Needs a TooltipProvider above it (the site
-// header has one).
-export function RetakeDialog() {
+// What the PDF password ends in, in words (PRD FR-7.3).
+function passwordHintEn(result: InterestProfile): string {
+  if (result.status === "all" || result.status === "none") {
+    return `Your nickname, then ${passwordSuffix(result)}.`;
+  }
+  return result.status === "clear"
+    ? "Your nickname, then your RIASEC code letters."
+    : "Your nickname, then the letters shown on your results.";
+}
+
+// Retake from the results navbar (an icon with a tooltip, which needs a
+// TooltipProvider above it; the site header has one), or as a plain button
+// inside a result that has no ordered code (PRD FR-4.6).
+export function RetakeDialog({
+  variant = "icon",
+}: {
+  variant?: "icon" | "button";
+}) {
   const router = useRouter();
   const reset = useAssessmentStore((state) => state.reset);
   const fil = useAssessmentStore((state) => state.language) === "fil";
@@ -130,18 +144,33 @@ export function RetakeDialog() {
 
   return (
     <AlertDialog>
-      <IconTooltip
-        trigger={
-          <AlertDialogTrigger
-            render={navTrigger}
-            aria-label="Retake assessment"
-          >
-            <RotateCcwIcon className="size-4" aria-hidden />
-          </AlertDialogTrigger>
-        }
-      >
-        {t ? t.tooltip : "Retake assessment"}
-      </IconTooltip>
+      {variant === "button" ? (
+        <AlertDialogTrigger
+          render={
+            <Button
+              variant="outline"
+              size="lg"
+              className="rounded-full bg-card"
+            />
+          }
+        >
+          <RotateCcwIcon className="size-4" aria-hidden />
+          Retake the assessment
+        </AlertDialogTrigger>
+      ) : (
+        <IconTooltip
+          trigger={
+            <AlertDialogTrigger
+              render={navTrigger}
+              aria-label="Retake assessment"
+            >
+              <RotateCcwIcon className="size-4" aria-hidden />
+            </AlertDialogTrigger>
+          }
+        >
+          {t ? t.tooltip : "Retake assessment"}
+        </IconTooltip>
+      )}
       <AlertDialogContent lang={fil ? "fil" : undefined}>
         {/* First in focus order, so the harmless control gets focus. */}
         <AlertDialogCornerClose label={t ? t.close : "Close"} />
@@ -179,17 +208,15 @@ export function RetakeDialog() {
 function DownloadPdfDialog() {
   const profile = useAssessmentStore((state) => state.profile);
   const scores = useAssessmentStore((state) => state.scores);
-  const tiePicks = useAssessmentStore((state) => state.tiePicks);
   const completedAt = useAssessmentStore((state) => state.completedAt);
   const lastUpdated = useAssessmentStore((state) => state.lastUpdated);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
 
   const takenOn = resultsTakenOn(completedAt, lastUpdated);
-  const code = studentHollandCode(scores, tiePicks);
-  // All Yes / all No show no code, so the password ends in ALL or NONE.
-  const pattern = resultPattern(scores, maxScorePerTrait(QUESTIONS));
-  const password = resultsPdfPassword(profile.nickname, code, pattern);
+  // The letters on the results (or ALL / NONE) end the password (PRD FR-7.3).
+  const result = interestProfile(scores, maxScorePerTrait(QUESTIONS));
+  const password = resultsPdfPassword(profile.nickname, result);
 
   const download = async () => {
     setBusy(true);
@@ -201,7 +228,6 @@ function DownloadPdfDialog() {
         strand: strandLabel(profile.strand),
         age: profile.age,
         scores,
-        code,
         maxScore: maxScorePerTrait(QUESTIONS),
         takenOn,
         password,
@@ -245,9 +271,7 @@ function DownloadPdfDialog() {
             {password}
           </p>
           <p className="text-sm text-muted-foreground">
-            {pattern === "code"
-              ? "Your nickname, then your RIASEC code letters."
-              : `Your nickname, then ${UNIFORM_MARKER[pattern]}.`}{" "}
+            {passwordHintEn(result)}{" "}
             Password is CASE-SENSITIVE.
           </p>
         </div>
@@ -281,13 +305,12 @@ function DownloadPdfDialog() {
 // the tap, and the preview shows the student exactly what they would post.
 function ShareResultsDialog() {
   const scores = useAssessmentStore((state) => state.scores);
-  const tiePicks = useAssessmentStore((state) => state.tiePicks);
   const language = useAssessmentStore((state) => state.language);
   const fil = language === "fil";
   const t = fil ? RESULTS_ACTIONS_TEXT_FIL.share : null;
-  const code = studentHollandCode(scores, tiePicks);
   // All Yes / all No: the card carries the paragraph, not a code or badges.
-  const pattern = resultPattern(scores, maxScorePerTrait(QUESTIONS));
+  const result = interestProfile(scores, maxScorePerTrait(QUESTIONS));
+  const hasBadges = result.status !== "all" && result.status !== "none";
   const [image, setImage] = useState<{ file: File; url: string } | null>(null);
   // The browser's name for what went wrong, shown so a phone screenshot says
   // why: phones have no console to read.
@@ -308,13 +331,12 @@ function ShareResultsDialog() {
     setFailure(null);
     try {
       const file = await buildShareImage(
-        code,
+        result,
         [
           ...(badges.current?.querySelectorAll<SVGSVGElement>(":scope > svg") ??
             []),
         ],
         language,
-        pattern,
       );
       if (thisBuild !== latestBuild.current) return;
       setImage({ file, url: URL.createObjectURL(file) });
@@ -336,7 +358,7 @@ function ShareResultsDialog() {
       await navigator.share({
         files: [image.file],
         title:
-          pattern === "code"
+          result.status === "clear"
             ? fil
               ? "Ang Aking Holland Code sa AlignEd"
               : "My AlignEd Holland Code"
@@ -356,8 +378,10 @@ function ShareResultsDialog() {
       }}
     >
       <div ref={badges} className="hidden" aria-hidden>
-        {pattern === "code" &&
-          code.map((letter) => <TraitEmblem key={letter} letter={letter} />)}
+        {hasBadges &&
+          result.shown.map((letter) => (
+            <TraitEmblem key={letter} letter={letter} />
+          ))}
       </div>
       <IconTooltip
         trigger={
@@ -372,7 +396,7 @@ function ShareResultsDialog() {
         <DialogHeader>
           <DialogTitle>{t ? t.title : "Share my results"}</DialogTitle>
           <DialogDescription>
-            {pattern === "code"
+            {result.status === "clear"
               ? t
                 ? t.description
                 : "This picture shows your Holland Code and nothing about who you are. You choose whether to post it and where."
@@ -402,8 +426,8 @@ function ShareResultsDialog() {
           <img
             src={image.url}
             alt={
-              pattern === "code"
-                ? `Your results picture, showing Holland Code ${formatHollandCode(code)}`
+              result.status === "clear"
+                ? `Your results picture, showing Holland Code ${formatHollandCode(result.code ?? [])}`
                 : "Your results picture, showing your RIASEC results summary"
             }
             className="mx-auto w-full max-w-72 rounded-2xl border border-border"
@@ -456,15 +480,13 @@ const EMAIL_ERRORS: Record<Exclude<SendOutcome, "sent">, string> = {
 function EmailResultsDialog() {
   const profile = useAssessmentStore((state) => state.profile);
   const scores = useAssessmentStore((state) => state.scores);
-  const tiePicks = useAssessmentStore((state) => state.tiePicks);
   const completedAt = useAssessmentStore((state) => state.completedAt);
   const lastUpdated = useAssessmentStore((state) => state.lastUpdated);
   const fil = useAssessmentStore((state) => state.language) === "fil";
   const t = fil ? RESULTS_ACTIONS_TEXT_FIL.email : null;
   const takenOn = resultsTakenOn(completedAt, lastUpdated);
-  const code = studentHollandCode(scores, tiePicks);
-  const pattern = resultPattern(scores, maxScorePerTrait(QUESTIONS));
-  const password = resultsPdfPassword(profile.nickname, code, pattern);
+  const result = interestProfile(scores, maxScorePerTrait(QUESTIONS));
+  const password = resultsPdfPassword(profile.nickname, result);
   const [email, setEmail] = useState("");
   const [consent, setConsent] = useState(false);
   // Honeypot: hidden from people and screen readers, so only bots fill it.
@@ -484,7 +506,6 @@ function EmailResultsDialog() {
       website,
       nickname: profile.nickname,
       gradeLevel: profile.gradeLevel,
-      code,
       scores,
       maxScore: maxScorePerTrait(QUESTIONS),
       takenOn,
@@ -534,13 +555,13 @@ function EmailResultsDialog() {
             {t ? t.passwordSave : "Save it now. It isn't in the email."}
           </p>
           <p className="text-xs text-muted-foreground">
-            {pattern === "code"
-              ? t
-                ? t.passwordHint
-                : "Your nickname, then your code letters. Case-sensitive."
-              : t
-                ? t.passwordHintUniform(UNIFORM_MARKER[pattern])
-                : `Your nickname, then ${UNIFORM_MARKER[pattern]}. Case-sensitive.`}
+            {result.status === "clear" && t
+              ? t.passwordHint
+              : result.status === "all" || result.status === "none"
+                ? t
+                  ? t.passwordHintUniform(passwordSuffix(result))
+                  : `Your nickname, then ${passwordSuffix(result)}. Case-sensitive.`
+                : `${passwordHintEn(result)} Case-sensitive.`}
           </p>
         </div>
 
