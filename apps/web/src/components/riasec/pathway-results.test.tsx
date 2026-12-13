@@ -368,6 +368,31 @@ describe("PathwayResults for results with ties", () => {
     expect(document.body).not.toHaveTextContent(/#2|#3/);
   });
 
+  it("ranks a tie in the student's own order once they arrange it", () => {
+    render(
+      <PathwayResults
+        profile={interestProfile(
+          {
+            realistic: 7,
+            investigative: 5,
+            artistic: 5,
+            social: 3,
+            enterprising: 2,
+            conventional: 1,
+          },
+          7,
+          ["R", "A", "I"],
+        )}
+      />,
+    );
+    expect(
+      screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent),
+    ).toEqual(["Realistic", "Artistic", "Investigative"]);
+    expect(screen.getByText("Your second RIASEC type")).toBeInTheDocument();
+    expect(screen.getByText("Your third RIASEC type")).toBeInTheDocument();
+    expect(screen.queryByText("Tied for second place")).toBeNull();
+  });
+
   it("shows every type competing for the last places, without discarding any", () => {
     render(<PathwayResults profile={profileOf(7, 6, 5, 5, 2, 1)} />);
     expect(

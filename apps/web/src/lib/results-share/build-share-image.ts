@@ -61,6 +61,17 @@ export function shareCardContent(
       footer,
     };
   }
+  // A tie inside the top three is still shown as a code, its tied letters
+  // in display order and not ranked (PRD FR-4.2). The card shows no ranks,
+  // so it needs no tie note.
+  if (profile.status === "tied") {
+    return {
+      title: fil ? "Aking Holland Code" : "My Holland Code",
+      code: formatHollandCode(profile.shown),
+      traits,
+      footer,
+    };
+  }
   return {
     title: fil ? "Aking mga interes sa RIASEC" : "My RIASEC interests",
     code: "",

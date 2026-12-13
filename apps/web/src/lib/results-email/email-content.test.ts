@@ -61,6 +61,20 @@ describe("validateRequest", () => {
     expect(withResults({ scores: { ...scores, social: "lots" } }).ok).toBe(false);
   });
 
+  it("accepts an optional tie order of up to three distinct letters, and nothing else", () => {
+    const withOrder = (tieOrder: unknown) =>
+      validateRequest({ ...valid, results: { ...valid.results, tieOrder } });
+    const ok = withOrder(["R", "A", "I"]);
+    expect(ok.ok && ok.value.results.tieOrder).toEqual(["R", "A", "I"]);
+    const absent = validateRequest(valid);
+    expect(absent.ok && absent.value.results).not.toHaveProperty("tieOrder");
+    expect(withOrder(["R", "R"]).ok).toBe(false);
+    expect(withOrder(["X"]).ok).toBe(false);
+    expect(withOrder(["R", "I", "A", "S"]).ok).toBe(false);
+    expect(withOrder("RAI").ok).toBe(false);
+    expect(withOrder(["<b>"]).ok).toBe(false);
+  });
+
   it("passes the honeypot through so the route can quietly drop bots", () => {
     const result = validateRequest({ ...valid, website: "spam.example" });
     expect(result.ok && result.value.website).toBe("spam.example");

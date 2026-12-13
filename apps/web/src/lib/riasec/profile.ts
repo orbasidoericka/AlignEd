@@ -13,7 +13,10 @@ import type { RiasecScores } from "@/store/useAssessmentStore";
 // FR-4.1 to FR-4.4, after the finalized RIASEC guidelines 3 to 10). Nothing is
 // chosen for the student and no fixed letter order breaks a tie: types that
 // share a score form a tier and are listed together. The R-I-A-S-E-C order
-// inside a tier is a display order, never a rank.
+// inside a tier is a display order, never a rank. A student may optionally
+// put the types of a `tied` or `unresolved` profile in order themselves
+// ("Arrange tied types", PRD FR-4.2): that order, and only that, turns it
+// into a code.
 //
 //  clear            Places 1..n (n up to 3, only types above 0) are each held
 //                   by one type. The only status with an ordered code.
@@ -54,6 +57,11 @@ export interface InterestProfile {
   shown: RiasecLetter[];
   /** The tiers that do not (listed under "See the other types"). */
   others: ScoreTier[];
+  /**
+   * The code is the student's own order for types that tied (a `tied` or
+   * `unresolved` profile they chose to arrange). The tiers still mark the tie.
+   */
+  chosenOrder: boolean;
 }
 
 const LETTERS: readonly RiasecLetter[] = TRAIT_ORDER.map(
@@ -63,7 +71,39 @@ const LETTERS: readonly RiasecLetter[] = TRAIT_ORDER.map(
 export function interestProfile(
   scores: RiasecScores,
   max: number,
+  tieOrder?: readonly RiasecLetter[],
 ): InterestProfile {
+  const base = baseProfile(scores, max);
+  if (!tieOrder || !isValidTieOrder(base, tieOrder)) return base;
+  // For `unresolved`, the contested tier's types the student did not pick
+  // move to "See the other types", still marked as tied.
+  const contested = base.tiers.find(
+    (tier) =>
+      tier.letters.some((letter) => !tieOrder.includes(letter)) &&
+      tier.letters.some((letter) => tieOrder.includes(letter)),
+  );
+  const others = contested
+    ? [
+        {
+          ...contested,
+          letters: contested.letters.filter(
+            (letter) => !tieOrder.includes(letter),
+          ),
+        },
+        ...base.others.filter((tier) => tier !== contested),
+      ]
+    : base.others;
+  return {
+    ...base,
+    status: "clear",
+    code: [...tieOrder],
+    shown: [...tieOrder],
+    others,
+    chosenOrder: true,
+  };
+}
+
+function baseProfile(scores: RiasecScores, max: number): InterestProfile {
   const byScore = new Map<number, RiasecLetter[]>();
   for (const letter of LETTERS) {
     const score = scores[traitForLetter(letter)];
@@ -91,6 +131,7 @@ export function interestProfile(
       code: null,
       shown: pattern === "all" ? [...LETTERS] : [],
       others: pattern === "all" ? [] : tiers,
+      chosenOrder: false,
     };
   }
   if (tiers.length === 1) {
@@ -100,6 +141,7 @@ export function interestProfile(
       code: null,
       shown: [...LETTERS],
       others: [],
+      chosenOrder: false,
     };
   }
 
@@ -122,12 +164,153 @@ export function interestProfile(
   const others = tiers.filter((tier) => !shownTiers.includes(tier));
   const anyTie = shownTiers.some((tier) => tier.tied);
   if (straddling) {
-    return { status: "unresolved", tiers, code: null, shown, others };
+    return {
+      status: "unresolved",
+      tiers,
+      code: null,
+      shown,
+      others,
+      chosenOrder: false,
+    };
   }
   if (anyTie) {
-    return { status: "tied", tiers, code: null, shown, others };
+    return {
+      status: "tied",
+      tiers,
+      code: null,
+      shown,
+      others,
+      chosenOrder: false,
+    };
   }
-  return { status: "clear", tiers, code: shown, shown, others };
+  return {
+    status: "clear",
+    tiers,
+    code: shown,
+    shown,
+    others,
+    chosenOrder: false,
+  };
+}
+
+// The places a student may arrange: the tiers that fill the code, top
+// down, each with how many of its types take a place. A `tied` profile
+// reorders types inside their tiers (every type of each tier is placed); an
+// `unresolved` one also chooses which of the contested tier's types fit the
+// last places (`take` below the tier's size). Nothing else can be arranged.
+function arrangePlan(
+  base: InterestProfile,
+): { tier: ScoreTier; take: number }[] {
+  if (base.status !== "tied" && base.status !== "unresolved") return [];
+  const length = Math.min(
+    3,
+    base.tiers.reduce(
+      (count, tier) => count + (tier.score > 0 ? tier.letters.length : 0),
+      0,
+    ),
+  );
+  const plan: { tier: ScoreTier; take: number }[] = [];
+  let filled = 0;
+  for (const tier of base.tiers) {
+    if (tier.score <= 0 || filled >= length) break;
+    const take = Math.min(tier.letters.length, length - filled);
+    plan.push({ tier, take });
+    filled += take;
+  }
+  return plan;
+}
+
+/** True when the profile has tied places a student may optionally arrange. */
+export function canArrangeTies(base: InterestProfile): boolean {
+  return arrangePlan(base).length > 0;
+}
+
+// A student's order is usable only on a `tied` or `unresolved` profile, and
+// only when it follows that profile's plan: each tier's places filled by its
+// own types, once each. A stale or partial order (answers changed, a
+// tampered request) is ignored and the tie stays.
+export function isValidTieOrder(
+  base: InterestProfile,
+  order: readonly RiasecLetter[],
+): boolean {
+  const plan = arrangePlan(base);
+  if (plan.length === 0) return false;
+  if (new Set(order).size !== order.length) return false;
+  let at = 0;
+  for (const { tier, take } of plan) {
+    const slice = order.slice(at, at + take);
+    if (
+      slice.length !== take ||
+      !slice.every((letter) => tier.letters.includes(letter))
+    ) {
+      return false;
+    }
+    at += take;
+  }
+  return at === order.length;
+}
+
+export interface TieQuestion {
+  /** The place being decided, 1 to 3. */
+  place: number;
+  /** The types still open for that place, in R-I-A-S-E-C order (display only). */
+  candidates: RiasecLetter[];
+  /** Their shared score. */
+  score: number;
+}
+
+// Walks the places from the top. An untied tier fills its place by itself; a
+// tied tier takes the student's picks one place at a time, and when only one
+// type is left for the tier's last place it fills it by itself. Picks that
+// do not fit (left over from other answers) stop the walk at that question.
+function walkTies(
+  base: InterestProfile,
+  picks: readonly RiasecLetter[],
+): { order: RiasecLetter[]; question: TieQuestion | null } {
+  const order: RiasecLetter[] = [];
+  let next = 0;
+  for (const { tier, take } of arrangePlan(base)) {
+    const open = [...tier.letters];
+    for (let taken = 0; taken < take; taken++) {
+      if (open.length === 1) {
+        order.push(open[0]!);
+        break;
+      }
+      const pick = picks[next];
+      if (pick === undefined || !open.includes(pick)) {
+        return {
+          order,
+          question: {
+            place: order.length + 1,
+            candidates: open,
+            score: tier.score,
+          },
+        };
+      }
+      order.push(pick);
+      open.splice(open.indexOf(pick), 1);
+      next++;
+    }
+  }
+  return { order, question: null };
+}
+
+/** The next tied place the student has not decided, or null once all are. */
+export function nextTieQuestion(
+  base: InterestProfile,
+  picks: readonly RiasecLetter[],
+): TieQuestion | null {
+  return walkTies(base, picks).question;
+}
+
+/** The full order these picks give, or null while a tied place is open. */
+export function tieOrderFromPicks(
+  base: InterestProfile,
+  picks: readonly RiasecLetter[],
+): RiasecLetter[] | null {
+  if (arrangePlan(base).length === 0) return null;
+  const { order, question } = walkTies(base, picks);
+  return question ? null : order;
 }
 
 /** The tier a shown type belongs to. */
@@ -153,6 +336,9 @@ export function passwordSuffix(profile: InterestProfile): string {
 export function storedCodeValue(
   profile: InterestProfile,
 ): string {
+  // The student's own order is theirs to see, not a scored code: the row
+  // still records the tie.
+  if (profile.chosenOrder) return "TIED";
   if (profile.status === "clear") return (profile.code ?? []).join("");
   if (profile.status === "all") return "ALL";
   if (profile.status === "none") return "NONE";

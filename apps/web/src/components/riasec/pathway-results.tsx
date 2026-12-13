@@ -20,7 +20,7 @@ interface PathwayResultsProps {
 // One card per shown type, highest score first, as a swipeable carousel, with
 // a button below that opens the other types in a popup. A type alone on its
 // score gets a place banner; types sharing a score get a "Tied for ..." banner
-// and are never put in order; the all-Yes and undifferentiated results show no
+// and are never put in order, unless the student arranged them themselves; the all-Yes and undifferentiated results show no
 // banner. Careers are never ranked:
 // every major and related pathway from the official sheet is listed as an
 // equal-weight tag in the sheet's order, with no match labels or scores.
@@ -31,8 +31,11 @@ export function PathwayResults({ profile, className }: PathwayResultsProps) {
 
   const bannered =
     profile.status !== "all" && profile.status !== "undifferentiated";
-  const slides = profile.shown.map((letter) => {
+  const slides = profile.shown.map((letter, index) => {
     const tier = tierOf(profile, letter);
+    // A tie the student put in order (FR-4.2) reads in their order; the
+    // score bars above still mark it as tied.
+    const tiedBanner = bannered && tier.tied && !profile.chosenOrder;
     return {
       letter,
       name: fil ? PATHWAY_NAME_FIL[letter] : RIASEC_PATHWAYS[letter].name,
@@ -40,8 +43,14 @@ export function PathwayResults({ profile, className }: PathwayResultsProps) {
       content: (
         <PathwayCard
           letter={letter}
-          rank={bannered && !tier.tied ? tier.firstPlace : undefined}
-          tiedPlace={bannered && tier.tied ? tier.firstPlace : undefined}
+          rank={
+            bannered && !tiedBanner
+              ? profile.chosenOrder
+                ? index + 1
+                : tier.firstPlace
+              : undefined
+          }
+          tiedPlace={tiedBanner ? tier.firstPlace : undefined}
         />
       ),
     };

@@ -35,10 +35,18 @@ export function contestedTier(
   return { tier, placesLeft: 3 - (tier.firstPlace - 1) };
 }
 
+/** Under a code the student ordered themselves (PRD FR-4.2). */
+export const CHOSEN_ORDER_NOTE =
+  "You chose this order for types that tied in score.";
+
 /** The heading over the emblems when there is no ordered code. */
 export const NO_CODE_HEADING = "Your top interests";
 
-/** One short explanation of why no ordered code is given (nothing is invented). */
+/**
+ * One short explanation of a result with ties or no code (nothing is
+ * invented). For `tied`, the code is still shown, so it says the tied
+ * letters are not ranked.
+ */
 export function noCodeSummary(profile: InterestProfile): string {
   switch (profile.status) {
     case "tied": {
@@ -47,7 +55,7 @@ export function noCodeSummary(profile: InterestProfile): string {
         (tier) =>
           `${joinNames(tier.letters)} scored the same (${tier.score})`,
       );
-      return `${groups.join(". ")}, so they are shown as tied, not put in order. A three-letter code is given only when your top three can be told apart.`;
+      return `${groups.join(". ")}, so they are tied: their order in your code is not a ranking.`;
     }
     case "unresolved": {
       const contested = contestedTier(profile)!;
@@ -85,5 +93,7 @@ export function statusNote(profile: InterestProfile): string | null {
 
 /** The words that stand for the result in the PDF and share image headline. */
 export function profileHeadline(profile: InterestProfile): string {
-  return profile.status === "clear" ? "Your Holland Code" : NO_CODE_HEADING;
+  return profile.status === "clear" || profile.status === "tied"
+    ? "Your Holland Code"
+    : NO_CODE_HEADING;
 }

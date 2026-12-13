@@ -108,6 +108,13 @@ describe("drawShareCard", () => {
     expect(drawn.join(" ")).not.toMatch(/R-I-A/);
   });
 
+  it("shows a tie inside the top three as a code, like the results page", () => {
+    const content = shareCardContent(profileOf(7, 5, 5, 3, 2, 1));
+    expect(content.title).toBe("My Holland Code");
+    expect(content.code).toBe("R-I-A");
+    expect(content.note).toBeUndefined();
+  });
+
   it("fits six badges for an undifferentiated profile", () => {
     const ctx = fakeContext();
     const content = shareCardContent(profileOf(4, 4, 4, 4, 4, 4));

@@ -105,7 +105,7 @@ describe("buildResultsPdf", () => {
     expect(ordinary).not.toContain("strongest");
   });
 
-  it("shows tied types as tied, with no code, for a tie inside the top three", () => {
+  it("titles a tie inside the top three as a code, with the tie stated and marked", () => {
     const text = JSON.stringify(
       buildResultsPdf({
         ...input,
@@ -113,8 +113,9 @@ describe("buildResultsPdf", () => {
         password: "MARIRIA",
       }).content,
     );
-    expect(text).toContain("YOUR TOP INTERESTS");
-    expect(text).toContain("Investigative and Artistic scored the same (5)");
+    expect(text).toContain("YOUR HOLLAND CODE");
+    expect(text).not.toContain("YOUR TOP INTERESTS");
+    expect(text).toContain("Investigative and Artistic scored the same (5), so they are tied: their order in your code is not a ranking.");
     expect(text).toContain("Thinkers (tied)");
     expect(text).not.toContain("Your Holland Code is");
     expect(text).not.toContain("R-I-A");

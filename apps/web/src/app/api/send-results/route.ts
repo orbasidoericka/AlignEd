@@ -88,10 +88,13 @@ export async function POST(request: Request) {
       age: "",
       scores: results.scores,
       maxScore: results.maxScore,
+      // The student's optional order for a tie (PRD FR-4.2): letters only,
+      // used only when it fits the scores. Nothing of it is stored.
+      tieOrder: results.tieOrder,
       takenOn,
       password: resultsPdfPassword(
         results.nickname,
-        interestProfile(results.scores, results.maxScore),
+        interestProfile(results.scores, results.maxScore, results.tieOrder),
       ),
     });
   } catch (error) {

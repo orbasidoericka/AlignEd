@@ -89,6 +89,26 @@ describe("useAssessmentStore", () => {
     expect(scores.realistic).toBe(1);
   });
 
+  it("drops the student's tie order whenever an answer changes or the quiz resets", () => {
+    const state = () => useAssessmentStore.getState();
+    state().setAnswer("q1", { trait: "artistic", value: 1 });
+    state().setTieOrder(["R", "A", "I"]);
+    state().setAnswer("q1", { trait: "artistic", value: 0 });
+    expect(state().tieOrder).toEqual([]);
+
+    state().setTieOrder(["R", "A", "I"]);
+    state().clearAnswer("q1");
+    expect(state().tieOrder).toEqual([]);
+
+    state().setTieOrder(["R", "A", "I"]);
+    state().resetAnswers();
+    expect(state().tieOrder).toEqual([]);
+
+    state().setTieOrder(["R", "A", "I"]);
+    state().reset();
+    expect(state().tieOrder).toEqual([]);
+  });
+
   it("clearAnswer on an unanswered question is a no-op", () => {
     const { setAnswer, clearAnswer } = useAssessmentStore.getState();
     setAnswer("q1", { trait: "artistic", value: 1 });

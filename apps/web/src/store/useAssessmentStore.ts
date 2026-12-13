@@ -21,6 +21,7 @@ import {
 } from "@/lib/riasec/types";
 import type {
   GradeLevel,
+  RiasecLetter,
   ShsStrand,
   ShsTrack,
 } from "@/lib/riasec/types";
@@ -69,6 +70,11 @@ interface AssessmentState {
   // The saved-results ID (ALGN-XXXX-XXXX) once these results are saved to
   // the server, so they are saved only once. Cleared with the answers.
   resultsId: string | null;
+  // The student's optional order for the types of a tied result ("Arrange
+  // tied types", PRD FR-4.2), all shown letters in place order; empty while
+  // the result is shown as tied. Cleared whenever an answer changes, since
+  // that can change the tie; lib/riasec/profile.ts ignores a stale one.
+  tieOrder: RiasecLetter[];
 }
 
 interface AssessmentActions {
@@ -79,6 +85,7 @@ interface AssessmentActions {
   setLanguage: (language: QuestionLanguage) => void;
   setProfile: (patch: Partial<ProfileState>) => void;
   setResultsId: (resultsId: string | null) => void;
+  setTieOrder: (order: RiasecLetter[]) => void;
   resetAnswers: () => void;
   reset: () => void;
 }
@@ -284,6 +291,7 @@ export const useAssessmentStore = create<AssessmentStore>()(
       lastUpdated: null,
       completedAt: null,
       resultsId: null,
+      tieOrder: [],
       setTotalQuestions: (total) =>
         set({ totalQuestions: total, lastUpdated: new Date().toISOString() }),
       setCurrentStep: (step) =>
@@ -311,6 +319,7 @@ export const useAssessmentStore = create<AssessmentStore>()(
             scores,
             lastUpdated: now,
             completedAt: state.completedAt ?? (finished ? now : null),
+            tieOrder: [],
           };
         }),
       // Discards a single answer (e.g. after a rapid-answer block) so the
@@ -335,6 +344,7 @@ export const useAssessmentStore = create<AssessmentStore>()(
             scores,
             lastUpdated: new Date().toISOString(),
             completedAt: finished ? state.completedAt : null,
+            tieOrder: [],
           };
         }),
       // A display preference, not session activity: it must not restart the
@@ -346,6 +356,8 @@ export const useAssessmentStore = create<AssessmentStore>()(
           lastUpdated: new Date().toISOString(),
         })),
       setResultsId: (resultsId) => set({ resultsId }),
+      // A display choice on Results, not session activity (like setLanguage).
+      setTieOrder: (tieOrder) => set({ tieOrder }),
       // Retake keeps the profile (PRD FR-3.6): only answers and scores clear.
       resetAnswers: () =>
         set({
@@ -355,6 +367,7 @@ export const useAssessmentStore = create<AssessmentStore>()(
           lastUpdated: new Date().toISOString(),
           completedAt: null,
           resultsId: null,
+          tieOrder: [],
         }),
       reset: () =>
         set({
@@ -367,6 +380,7 @@ export const useAssessmentStore = create<AssessmentStore>()(
           lastUpdated: null,
           completedAt: null,
           resultsId: null,
+          tieOrder: [],
         }),
     }),
     {
@@ -422,6 +436,7 @@ export const useAssessmentStore = create<AssessmentStore>()(
         lastUpdated: state.lastUpdated,
         completedAt: state.completedAt,
         resultsId: state.resultsId,
+        tieOrder: state.tieOrder,
       }),
       migrate: (persisted, version) => {
         // v1 payloads predate the profile step; inject an empty profile.
@@ -468,7 +483,9 @@ export const useAssessmentStore = create<AssessmentStore>()(
         // drops the old typed "Others" text, and fills in the track.
         // v11 removed the student's tie picks (PRD FR-4.2): ties are now shown
         // as ties, never ordered by a choice, so a stored `tiePicks` key is
-        // dropped below.
+        // dropped below. The optional `tieOrder` (2026-12-13) needed no bump:
+        // merge's spread over the defaults gives an older session none, so it
+        // is simply shown as tied.
 
         // v10 split the combined notice into separate Data Privacy Policy and
         // Terms and Conditions tabs: an older accept never saw that split, so

@@ -37,6 +37,7 @@ import {
 } from "@/components/ui/dialog";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
+import { TieOrderDialog } from "@/components/journey/tie-order-dialog";
 import { TraitEmblem } from "@/components/riasec/trait-emblem";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
@@ -85,6 +86,8 @@ export function ResultsKeepsakeActions() {
         <DownloadPdfDialog />
         <EmailResultsDialog />
         <ShareResultsDialog />
+        {/* Only a result with tied places shows it (PRD FR-4.2). */}
+        <TieOrderDialog />
       </div>
     </TooltipProvider>
   );
@@ -125,13 +128,8 @@ function passwordHintEn(result: InterestProfile): string {
 }
 
 // Retake from the results navbar (an icon with a tooltip, which needs a
-// TooltipProvider above it; the site header has one), or as a plain button
-// inside a result that has no ordered code (PRD FR-4.6).
-export function RetakeDialog({
-  variant = "icon",
-}: {
-  variant?: "icon" | "button";
-}) {
+// TooltipProvider above it; the site header has one).
+export function RetakeDialog() {
   const router = useRouter();
   const reset = useAssessmentStore((state) => state.reset);
   const fil = useAssessmentStore((state) => state.language) === "fil";
@@ -144,33 +142,18 @@ export function RetakeDialog({
 
   return (
     <AlertDialog>
-      {variant === "button" ? (
-        <AlertDialogTrigger
-          render={
-            <Button
-              variant="outline"
-              size="lg"
-              className="rounded-full bg-card"
-            />
-          }
-        >
-          <RotateCcwIcon className="size-4" aria-hidden />
-          Retake the assessment
-        </AlertDialogTrigger>
-      ) : (
-        <IconTooltip
-          trigger={
-            <AlertDialogTrigger
-              render={navTrigger}
-              aria-label="Retake assessment"
-            >
-              <RotateCcwIcon className="size-4" aria-hidden />
-            </AlertDialogTrigger>
-          }
-        >
-          {t ? t.tooltip : "Retake assessment"}
-        </IconTooltip>
-      )}
+      <IconTooltip
+        trigger={
+          <AlertDialogTrigger
+            render={navTrigger}
+            aria-label="Retake assessment"
+          >
+            <RotateCcwIcon className="size-4" aria-hidden />
+          </AlertDialogTrigger>
+        }
+      >
+        {t ? t.tooltip : "Retake assessment"}
+      </IconTooltip>
       <AlertDialogContent lang={fil ? "fil" : undefined}>
         {/* First in focus order, so the harmless control gets focus. */}
         <AlertDialogCornerClose label={t ? t.close : "Close"} />
@@ -208,6 +191,7 @@ export function RetakeDialog({
 function DownloadPdfDialog() {
   const profile = useAssessmentStore((state) => state.profile);
   const scores = useAssessmentStore((state) => state.scores);
+  const tieOrder = useAssessmentStore((state) => state.tieOrder);
   const completedAt = useAssessmentStore((state) => state.completedAt);
   const lastUpdated = useAssessmentStore((state) => state.lastUpdated);
   const [busy, setBusy] = useState(false);
@@ -215,7 +199,11 @@ function DownloadPdfDialog() {
 
   const takenOn = resultsTakenOn(completedAt, lastUpdated);
   // The letters on the results (or ALL / NONE) end the password (PRD FR-7.3).
-  const result = interestProfile(scores, maxScorePerTrait(QUESTIONS));
+  const result = interestProfile(
+    scores,
+    maxScorePerTrait(QUESTIONS),
+    tieOrder,
+  );
   const password = resultsPdfPassword(profile.nickname, result);
 
   const download = async () => {
@@ -229,6 +217,7 @@ function DownloadPdfDialog() {
         age: profile.age,
         scores,
         maxScore: maxScorePerTrait(QUESTIONS),
+        tieOrder,
         takenOn,
         password,
       });
@@ -305,11 +294,16 @@ function DownloadPdfDialog() {
 // the tap, and the preview shows the student exactly what they would post.
 function ShareResultsDialog() {
   const scores = useAssessmentStore((state) => state.scores);
+  const tieOrder = useAssessmentStore((state) => state.tieOrder);
   const language = useAssessmentStore((state) => state.language);
   const fil = language === "fil";
   const t = fil ? RESULTS_ACTIONS_TEXT_FIL.share : null;
   // All Yes / all No: the card carries the paragraph, not a code or badges.
-  const result = interestProfile(scores, maxScorePerTrait(QUESTIONS));
+  const result = interestProfile(
+    scores,
+    maxScorePerTrait(QUESTIONS),
+    tieOrder,
+  );
   const hasBadges = result.status !== "all" && result.status !== "none";
   const [image, setImage] = useState<{ file: File; url: string } | null>(null);
   // The browser's name for what went wrong, shown so a phone screenshot says
@@ -480,12 +474,17 @@ const EMAIL_ERRORS: Record<Exclude<SendOutcome, "sent">, string> = {
 function EmailResultsDialog() {
   const profile = useAssessmentStore((state) => state.profile);
   const scores = useAssessmentStore((state) => state.scores);
+  const tieOrder = useAssessmentStore((state) => state.tieOrder);
   const completedAt = useAssessmentStore((state) => state.completedAt);
   const lastUpdated = useAssessmentStore((state) => state.lastUpdated);
   const fil = useAssessmentStore((state) => state.language) === "fil";
   const t = fil ? RESULTS_ACTIONS_TEXT_FIL.email : null;
   const takenOn = resultsTakenOn(completedAt, lastUpdated);
-  const result = interestProfile(scores, maxScorePerTrait(QUESTIONS));
+  const result = interestProfile(
+    scores,
+    maxScorePerTrait(QUESTIONS),
+    tieOrder,
+  );
   const password = resultsPdfPassword(profile.nickname, result);
   const [email, setEmail] = useState("");
   const [consent, setConsent] = useState(false);
@@ -508,6 +507,7 @@ function EmailResultsDialog() {
       gradeLevel: profile.gradeLevel,
       scores,
       maxScore: maxScorePerTrait(QUESTIONS),
+      tieOrder,
       takenOn,
     });
     setSending(false);

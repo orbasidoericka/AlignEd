@@ -1,6 +1,6 @@
 // Copyright (c) 2026 EdTech. All rights reserved.
 
-import type { GradeLevel } from "@/lib/riasec/types";
+import type { GradeLevel, RiasecLetter } from "@/lib/riasec/types";
 import type { RiasecScores } from "@/store/useAssessmentStore";
 
 // Calls the app's own /api/send-results route. Only letters, numbers, the
@@ -23,6 +23,9 @@ export interface SendResultsInput {
   gradeLevel: GradeLevel | null;
   scores: RiasecScores;
   maxScore: number;
+  // The student's optional order for a tied result (PRD FR-4.2); empty when
+  // it is shown as tied.
+  tieOrder?: readonly RiasecLetter[];
   // When the assessment was finished; printed on the PDF.
   takenOn: Date;
 }
@@ -52,6 +55,9 @@ export async function sendResultsEmail(
           gradeLevel: input.gradeLevel,
           scores: input.scores,
           maxScore: input.maxScore,
+          ...(input.tieOrder && input.tieOrder.length > 0
+            ? { tieOrder: input.tieOrder }
+            : {}),
           takenOn: localDate(input.takenOn),
         },
       }),

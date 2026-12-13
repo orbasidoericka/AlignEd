@@ -8,7 +8,6 @@ import { BentoGrid, BentoGridItem } from "@/components/aceternity/bento-grid";
 import { CareerLookDialog } from "@/components/career-look/career-look-dialog";
 import {
   ResultsKeepsakeActions,
-  RetakeDialog,
 } from "@/components/journey/results-actions";
 import { ResultsExpiryNote } from "@/components/journey/results-expiry-note";
 import { SavedResultsPanel } from "@/components/journey/saved-results-panel";
@@ -28,9 +27,9 @@ import { QUESTIONS } from "@/lib/riasec/questions";
 import { RESULTS_TEXT_FIL } from "@/lib/riasec/results-fil";
 import { interestProfile } from "@/lib/riasec/profile";
 import {
+  CHOSEN_ORDER_NOTE,
   NO_CODE_HEADING,
   noCodeSummary,
-  statusNote,
 } from "@/lib/riasec/profile-copy";
 import {
   formatHollandCode,
@@ -59,6 +58,14 @@ const EMBLEM_COLUMNS: Record<number, string> = {
   6: "grid-cols-[repeat(3,1fr)]",
 };
 
+// Left-column rows the code's emblem cell spans from lg: label, heading and
+// actions, plus one per note under the heading.
+const CODE_ROW_SPAN: Record<number, string> = {
+  3: "lg:row-span-3",
+  4: "lg:row-span-4",
+  5: "lg:row-span-5",
+};
+
 // Bento spans collapse in the printed PDF so it stays one column.
 const printSingle = "print:col-span-1 print:row-span-1";
 
@@ -68,6 +75,7 @@ export function ResultsDashboard() {
   const scores = useAssessmentStore((state) => state.scores);
   const nickname = useAssessmentStore((state) => state.profile.nickname);
   const fil = useAssessmentStore((state) => state.language) === "fil";
+  const tieOrder = useAssessmentStore((state) => state.tieOrder);
   const t = RESULTS_TEXT_FIL;
   // The type's formal name (Realistic, Investigative, ...).
   const typeName = (letter: RiasecLetter) =>
@@ -83,14 +91,25 @@ export function ResultsDashboard() {
   // Everything below derives from the scores alone (PRD FR-4): an ordered
   // code only when the top three can be told apart, ties shown as ties, and
   // all-Yes / all-No with a fixed paragraph in place of a code (FR-4.4).
-  const profile = useMemo(() => interestProfile(scores, max), [scores, max]);
+  // A tied result may carry the student's own optional order (FR-4.2), which
+  // makes it a code; `arrangeable` keeps the button for changing or undoing it.
+  const profile = useMemo(
+    () => interestProfile(scores, max, tieOrder),
+    [scores, max, tieOrder],
+  );
   const uniform =
     profile.status === "all" || profile.status === "none"
       ? profile.status
       : null;
-  const code = profile.code ?? [];
-  const note = statusNote(profile);
-  const noCode = !uniform && profile.status !== "clear";
+  // A tie, inside a settled top three or for its last places, still reads as
+  // "You are an A-S-E": the letters shown sit in R-I-A-S-E-C display order,
+  // the tied ones marked Tied, never ranked, until the student arranges them
+  // (FR-4.2). Only an undifferentiated result keeps "Your top interests".
+  const tied = profile.status === "tied" || profile.status === "unresolved";
+  const code = profile.code ?? (tied ? profile.shown : []);
+  const noCode = !uniform && profile.status !== "clear" && !tied;
+  const isTied = (letter: RiasecLetter) =>
+    profile.tiers.find((tier) => tier.letters.includes(letter))?.tied ?? false;
   const highlighted: readonly RiasecLetter[] = profile.shown;
 
   return (
@@ -190,8 +209,8 @@ export function ResultsDashboard() {
                   </div>
                 </div>
               ) : noCode ? (
-                // Tied, unresolved or undifferentiated: every relevant type
-                // is shown and no ordered code is made up (FR-4.1, FR-4.2).
+                // Undifferentiated: all six types are shown and no code is
+                // made up (FR-4.1, FR-4.2).
                 <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center lg:gap-x-8">
                   <h2
                     id="code-heading"
@@ -269,7 +288,15 @@ export function ResultsDashboard() {
                   {formatHollandCode(code)}
                 </span>
               </h2>
-              {code.length < 3 ? (
+              {tied ? (
+                <p
+                  lang="en"
+                  className="-mt-2 max-w-prose text-sm text-pretty text-muted-foreground lg:col-start-1"
+                  data-testid="no-code-summary"
+                >
+                  {noCodeSummary(profile)}
+                </p>
+              ) : code.length < 3 ? (
                 <p
                   lang={fil ? "fil" : undefined}
                   className="-mt-2 text-sm text-muted-foreground lg:col-start-1"
@@ -277,6 +304,15 @@ export function ResultsDashboard() {
                   {shortCodeNote(code, fil ? "fil" : "en")}
                 </p>
               ) : null}
+              {profile.chosenOrder && (
+                <p
+                  lang="en"
+                  className="-mt-2 text-sm text-muted-foreground lg:col-start-1"
+                  data-testid="chosen-order-note"
+                >
+                  {CHOSEN_ORDER_NOTE}
+                </p>
+              )}
               {/* The code spelled as emblems, each centered over its own
                   name in equal-width columns. The emblems are decorative (the
                   h2 says the letters); the names stay readable. */}
@@ -287,7 +323,11 @@ export function ResultsDashboard() {
                 className={cn(
                   "grid w-fit gap-x-1 min-[360px]:gap-x-2 min-[400px]:gap-x-3 sm:gap-x-5 lg:col-start-2 lg:row-start-1 lg:mr-32 lg:gap-x-8",
                   EMBLEM_COLUMNS[code.length],
-                  code.length < 3 ? "lg:row-span-4" : "lg:row-span-3",
+                  CODE_ROW_SPAN[
+                    3 +
+                      (tied || code.length < 3 ? 1 : 0) +
+                      (profile.chosenOrder ? 1 : 0)
+                  ],
                 )}
               >
                 {code.map((letter) => (
@@ -305,6 +345,11 @@ export function ResultsDashboard() {
                     >
                       {typeName(letter)}
                     </span>
+                    {tied && isTied(letter) && (
+                      <span className="rounded-full bg-tag px-2 py-0.5 text-[0.6875rem] font-semibold text-tag-foreground">
+                        Tied
+                      </span>
+                    )}
                   </li>
                 ))}
               </ul>
@@ -464,28 +509,6 @@ export function ResultsDashboard() {
               className={cn("md:col-span-3", printSingle)}
             >
               <PathwayResults profile={profile} />
-            </BlurFade>
-          )}
-
-          {/* Limits of a result with no ordered code, and the next steps
-              (PRD FR-4.6): never called invalid. */}
-          {note && (
-            <BlurFade
-              inView
-              delay={0.12}
-              className={cn("md:col-span-3", printSingle)}
-            >
-              <div
-                data-testid="status-note"
-                className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-5 shadow-bento sm:p-6 print:shadow-none"
-              >
-                <p lang="en" className="text-sm font-semibold text-foreground">
-                  {note}
-                </p>
-                <div className="print:hidden" data-print-hidden>
-                  <RetakeDialog variant="button" />
-                </div>
-              </div>
             </BlurFade>
           )}
 

@@ -5,8 +5,11 @@ import { describe, expect, it } from "vitest";
 import {
   hasCode,
   interestProfile,
+  isValidTieOrder,
+  nextTieQuestion,
   passwordSuffix,
   storedCodeValue,
+  tieOrderFromPicks,
 } from "./profile";
 import type { RiasecScores } from "@/store/useAssessmentStore";
 
@@ -132,5 +135,99 @@ describe("interestProfile", () => {
       }
       if (first.status === "unresolved") expect(first.shown.length).toBeGreaterThanOrEqual(4);
     }
+  });
+});
+
+describe("optional tie order (FR-4.2)", () => {
+  const ordered = (
+    v: [number, number, number, number, number, number],
+    order: Parameters<typeof interestProfile>[2],
+  ) => interestProfile(scores(...v), 7, order);
+
+  it("turns a tied profile into the student's code, keeping the tie in the tiers", () => {
+    const p = ordered([7, 5, 5, 3, 2, 1], ["R", "A", "I"]);
+    expect(p.status).toBe("clear");
+    expect(p.chosenOrder).toBe(true);
+    expect(p.code).toEqual(["R", "A", "I"]);
+    expect(p.shown).toEqual(["R", "A", "I"]);
+    expect(p.tiers[1]).toMatchObject({ letters: ["I", "A"], tied: true });
+    expect(passwordSuffix(p)).toBe("RAI");
+    // The saved row records the tie, never the student's order.
+    expect(storedCodeValue(p)).toBe("TIED");
+  });
+
+  it("ignores an order that moves a type out of its own tier", () => {
+    const p = ordered([7, 5, 5, 3, 2, 1], ["I", "R", "A"]);
+    expect(p.status).toBe("tied");
+    expect(p.chosenOrder).toBe(false);
+  });
+
+  it("ignores partial, repeated, stale and foreign orders", () => {
+    for (const order of [
+      ["R", "A"],
+      ["R", "A", "A"],
+      ["R", "A", "S"],
+      [],
+    ] as const) {
+      expect(ordered([7, 5, 5, 3, 2, 1], order).status).toBe("tied");
+    }
+  });
+
+  it("ignores any order on a profile with nothing to arrange", () => {
+    expect(ordered([1, 6, 5, 4, 0, 2], ["I", "S", "A"]).code).toEqual(["I", "A", "S"]);
+    expect(ordered([4, 4, 4, 4, 4, 4], ["R", "I", "A"]).status).toBe("undifferentiated");
+    expect(ordered([7, 7, 7, 7, 7, 7], ["R", "I", "A"]).status).toBe("all");
+  });
+
+  it("lets the student pick which competing types take the last places (unresolved)", () => {
+    // R 7, then A, E and C on 6: three types for two places.
+    const p = ordered([7, 0, 6, 0, 6, 6], ["R", "E", "C"]);
+    expect(p.status).toBe("clear");
+    expect(p.chosenOrder).toBe(true);
+    expect(p.code).toEqual(["R", "E", "C"]);
+    expect(p.shown).toEqual(["R", "E", "C"]);
+    // The one left out moves to "See the other types", still marked tied.
+    expect(p.others[0]).toMatchObject({ letters: ["A"], score: 6, tied: true });
+    expect(storedCodeValue(p)).toBe("TIED");
+    // Two of the three, not all three, and none from outside the tier.
+    expect(ordered([7, 0, 6, 0, 6, 6], ["R", "E", "A", "C"]).status).toBe("unresolved");
+    expect(ordered([7, 0, 6, 0, 6, 6], ["R", "E", "S"]).status).toBe("unresolved");
+    expect(ordered([7, 0, 6, 0, 6, 6], ["E", "R", "C"]).status).toBe("unresolved");
+  });
+
+  it("asks twice for two open places among three competitors, then stops", () => {
+    const base = profile(7, 0, 6, 0, 6, 6);
+    expect(nextTieQuestion(base, [])).toEqual({ place: 2, candidates: ["A", "E", "C"], score: 6 });
+    expect(nextTieQuestion(base, ["E"])).toEqual({ place: 3, candidates: ["A", "C"], score: 6 });
+    expect(tieOrderFromPicks(base, ["E"])).toBeNull();
+    expect(tieOrderFromPicks(base, ["E", "A"])).toEqual(["R", "E", "A"]);
+  });
+
+  it("asks nothing for an undifferentiated profile", () => {
+    expect(nextTieQuestion(profile(4, 4, 4, 4, 4, 4), [])).toBeNull();
+    expect(tieOrderFromPicks(profile(4, 4, 4, 4, 4, 4), [])).toBeNull();
+  });
+
+  it("asks once for a two-way tie and fills the last type itself", () => {
+    const base = profile(7, 5, 5, 3, 2, 1);
+    expect(nextTieQuestion(base, [])).toEqual({ place: 2, candidates: ["I", "A"], score: 5 });
+    expect(tieOrderFromPicks(base, [])).toBeNull();
+    expect(nextTieQuestion(base, ["A"])).toBeNull();
+    expect(tieOrderFromPicks(base, ["A"])).toEqual(["R", "A", "I"]);
+  });
+
+  it("asks twice for a three-way tie", () => {
+    const base = profile(0, 6, 0, 6, 6, 0);
+    expect(nextTieQuestion(base, [])?.place).toBe(1);
+    expect(nextTieQuestion(base, ["S"])).toEqual({ place: 2, candidates: ["I", "E"], score: 6 });
+    expect(tieOrderFromPicks(base, ["S", "E"])).toEqual(["S", "E", "I"]);
+    expect(isValidTieOrder(base, ["S", "E", "I"])).toBe(true);
+  });
+
+  it("stops at a pick that does not fit, and asks nothing on an untied profile", () => {
+    const base = profile(7, 5, 5, 3, 2, 1);
+    expect(nextTieQuestion(base, ["S"])?.place).toBe(2);
+    expect(nextTieQuestion(profile(1, 6, 5, 4, 0, 2), [])).toBeNull();
+    expect(tieOrderFromPicks(profile(1, 6, 5, 4, 0, 2), [])).toBeNull();
   });
 });

@@ -9,8 +9,9 @@ import type {
 import { pathwaysForCode } from "@/lib/riasec/career-pathways";
 import { interestProfile } from "@/lib/riasec/profile";
 import {
-  NO_CODE_HEADING,
+  CHOSEN_ORDER_NOTE,
   noCodeSummary,
+  profileHeadline,
   statusNote,
 } from "@/lib/riasec/profile-copy";
 import { shortCodeNote } from "@/lib/riasec/short-code";
@@ -37,6 +38,8 @@ export interface ResultsPdfInput {
   age: string;
   scores: RiasecScores;
   maxScore: number;
+  /** The student's optional order for a tied result (PRD FR-4.2). */
+  tieOrder?: readonly RiasecLetter[] | undefined;
   takenOn: Date;
   password: string;
   // Guards the permissions below. Nobody needs to know it: pass a random
@@ -135,7 +138,8 @@ export function buildResultsPdf(input: ResultsPdfInput): TDocumentDefinitions {
   // Derived from the scores alone, exactly as on the results page (PRD FR-4):
   // an ordered code only when the top three can be told apart; ties shown as
   // ties; all Yes / all No with the fixed paragraph and no code (FR-4.4).
-  const profile = interestProfile(scores, maxScore);
+  // A tie the student arranged reads as their code, as on screen.
+  const profile = interestProfile(scores, maxScore, input.tieOrder);
   const code = profile.code ?? [];
   // The letters set in bold and given pathway blocks.
   const shown: readonly RiasecLetter[] = profile.shown;
@@ -272,7 +276,9 @@ export function buildResultsPdf(input: ResultsPdfInput): TDocumentDefinitions {
         {
           text:
             profile.status === "clear"
-              ? code.length === 3
+              ? profile.chosenOrder
+                ? `Your Holland Code is ${formatHollandCode(code)}. ${CHOSEN_ORDER_NOTE}`
+                : code.length === 3
                 ? `Your Holland Code is ${formatHollandCode(code)}: the three types with your highest scores.`
                 : `Your Holland Code is ${formatHollandCode(code)}. ${shortCodeNote(code)}`
               : noCodeSummary(profile),
@@ -335,7 +341,7 @@ export function buildResultsPdf(input: ResultsPdfInput): TDocumentDefinitions {
       { text: `Assessment taken ${longDate(input.takenOn)}`, color: MUTED },
 
       eyebrow(
-        profile.status === "clear" || uniform ? "Your Holland Code" : NO_CODE_HEADING,
+        uniform ? "Your Holland Code" : profileHeadline(profile),
       ),
       ...codeSection,
 
