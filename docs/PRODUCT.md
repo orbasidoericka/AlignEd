@@ -26,6 +26,7 @@ No accounts or authentication. No university/HEI directory or school mapping. No
 Product app with one brand surface: the landing page is brand register (identity, warmth, persuasion); Profile, Assessment, and Results are product register (task-focused, consistent, calm). See `DESIGN.md`.
 
 ## Changelog
+- 2026-12-13 · results · Competing types never make a code longer than three: open places show as "?" slots with the competitors listed and offered when arranging; tie wording is now "equally endorsed". See PRD FR-4.2. · Requested.
 - 2026-12-13 · results · A result where several types compete for the last top-three places is also headed "You are an …" with every competing type marked Tied. See PRD FR-4.2. · Requested.
 - 2026-12-13 · results · The optional "Arrange tied types" button also covers results where several types compete for the last top-three places. See PRD FR-4.2. · Requested.
 - 2026-12-13 · results · A tie inside the top three is headed as a code again ("You are an R-I-A"), with the tied types marked Tied and not ranked. See PRD FR-4.2. · Requested.

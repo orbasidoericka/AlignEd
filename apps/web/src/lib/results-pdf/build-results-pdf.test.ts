@@ -115,7 +115,7 @@ describe("buildResultsPdf", () => {
     );
     expect(text).toContain("YOUR HOLLAND CODE");
     expect(text).not.toContain("YOUR TOP INTERESTS");
-    expect(text).toContain("Investigative and Artistic scored the same (5), so they are tied: their order in your code is not a ranking.");
+    expect(text).toContain("Investigative and Artistic were equally endorsed (5), so they are tied: their order in your code is not a ranking.");
     expect(text).toContain("Thinkers (tied)");
     expect(text).not.toContain("Your Holland Code is");
     expect(text).not.toContain("R-I-A");
@@ -130,7 +130,7 @@ describe("buildResultsPdf", () => {
         password: "MARIRIAS",
       }).content,
     );
-    expect(text).toContain("Artistic and Social all scored 5");
+    expect(text).toContain("Artistic and Social were equally endorsed (5)");
     expect(text).toContain("No three-letter code is given");
     expect(text).toContain("cannot say which comes first");
     expect(text).toContain("retake the assessment");

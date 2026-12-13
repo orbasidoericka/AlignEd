@@ -28,6 +28,7 @@ import { RESULTS_TEXT_FIL } from "@/lib/riasec/results-fil";
 import { interestProfile } from "@/lib/riasec/profile";
 import {
   CHOSEN_ORDER_NOTE,
+  contestedTier,
   NO_CODE_HEADING,
   noCodeSummary,
 } from "@/lib/riasec/profile-copy";
@@ -46,8 +47,8 @@ import { cn } from "@/lib/utils";
 const DISCLAIMER_EN =
   "The RIASEC assessment is designed solely to evaluate career interests; it does not measure a student’s skills, abilities, general intelligence, or academic aptitudes, and it does not decide admission eligibility. Results provide general suggestions for potential career pathways based on current preferences and should not be interpreted as a definitive prediction of future employment or career success. This inventory is best used as an exploratory tool alongside skill evaluations, academic performance records, and career counseling. Scores are provisional indicators of the interests you expressed: this online Yes/No version adapts the printed test, and the two have not been formally compared.";
 
-// One equal column per shown letter (a code has one to three; a tied result
-// can show up to six).
+// One equal column per shown letter (a code has one to three; an
+// undifferentiated result shows six).
 const EMBLEM_COLUMNS: Record<number, string> = {
   1: "grid-cols-[repeat(1,1fr)]",
   2: "grid-cols-[repeat(2,1fr)]",
@@ -64,6 +65,7 @@ const CODE_ROW_SPAN: Record<number, string> = {
   3: "lg:row-span-3",
   4: "lg:row-span-4",
   5: "lg:row-span-5",
+  6: "lg:row-span-6",
 };
 
 // Bento spans collapse in the printed PDF so it stays one column.
@@ -101,13 +103,26 @@ export function ResultsDashboard() {
     profile.status === "all" || profile.status === "none"
       ? profile.status
       : null;
-  // A tie, inside a settled top three or for its last places, still reads as
-  // "You are an A-S-E": the letters shown sit in R-I-A-S-E-C display order,
-  // the tied ones marked Tied, never ranked, until the student arranges them
-  // (FR-4.2). Only an undifferentiated result keeps "Your top interests".
-  const tied = profile.status === "tied" || profile.status === "unresolved";
-  const code = profile.code ?? (tied ? profile.shown : []);
-  const noCode = !uniform && profile.status !== "clear" && !tied;
+  // A tie still reads as "You are an A-S-E", never more than three places
+  // (FR-4.2). Inside a settled top three the tied letters sit in R-I-A-S-E-C
+  // display order, marked Tied and never ranked. When several types compete
+  // for the last places, only the settled leaders are emblems; each open
+  // place is a "?" slot, and the competitors are listed under the summary
+  // (the arrange dialog offers every one of them). Only an undifferentiated
+  // result keeps "Your top interests".
+  const tied = profile.status === "tied";
+  const contest = contestedTier(profile);
+  const unresolved = contest !== null;
+  const leaders = contest
+    ? profile.shown.filter((letter) => !contest.tier.letters.includes(letter))
+    : [];
+  const openPlaces = contest?.placesLeft ?? 0;
+  const ties = tied || unresolved;
+  const code = profile.code ?? (tied ? profile.shown : leaders);
+  const heading = unresolved
+    ? [...leaders, ...Array<string>(openPlaces).fill("?")].join("-")
+    : formatHollandCode(code);
+  const noCode = !uniform && profile.status !== "clear" && !ties;
   const isTied = (letter: RiasecLetter) =>
     profile.tiers.find((tier) => tier.letters.includes(letter))?.tied ?? false;
   const highlighted: readonly RiasecLetter[] = profile.shown;
@@ -284,11 +299,9 @@ export function ResultsDashboard() {
                 className="-mt-2 text-3xl font-bold text-foreground sm:text-4xl lg:col-start-1 lg:text-5xl"
               >
                 {fil ? t.youAre : "You are an"}{" "}
-                <span className="whitespace-nowrap">
-                  {formatHollandCode(code)}
-                </span>
+                <span className="whitespace-nowrap">{heading}</span>
               </h2>
-              {tied ? (
+              {ties ? (
                 <p
                   lang="en"
                   className="-mt-2 max-w-prose text-sm text-pretty text-muted-foreground lg:col-start-1"
@@ -304,6 +317,24 @@ export function ResultsDashboard() {
                   {shortCodeNote(code, fil ? "fil" : "en")}
                 </p>
               ) : null}
+              {contest && (
+                <ul
+                  aria-label="Types competing for the open places"
+                  className="-mt-1 flex flex-wrap gap-2 lg:col-start-1"
+                  data-testid="competing-types"
+                >
+                  {contest.tier.letters.map((letter) => (
+                    <li
+                      key={letter}
+                      lang={fil ? "fil" : undefined}
+                      className="flex items-center gap-1.5 rounded-full bg-tag py-1 pr-3 pl-1 text-sm font-semibold text-tag-foreground"
+                    >
+                      <TraitEmblem letter={letter} className="size-7" />
+                      {typeName(letter)}
+                    </li>
+                  ))}
+                </ul>
+              )}
               {profile.chosenOrder && (
                 <p
                   lang="en"
@@ -322,10 +353,11 @@ export function ResultsDashboard() {
               <ul
                 className={cn(
                   "grid w-fit gap-x-1 min-[360px]:gap-x-2 min-[400px]:gap-x-3 sm:gap-x-5 lg:col-start-2 lg:row-start-1 lg:mr-32 lg:gap-x-8",
-                  EMBLEM_COLUMNS[code.length],
+                  EMBLEM_COLUMNS[unresolved ? 3 : code.length],
                   CODE_ROW_SPAN[
                     3 +
-                      (tied || code.length < 3 ? 1 : 0) +
+                      (ties || code.length < 3 ? 1 : 0) +
+                      (unresolved ? 1 : 0) +
                       (profile.chosenOrder ? 1 : 0)
                   ],
                 )}
@@ -352,12 +384,32 @@ export function ResultsDashboard() {
                     )}
                   </li>
                 ))}
+                {Array.from({ length: openPlaces }, (_, index) => (
+                  <li
+                    key={`open-${index}`}
+                    data-testid="open-place"
+                    className="flex flex-col items-center gap-1.5 text-center"
+                  >
+                    <span
+                      aria-hidden
+                      className="flex size-16 items-center justify-center rounded-full border-2 border-dashed border-muted-foreground/60 font-heading text-3xl font-bold text-muted-foreground sm:size-20 lg:size-24"
+                    >
+                      ?
+                    </span>
+                    <span className="text-[0.6875rem] text-muted-foreground min-[360px]:text-xs min-[400px]:text-sm sm:text-base">
+                      Open place
+                    </span>
+                    <span className="rounded-full bg-tag px-2 py-0.5 text-[0.6875rem] font-semibold text-tag-foreground">
+                      Tied
+                    </span>
+                  </li>
+                ))}
               </ul>
               <div
                 className="flex flex-wrap items-center gap-2 lg:col-start-1 print:hidden"
                 data-print-hidden
               >
-                <CareerLookDialog code={code} />
+                <CareerLookDialog code={unresolved ? profile.shown : code} />
                 <ResultsKeepsakeActions />
               </div>
               </div>

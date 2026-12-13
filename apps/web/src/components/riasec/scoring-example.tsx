@@ -111,9 +111,8 @@ export function ScoringExample({
         )}
         {tiedTier && (
           <p className="text-sm text-pretty text-muted-foreground">
-            {joinNames(tiedTier.letters)}{" "}
-            {tiedTier.letters.length === 2 ? "both" : "all"} scored{" "}
-            {tiedTier.score}. When types tie, they are shown as tied, not put
+            {joinNames(tiedTier.letters)} were equally endorsed (
+            {tiedTier.score}). When types tie, they are shown as tied, not put
             in order, and no three-letter code is given.
           </p>
         )}

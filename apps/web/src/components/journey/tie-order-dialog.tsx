@@ -113,9 +113,8 @@ export function TieOrderDialog() {
                 Arrange your tied types
               </DialogTitle>
               <DialogDescription className="text-base text-pretty">
-                {joinNames(question.candidates)}{" "}
-                {question.candidates.length === 2 ? "both" : "all"} scored{" "}
-                {question.score}. {PLACE_QUESTION[question.place - 1]}
+                {joinNames(question.candidates)} were equally endorsed (
+                {question.score}). {PLACE_QUESTION[question.place - 1]}
               </DialogDescription>
               <p className="text-sm text-muted-foreground">
                 This is optional. Close this anytime to keep them shown as

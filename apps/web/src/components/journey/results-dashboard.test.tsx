@@ -295,7 +295,7 @@ describe("ResultsDashboard greeting", () => {
       screen.getByRole("heading", { level: 2, name: "Your top interests" }),
     ).toBeInTheDocument();
     expect(screen.getByTestId("no-code-summary")).toHaveTextContent(
-      "All six types scored 4, so your interest profile is undifferentiated",
+      "All six types were equally endorsed (4), so your interest profile is undifferentiated",
     );
     // No separate note card on screen (the PDF keeps the status note).
     expect(screen.queryByTestId("status-note")).toBeNull();
@@ -311,18 +311,25 @@ describe("ResultsDashboard greeting", () => {
     // R 7, then I and A on 5, S 3: the top three are settled, with a tie inside.
     const INSIDE = { realistic: 7, investigative: 5, artistic: 5, social: 3, enterprising: 2, conventional: 1 };
 
-    it("shows every competing type under \"You are an\", ranks none, and asks for no choice", async () => {
+    it("shows the leader plus open places under \"You are an\", lists every competitor, and asks for no choice", async () => {
       completeAssessment("FERF", COMPETING);
       render(<ResultsDashboard />);
 
       expect(screen.queryByRole("dialog")).toBeNull();
-      // Realistic, then the three competitors, in display order.
+      // Never more than three places: Realistic, then two open places.
       expect(
-        screen.getByRole("heading", { level: 2, name: /You are an\s+R-S-E-C/ }),
+        screen.getByRole("heading", { level: 2, name: /You are an\s+R-\?-\?/ }),
       ).toBeInTheDocument();
+      expect(screen.getAllByTestId("open-place")).toHaveLength(2);
+      // Every competitor is still listed, so none is dropped.
+      expect(
+        within(screen.getByTestId("competing-types"))
+          .getAllByRole("listitem")
+          .map((li) => li.textContent),
+      ).toEqual(["Social", "Enterprising", "Conventional"]);
       expect(screen.queryByRole("heading", { name: "Your top interests" })).toBeNull();
       expect(screen.getByTestId("no-code-summary")).toHaveTextContent(
-        "Social, Enterprising and Conventional all scored 5, so they compete for the last 2 places in your top three. No three-letter code is given",
+        "Social, Enterprising and Conventional were equally endorsed (5), so they compete for the last 2 places in your top three. No three-letter code is given",
       );
       // Realistic leads; the three tied types are all shown, none ranked.
       expect(screen.getByText("Your top RIASEC type")).toBeInTheDocument();
@@ -342,7 +349,7 @@ describe("ResultsDashboard greeting", () => {
       ).toBeInTheDocument();
       expect(screen.queryByRole("heading", { name: "Your top interests" })).toBeNull();
       expect(screen.getByTestId("no-code-summary")).toHaveTextContent(
-        "Investigative and Artistic scored the same (5), so they are tied: their order in your code is not a ranking.",
+        "Investigative and Artistic were equally endorsed (5), so they are tied: their order in your code is not a ranking.",
       );
       // The emblems mark the two tied types, and only those.
       const card = screen.getByRole("heading", { level: 2, name: /You are an/ })
@@ -442,7 +449,7 @@ describe("ResultsDashboard greeting", () => {
         completeAssessment("FERF", COMPETING);
         render(<ResultsDashboard />);
         expect(
-          screen.getByRole("heading", { level: 2, name: /You are an\s+R-S-E-C/ }),
+          screen.getByRole("heading", { level: 2, name: /You are an\s+R-\?-\?/ }),
         ).toBeInTheDocument();
         fireEvent.click(arrange());
         const dialog = screen.getByRole("dialog");

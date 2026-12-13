@@ -253,6 +253,7 @@ One scale, defined in `globals.css` (`--elev-*` in `:root` and `.dark`, exposed 
 Dark values are black-based with no blue tint and a faint inset top highlight, because the light blue-tinted values vanish on the navy page. Print zeroes all shadows.
 
 ## Changelog
+- 2026-12-13 · results · Unresolved results: leaders as emblems plus dashed "?" Open place slots (muted dashed circle, Tied chip) and a row of competitor chips (small emblem + name, `bg-tag`) under the summary; tie copy says "equally endorsed". · requested.
 - 2026-12-13 · results · Unresolved results use the "You are an …" code layout like tied ones (Tied chips, summary line); only undifferentiated keeps "Your top interests". · requested.
 - 2026-12-13 · results · "Arrange tied types" icon moves beside Share in the code card (round outline, like the other keepsake icons); the status note card at the bottom of Results is removed. · requested.
 - 2026-12-13 · results · "Arrange tied types" becomes an icon-only navbar button beside Retake (tooltip says optional); the in-card pill and its note are gone; the status note card drops its Retake button. · requested.

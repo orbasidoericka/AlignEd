@@ -99,7 +99,7 @@ describe("drawShareCard", () => {
     const tied = profileOf(7, 6, 5, 5, 2, 1); // R, I lead; A and S compete
     const content = shareCardContent(tied);
     expect(content.code).toBe("");
-    expect(content.note).toMatch(/scored the same/);
+    expect(content.note).toMatch(/equally endorsed/);
     expect(content.traits.map((trait) => trait.letter)).toEqual(["R", "I", "A", "S"]);
     const emblems = content.traits.map(() => ({})) as unknown as CanvasImageSource[];
     drawShareCard(ctx, content, palette, fonts, emblems);

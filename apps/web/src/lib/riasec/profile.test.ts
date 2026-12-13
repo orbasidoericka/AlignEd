@@ -203,6 +203,26 @@ describe("optional tie order (FR-4.2)", () => {
     expect(tieOrderFromPicks(base, ["E", "A"])).toEqual(["R", "E", "A"]);
   });
 
+  it("offers every type tied into the top three, even four or more, to pick from", () => {
+    // R, I, A and S all on 6: nobody leads, and three places go to four types.
+    const base = profile(6, 6, 6, 6, 0, 0);
+    expect(base.status).toBe("unresolved");
+    expect(nextTieQuestion(base, [])).toEqual({
+      place: 1,
+      candidates: ["R", "I", "A", "S"],
+      score: 6,
+    });
+    expect(nextTieQuestion(base, ["S", "A"])).toEqual({
+      place: 3,
+      candidates: ["R", "I"],
+      score: 6,
+    });
+    expect(tieOrderFromPicks(base, ["S", "A", "R"])).toEqual(["S", "A", "R"]);
+    const chosen = interestProfile(scores(6, 6, 6, 6, 0, 0), 7, ["S", "A", "R"]);
+    expect(chosen.code).toEqual(["S", "A", "R"]);
+    expect(chosen.others[0]).toMatchObject({ letters: ["I"], score: 6 });
+  });
+
   it("asks nothing for an undifferentiated profile", () => {
     expect(nextTieQuestion(profile(4, 4, 4, 4, 4, 4), [])).toBeNull();
     expect(tieOrderFromPicks(profile(4, 4, 4, 4, 4, 4), [])).toBeNull();

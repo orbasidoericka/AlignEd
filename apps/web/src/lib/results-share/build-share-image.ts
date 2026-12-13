@@ -77,8 +77,8 @@ export function shareCardContent(
     code: "",
     note:
       profile.status === "undifferentiated"
-        ? "All six types scored the same."
-        : "These types scored the same, so no ordered code is given.",
+        ? "All six types were equally endorsed."
+        : "These types were equally endorsed, so no ordered code is given.",
     traits,
     footer,
   };

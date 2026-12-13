@@ -53,7 +53,7 @@ export function noCodeSummary(profile: InterestProfile): string {
       const tied = shownTiers(profile).filter((tier) => tier.tied);
       const groups = tied.map(
         (tier) =>
-          `${joinNames(tier.letters)} scored the same (${tier.score})`,
+          `${joinNames(tier.letters)} were equally endorsed (${tier.score})`,
       );
       return `${groups.join(". ")}, so they are tied: their order in your code is not a ranking.`;
     }
@@ -62,11 +62,11 @@ export function noCodeSummary(profile: InterestProfile): string {
       const { tier, placesLeft } = contested;
       const places =
         placesLeft === 1 ? "the last place" : `the last ${placesLeft} places`;
-      return `${joinNames(tier.letters)} all scored ${tier.score}, so they compete for ${places} in your top three. No three-letter code is given, and every one of them is shown.`;
+      return `${joinNames(tier.letters)} were equally endorsed (${tier.score}), so they compete for ${places} in your top three. No three-letter code is given, and every one of them is shown.`;
     }
     case "undifferentiated": {
       const score = profile.tiers[0]!.score;
-      return `All six types scored ${score}, so your interest profile is undifferentiated: no type stands out from the others, and no code is given.`;
+      return `All six types were equally endorsed (${score}), so your interest profile is undifferentiated: no type stands out from the others, and no code is given.`;
     }
     default:
       return "";

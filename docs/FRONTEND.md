@@ -66,6 +66,7 @@ Next.js 16.2.5 App Router, React 19, TypeScript, Tailwind v4 (tokens in `apps/we
 - CI (`.github/workflows/ci.yml`): install, lint, typecheck, unit tests, seed determinism, build. No Lighthouse or E2E step yet.
 
 ## Changelog
+- 2026-12-13 · frontend · `results-dashboard.tsx`: `contestedTier` drives `leaders`, `openPlaces`, the `?` heading and slots, and the `competing-types` chips for `unresolved` profiles; `noCodeSummary`, `tie-order-dialog.tsx`, `scoring-example.tsx` and the share note read "equally endorsed". · PRD FR-4.2.
 - 2026-12-13 · frontend · `results-dashboard.tsx`: `tied` now covers `tied` and `unresolved` profiles for the code layout; the "Your top interests" layout serves only `undifferentiated`. · PRD FR-4.2.
 - 2026-12-13 · frontend · `TieOrderDialog` renders inside `ResultsKeepsakeActions` right after `ShareResultsDialog` (round outline icon, tooltip) instead of in `site-header.tsx`; the dashboard's status note card and `statusNote` import are gone (`statusNote` still feeds the PDF). · PRD FR-4.2, FR-4.6.
 - 2026-12-13 · frontend · `TieOrderDialog` is now an icon-only tooltip button rendered by `blocks/site-header.tsx` (desktop and mobile) beside `RetakeDialog` on `/results`, and renders nothing unless `canArrangeTies(base)` (new in `profile.ts`); removed `arrangeControl`, `TIE_ORDER_OPTIONAL_NOTE` and the `tie-order-note` from the dashboard, and `RetakeDialog`'s `variant="button"` (the status note card has no Retake button). · PRD FR-4.2, FR-4.6.

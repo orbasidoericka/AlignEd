@@ -61,7 +61,7 @@ describe("ScoringExample", () => {
     render(<ScoringExample name="Mika" scores={MIKA} />);
     expect(
       screen.getByText(
-        /Investigative and Social both scored 5\. When types tie, they are shown as tied, not put in order, and no three-letter code is given\./,
+        /Investigative and Social were equally endorsed \(5\)\. When types tie, they are shown as tied, not put in order, and no three-letter code is given\./,
       ),
     ).toBeInTheDocument();
     expect(screen.queryByText(/R-I-A-S-E-C/)).toBeNull();
@@ -74,6 +74,6 @@ describe("ScoringExample", () => {
         scores={{ ...MIKA, investigative: 4, social: 3, enterprising: 2 }}
       />,
     );
-    expect(screen.queryByText(/both scored/)).toBeNull();
+    expect(screen.queryByText(/equally endorsed/)).toBeNull();
   });
 });
