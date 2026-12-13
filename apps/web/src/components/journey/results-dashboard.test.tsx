@@ -329,7 +329,7 @@ describe("ResultsDashboard greeting", () => {
       ).toEqual(["Social", "Enterprising", "Conventional"]);
       expect(screen.queryByRole("heading", { name: "Your top interests" })).toBeNull();
       expect(screen.getByTestId("no-code-summary")).toHaveTextContent(
-        "Social, Enterprising and Conventional were equally endorsed (5), so they compete for the last 2 places in your top three. No three-letter code is given",
+        "Social, Enterprising and Conventional were equally endorsed (5) for the last 2 places in your top three. No three-letter code is given",
       );
       // Realistic leads; the three tied types are all shown, none ranked.
       expect(screen.getByText("Your top RIASEC type")).toBeInTheDocument();

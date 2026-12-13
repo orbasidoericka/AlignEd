@@ -319,7 +319,7 @@ export function ResultsDashboard() {
               ) : null}
               {contest && (
                 <ul
-                  aria-label="Types competing for the open places"
+                  aria-label="Types equally endorsed for the open places"
                   className="-mt-1 flex flex-wrap gap-2 lg:col-start-1"
                   data-testid="competing-types"
                 >

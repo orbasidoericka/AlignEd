@@ -62,7 +62,7 @@ export function noCodeSummary(profile: InterestProfile): string {
       const { tier, placesLeft } = contested;
       const places =
         placesLeft === 1 ? "the last place" : `the last ${placesLeft} places`;
-      return `${joinNames(tier.letters)} were equally endorsed (${tier.score}), so they compete for ${places} in your top three. No three-letter code is given, and every one of them is shown.`;
+      return `${joinNames(tier.letters)} were equally endorsed (${tier.score}) for ${places} in your top three. No three-letter code is given, and every one of them is shown.`;
     }
     case "undifferentiated": {
       const score = profile.tiers[0]!.score;
@@ -81,7 +81,7 @@ export function noCodeSummary(profile: InterestProfile): string {
 export function statusNote(profile: InterestProfile): string | null {
   switch (profile.status) {
     case "unresolved":
-      return "Because four or more types are competing for your top three, this result cannot say which comes first. Your scores still show how each type compares. Explore every type shown, talk with a guidance counselor, or retake the assessment.";
+      return "Because four or more types are equally endorsed for your top three, this result cannot say which comes first. Your scores still show how each type compares. Explore every type shown, talk with a guidance counselor, or retake the assessment.";
     case "undifferentiated":
       return "Your scores are the same for all six types, so your answers do not point to one interest more than another. Explore all six types, talk with a guidance counselor, or retake the assessment.";
     case "none":
