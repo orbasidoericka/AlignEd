@@ -18,8 +18,7 @@ export const POINTS_PER_TRAIT = 7;
 // The landing page's worked example of the scoring procedure. Every figure on
 // it is computed with the real scoring code (lib/riasec/profile.ts), so the
 // example can never disagree with what the results page would show for the
-// same answers. A tie in the top three is shown as a tie, with no ordered
-// code (PRD FR-4.2).
+// same answers. A tie in the top places gives no code at all (PRD FR-4.2).
 export function ScoringExample({
   name,
   scores,
@@ -29,9 +28,10 @@ export function ScoringExample({
   scores: RiasecScores;
 }) {
   const profile = interestProfile(scores, POINTS_PER_TRAIT);
-  const shown = new Set(profile.shown);
+  // Only a clear code marks its types; a tie has no "top three".
+  const shown = new Set(profile.status === "clear" ? profile.shown : []);
   const tiedTier = profile.tiers.find(
-    (tier) => tier.tied && tier.letters.some((letter) => shown.has(letter)),
+    (tier) => tier.tied && tier.letters.some((l) => profile.shown.includes(l)),
   );
 
   return (
@@ -102,18 +102,15 @@ export function ScoringExample({
             </strong>
           </p>
         ) : (
-          <p className="text-base text-foreground">
-            Your top interests:{" "}
-            <strong className="font-heading text-xl font-extrabold tracking-wide">
-              {joinNames(profile.shown)}
-            </strong>
+          <p className="text-base font-semibold text-foreground">
+            No Holland Code is given: the scores tied.
           </p>
         )}
         {tiedTier && (
           <p className="text-sm text-pretty text-muted-foreground">
             {joinNames(tiedTier.letters)} were equally endorsed (
-            {tiedTier.score}). When types tie, they are shown as tied, not put
-            in order, and no three-letter code is given.
+            {tiedTier.score}). When types tie, they are not put in order and
+            no Holland Code is given.
           </p>
         )}
       </div>

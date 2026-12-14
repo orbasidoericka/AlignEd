@@ -4,8 +4,8 @@ import { passwordSuffix, type InterestProfile } from "@/lib/riasec/profile";
 
 // The results PDF opens with NICKNAME + the letters on the student's results
 // (PRD FR-7.3): the code letters for a clear result (e.g. MARI with code I-R-A
-// gives MARIIRA), the types shown for a tied, unresolved or undifferentiated
-// one (MARIRIA), and ALL / NONE for the all-Yes and all-No results (MARIALL,
+// gives MARIIRA), TIED for a tied, unresolved or undifferentiated one
+// (MARITIED), and ALL / NONE for the all-Yes and all-No results (MARIALL,
 // MARINONE). Nicknames are already uppercase letters and hyphens
 // (sanitizeNickname), so the password is exactly what the student sees on
 // screen.

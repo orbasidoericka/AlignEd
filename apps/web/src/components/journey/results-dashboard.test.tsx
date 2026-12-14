@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { QUESTIONS } from "@/lib/riasec/questions";
@@ -285,21 +285,19 @@ describe("ResultsDashboard greeting", () => {
     expect(screen.queryByText(/inconclusive/)).toBeNull();
   });
 
-  it("calls six equal scores an undifferentiated profile: no code, a note, and a way to retake", async () => {
+  it("calls six equal scores tied: no code, a statement, and a way to retake", async () => {
     completeAssessment("FERF", every(4));
     render(<ResultsDashboard />);
 
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(screen.queryByRole("heading", { name: /You are an/ })).toBeNull();
-    expect(
-      screen.getByRole("heading", { level: 2, name: "Your top interests" }),
-    ).toBeInTheDocument();
-    expect(screen.getByTestId("no-code-summary")).toHaveTextContent(
-      "All six types were equally endorsed (4), so your interest profile is undifferentiated",
+    expect(screen.getByTestId("tied-result")).toHaveTextContent(
+      "Your assessment results show tied scores: all six types were equally endorsed (4), so no type stands out and no Holland Code is given.",
     );
-    // No separate note card on screen (the PDF keeps the status note).
-    expect(screen.queryByTestId("status-note")).toBeNull();
-    expect(screen.queryByRole("button", { name: /Retake/ })).toBeNull();
+    expect(screen.getByTestId("tied-result")).toHaveTextContent(
+      "retake the assessment",
+    );
+    expect(screen.queryByRole("button", { name: /Try your career look/ })).toBeNull();
     expect(document.body).not.toHaveTextContent(/inconclusive|invalid/i);
     await waitFor(() => expect(saveResults).toHaveBeenCalledTimes(1));
     expect(saveResults.mock.calls[0]![0]).not.toHaveProperty("code");
@@ -311,52 +309,31 @@ describe("ResultsDashboard greeting", () => {
     // R 7, then I and A on 5, S 3: the top three are settled, with a tie inside.
     const INSIDE = { realistic: 7, investigative: 5, artistic: 5, social: 3, enterprising: 2, conventional: 1 };
 
-    it("shows the leader plus open places under \"You are an\", lists every competitor, and asks for no choice", async () => {
-      completeAssessment("FERF", COMPETING);
-      render(<ResultsDashboard />);
-
-      expect(screen.queryByRole("dialog")).toBeNull();
-      // Never more than three places: Realistic, then two open places.
-      expect(
-        screen.getByRole("heading", { level: 2, name: /You are an\s+R-\?-\?/ }),
-      ).toBeInTheDocument();
-      expect(screen.getAllByTestId("open-place")).toHaveLength(2);
-      // Every competitor is still listed, so none is dropped.
-      expect(
-        within(screen.getByTestId("competing-types"))
-          .getAllByRole("listitem")
-          .map((li) => li.textContent),
-      ).toEqual(["Social", "Enterprising", "Conventional"]);
-      expect(screen.queryByRole("heading", { name: "Your top interests" })).toBeNull();
-      expect(screen.getByTestId("no-code-summary")).toHaveTextContent(
-        "Social, Enterprising and Conventional were equally endorsed (5) for the last 2 places in your top three. No three-letter code is given",
-      );
-      // Realistic leads; the three tied types are all shown, none ranked.
-      expect(screen.getByText("Your top RIASEC type")).toBeInTheDocument();
-      expect(screen.getAllByText("Tied for second place")).toHaveLength(3);
-      expect(document.body).not.toHaveTextContent(/#2|#3|Your second RIASEC type/);
-      expect(screen.queryByTestId("status-note")).toBeNull();
-      await waitFor(() => expect(saveResults).toHaveBeenCalledTimes(1));
+    it("swaps the code for the tie statement, like all-Yes and all-No", async () => {
+      for (const [yes, names] of [
+        [INSIDE, "Investigative and Artistic were equally endorsed (5)"],
+        [COMPETING, "Social, Enterprising and Conventional were equally endorsed (5)"],
+      ] as const) {
+        completeAssessment("FERF", yes);
+        const view = render(<ResultsDashboard />);
+        const statement = screen.getByTestId("tied-result");
+        expect(statement).toHaveTextContent(names);
+        expect(statement).toHaveTextContent(
+          "your top three interest types cannot be put in a distinct order, so no Holland Code is given.",
+        );
+        expect(statement).toHaveTextContent("retake the assessment");
+        expect(screen.queryByRole("heading", { name: /You are an/ })).toBeNull();
+        expect(screen.queryByTestId("open-place")).toBeNull();
+        expect(screen.queryByRole("button", { name: /Try your career look/ })).toBeNull();
+        expect(screen.queryByRole("button", { name: /Arrange tied types/ })).toBeNull();
+        expect(screen.getByRole("button", { name: "Download PDF" })).toBeInTheDocument();
+        // All six in the carousel, no ranks, no "top".
+        expect(document.querySelectorAll("[data-position]")).toHaveLength(6);
+        expect(document.body).not.toHaveTextContent(/#\d|Your top RIASEC type|Tied for/);
+        view.unmount();
+      }
+      await waitFor(() => expect(saveResults).toHaveBeenCalled());
       expect(saveResults.mock.calls[0]![0]).not.toHaveProperty("code");
-    });
-
-    it("shows a tie inside a settled top three as a code, with the tied types marked", () => {
-      completeAssessment("FERF", INSIDE);
-      render(<ResultsDashboard />);
-
-      expect(
-        screen.getByRole("heading", { level: 2, name: /You are an\s+R-I-A/ }),
-      ).toBeInTheDocument();
-      expect(screen.queryByRole("heading", { name: "Your top interests" })).toBeNull();
-      expect(screen.getByTestId("no-code-summary")).toHaveTextContent(
-        "Investigative and Artistic were equally endorsed (5), so they are tied: their order in your code is not a ranking.",
-      );
-      // The emblems mark the two tied types, and only those.
-      const card = screen.getByRole("heading", { level: 2, name: /You are an/ })
-        .parentElement!;
-      expect(within(card).getAllByText("Tied")).toHaveLength(2);
-      expect(screen.queryByTestId("status-note")).toBeNull();
-      expect(screen.getAllByText("Tied for second place")).toHaveLength(2);
     });
 
     it("lists tied scores together in the score bars, highest first", () => {
@@ -377,108 +354,6 @@ describe("ResultsDashboard greeting", () => {
       completeAssessment("FERF", every(7));
       render(<ResultsDashboard />);
       expect(screen.queryByRole("dialog")).toBeNull();
-    });
-
-    describe("optional arranging (FR-4.2)", () => {
-      const arrange = () =>
-        screen.getByRole("button", { name: "Arrange tied types" });
-
-      it("offers an icon button on any tie, and nothing else", () => {
-        for (const yes of [INSIDE, COMPETING]) {
-          completeAssessment("FERF", yes);
-          const view = render(<ResultsDashboard />);
-          expect(arrange()).toBeInTheDocument();
-          // Icon only: the accessible name is the label, there is no text.
-          expect(arrange()).toHaveTextContent("");
-          view.unmount();
-        }
-
-        for (const yes of [ORDINARY, every(4), every(7)]) {
-          completeAssessment("FERF", yes);
-          const view = render(<ResultsDashboard />);
-          expect(
-            screen.queryByRole("button", { name: "Arrange tied types" }),
-          ).toBeNull();
-          view.unmount();
-        }
-      });
-
-      it("changes nothing when the dialog is closed without choosing", () => {
-        completeAssessment("FERF", INSIDE);
-        render(<ResultsDashboard />);
-        fireEvent.click(arrange());
-        const dialog = screen.getByRole("dialog");
-        fireEvent.click(within(dialog).getByRole("button", { name: /Artistic/ }));
-        fireEvent.keyDown(dialog, { key: "Escape" });
-
-        expect(useAssessmentStore.getState().tieOrder).toEqual([]);
-        expect(
-          screen.getByRole("heading", { level: 2, name: /You are an\s+R-I-A/ }),
-        ).toBeInTheDocument();
-        expect(screen.queryByTestId("chosen-order-note")).toBeNull();
-      });
-
-      it("turns the student's order into the code, keeping the tie on the score bars", async () => {
-        completeAssessment("FERF", INSIDE);
-        const { container } = render(<ResultsDashboard />);
-        fireEvent.click(arrange());
-        const dialog = screen.getByRole("dialog");
-        expect(dialog).toHaveTextContent("This is optional.");
-        fireEvent.click(within(dialog).getByRole("button", { name: /Artistic/ }));
-        expect(screen.getByTestId("tie-order-preview")).toHaveTextContent("R-A-I");
-        fireEvent.click(screen.getByRole("button", { name: "Use this order" }));
-
-        expect(useAssessmentStore.getState().tieOrder).toEqual(["R", "A", "I"]);
-        expect(
-          screen.getByRole("heading", { level: 2, name: /You are an\s+R-A-I/ }),
-        ).toBeInTheDocument();
-        expect(screen.getByTestId("chosen-order-note")).toBeInTheDocument();
-        expect(screen.getByRole("button", { name: "Change order" })).toBeInTheDocument();
-        expect(screen.queryAllByText("Tied for second place")).toHaveLength(0);
-        const bars = Array.from(container.querySelectorAll("ul[aria-hidden] > li")).map(
-          (li) => li.textContent ?? "",
-        );
-        expect(bars[1]).toContain("Tied");
-        // The saved row is derived on the server from the scores: still TIED.
-        await waitFor(() => expect(saveResults).toHaveBeenCalledTimes(1));
-        expect(saveResults.mock.calls[0]![0]).not.toHaveProperty("tieOrder");
-      });
-
-      it("lets a student pick which competing types take the open places", () => {
-        // R 7, then S, E and C on 5 compete for two places.
-        completeAssessment("FERF", COMPETING);
-        render(<ResultsDashboard />);
-        expect(
-          screen.getByRole("heading", { level: 2, name: /You are an\s+R-\?-\?/ }),
-        ).toBeInTheDocument();
-        fireEvent.click(arrange());
-        const dialog = screen.getByRole("dialog");
-        fireEvent.click(within(dialog).getByRole("button", { name: /Enterprising/ }));
-        fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: /Conventional/ }));
-        expect(screen.getByTestId("tie-order-preview")).toHaveTextContent("R-E-C");
-        fireEvent.click(screen.getByRole("button", { name: "Use this order" }));
-
-        expect(useAssessmentStore.getState().tieOrder).toEqual(["R", "E", "C"]);
-        expect(
-          screen.getByRole("heading", { level: 2, name: /You are an\s+R-E-C/ }),
-        ).toBeInTheDocument();
-        expect(screen.queryByTestId("status-note")).toBeNull();
-      });
-
-      it("goes back to the tied view with Show as tied", () => {
-        completeAssessment("FERF", INSIDE);
-        useAssessmentStore.getState().setTieOrder(["R", "A", "I"]);
-        render(<ResultsDashboard />);
-        fireEvent.click(screen.getByRole("button", { name: "Change order" }));
-        fireEvent.click(screen.getByRole("button", { name: "Show as tied" }));
-
-        expect(useAssessmentStore.getState().tieOrder).toEqual([]);
-        expect(
-          screen.getByRole("heading", { level: 2, name: /You are an\s+R-I-A/ }),
-        ).toBeInTheDocument();
-        expect(screen.getByTestId("no-code-summary")).toBeInTheDocument();
-        expect(arrange()).toBeInTheDocument();
-      });
     });
   });
 });

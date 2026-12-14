@@ -97,10 +97,8 @@ describe("PathwayResults", () => {
     expect(screen.queryByRole("button", { name: /other/i })).toBeNull();
   });
 
-  it("rotates through all six when unranked, one front card at a time", () => {
-    render(
-      <PathwayResults profile={allYes()} />,
-    );
+  it("rotates through all six when there is no code, one front card at a time", () => {
+    render(<PathwayResults profile={allYes()} />);
     const positions = () =>
       [...document.querySelectorAll("[data-position]")].map((slide) =>
         slide.getAttribute("data-position"),
@@ -111,6 +109,20 @@ describe("PathwayResults", () => {
       fireEvent.click(screen.getAllByRole("button", { name: /^Show / })[0]!);
       expect(positions().indexOf("front")).toBe(step);
       expect(positions().filter((p) => p === "front")).toHaveLength(1);
+    }
+    expect(
+      screen.getByRole("group", { name: "All six RIASEC types" }),
+    ).toBeInTheDocument();
+    expect(document.body).not.toHaveTextContent(/Tied/);
+  });
+
+  it("says what each list of majors and pathways is based on", () => {
+    for (const profile of [clear(["R", "I", "A"]), allYes()]) {
+      const { unmount } = render(<PathwayResults profile={profile} />);
+      expect(screen.getByTestId("pathway-basis")).toHaveTextContent(
+        "Each list comes from that one type alone, as given in the RIASEC sheet. No list combines types, and none is ranked.",
+      );
+      unmount();
     }
   });
 
@@ -356,65 +368,34 @@ describe("PathwayResults for results with ties", () => {
       7,
     );
 
-  it("banners types that share a score 'Tied for ...' and never ranks them", () => {
+  it("puts all six in the carousel for a tie, with no rank or 'top', tied types marked", () => {
     render(<PathwayResults profile={profileOf(7, 5, 5, 3, 2, 1)} />);
     expect(
-      screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent),
-    ).toEqual(["Realistic", "Investigative", "Artistic"]);
-    expect(screen.getByText("Your top RIASEC type")).toBeInTheDocument();
-    expect(screen.getAllByText("Tied for second place")).toHaveLength(2);
-    expect(screen.queryByText("Your second RIASEC type")).toBeNull();
-    expect(screen.queryByText("Your third RIASEC type")).toBeNull();
-    expect(document.body).not.toHaveTextContent(/#2|#3/);
-  });
-
-  it("ranks a tie in the student's own order once they arrange it", () => {
-    render(
-      <PathwayResults
-        profile={interestProfile(
-          {
-            realistic: 7,
-            investigative: 5,
-            artistic: 5,
-            social: 3,
-            enterprising: 2,
-            conventional: 1,
-          },
-          7,
-          ["R", "A", "I"],
-        )}
-      />,
-    );
-    expect(
-      screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent),
-    ).toEqual(["Realistic", "Artistic", "Investigative"]);
-    expect(screen.getByText("Your second RIASEC type")).toBeInTheDocument();
-    expect(screen.getByText("Your third RIASEC type")).toBeInTheDocument();
-    expect(screen.queryByText("Tied for second place")).toBeNull();
+      screen.getAllByRole("heading", { level: 2, hidden: true }).map((h) => h.textContent),
+    ).toEqual(["Realistic", "Investigative", "Artistic", "Social", "Enterprising", "Conventional"]);
+    expect(document.querySelectorAll("[data-position]")).toHaveLength(6);
+    expect(screen.getAllByText("Tied")).toHaveLength(2);
+    expect(document.body).not.toHaveTextContent(/#\d|RIASEC type\b(?!s)|Tied for|top/i);
+    expect(screen.queryByRole("button", { name: "See the other types" })).toBeNull();
   });
 
   it("shows every type competing for the last places, without discarding any", () => {
     render(<PathwayResults profile={profileOf(7, 6, 5, 5, 2, 1)} />);
-    expect(
-      screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent),
-    ).toEqual(["Realistic", "Investigative", "Artistic", "Social"]);
-    expect(screen.getAllByText("Tied for third place")).toHaveLength(2);
-    expect(screen.queryByText("Your third RIASEC type")).toBeNull();
-    expect(
-      screen.getByRole("group", { name: "Your top RIASEC types" }),
-    ).toBeInTheDocument();
+    expect(document.querySelectorAll("[data-position]")).toHaveLength(6);
+    expect(screen.getAllByText("Tied")).toHaveLength(2);
+    expect(document.body).not.toHaveTextContent(/#\d|top/i);
   });
 
   it("shows all six types with no banner when every score is equal", () => {
     render(<PathwayResults profile={profileOf(4, 4, 4, 4, 4, 4)} />);
-    expect(screen.getAllByRole("heading", { level: 2 })).toHaveLength(6);
-    expect(document.body).not.toHaveTextContent(/Tied for|RIASEC type$|#\d/);
+    expect(document.querySelectorAll("[data-position]")).toHaveLength(6);
+    expect(document.body).not.toHaveTextContent(/Tied|RIASEC type$|#\d/);
     expect(
       screen.getByRole("group", { name: "All six RIASEC types" }),
     ).toBeInTheDocument();
   });
 
-  it("keeps ties among the other types, labelled by the place they share", async () => {
+  it("keeps ties among the other types, marked Tied with no place", async () => {
     render(<PathwayResults profile={profileOf(7, 6, 5, 2, 2, 0)} />);
     fireEvent.click(screen.getByRole("button", { name: "See the other types" }));
     const dialog = await screen.findByRole("dialog", {
@@ -424,7 +405,7 @@ describe("PathwayResults for results with ties", () => {
     expect(
       cards.map((card) => within(card).getByRole("heading", { level: 2 }).textContent),
     ).toEqual(["Social", "Enterprising", "Conventional"]);
-    expect(within(dialog).getAllByText("Tied for fourth place")).toHaveLength(2);
+    expect(within(dialog).getAllByText("Tied")).toHaveLength(2);
     expect(dialog.textContent).not.toMatch(/#\d/);
   });
 });

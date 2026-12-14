@@ -1,7 +1,6 @@
 // Copyright (c) 2026 EdTech. All rights reserved.
 
 import { interestProfile } from "@/lib/riasec/profile";
-import type { RiasecLetter } from "@/lib/riasec/types";
 import {
   isRecord,
   validateScoredResults,
@@ -16,27 +15,9 @@ export { parseTakenOn } from "@/lib/riasec/validate-results";
 // date), never from text the browser sends, so the route cannot be used to
 // mail arbitrary content or attachments.
 
+// A `tieOrder` or `photo` field sent by an older page is ignored.
 export interface ResultsPayload extends ScoredResults {
   nickname: string;
-  // The student's optional order for a tied result (PRD FR-4.2). Only
-  // letters; lib/riasec/profile.ts ignores it unless it fits the scores.
-  tieOrder?: RiasecLetter[];
-}
-
-const LETTER_SET: ReadonlySet<string> = new Set(["R", "I", "A", "S", "E", "C"]);
-
-// Absent is fine; present must be up to three distinct RIASEC letters.
-function parseTieOrder(value: unknown): RiasecLetter[] | undefined | null {
-  if (value === undefined) return undefined;
-  if (
-    !Array.isArray(value) ||
-    value.length > 3 ||
-    !value.every((letter) => typeof letter === "string" && LETTER_SET.has(letter)) ||
-    new Set(value).size !== value.length
-  ) {
-    return null;
-  }
-  return value as RiasecLetter[];
 }
 
 export interface SendResultsRequest {
@@ -81,9 +62,6 @@ export function validateRequest(body: unknown): Validation {
   const scored = validateScoredResults(results);
   if (!scored.ok) return scored;
 
-  const tieOrder = parseTieOrder(results.tieOrder);
-  if (tieOrder === null) return { ok: false, error: "Invalid tie order." };
-
   return {
     ok: true,
     value: {
@@ -93,7 +71,6 @@ export function validateRequest(body: unknown): Validation {
       results: {
         ...scored.value,
         nickname,
-        ...(tieOrder ? { tieOrder } : {}),
       },
     },
   };
@@ -138,14 +115,13 @@ const MUTED = "#5c6475";
 export function buildResultsEmail(results: ResultsPayload): ResultsEmail {
   const greeting = results.nickname ? `Hi ${results.nickname},` : "Hi,";
   const attached = "Your AlignEd results are attached as a PDF.";
-  // The password ends in the code letters for a clear result, the letters
-  // shown for a tied one, or ALL / NONE (PRD FR-7.3). The hint covers every
-  // case without saying which applies.
+  // The password ends in the code letters for a clear result, or TIED, ALL
+  // or NONE (PRD FR-7.3). The hint covers every case without saying which
+  // applies.
   const clear =
-    interestProfile(results.scores, results.maxScore, results.tieOrder)
-      .status === "clear";
+    interestProfile(results.scores, results.maxScore).status === "clear";
   const passwordHint =
-    "To open it, use your password: your nickname followed by the letters shown on your results screen (your code letters, the types shown if your scores were tied, or ALL or NONE), in capital letters. For example, nickname JUAN and code S-E-C gives JUANSEC.";
+    "To open it, use your password: your nickname followed by your code letters, or TIED, ALL or NONE when your results gave no code, in capital letters. For example, nickname JUAN and code S-E-C gives JUANSEC.";
   const closing = clear
     ? "Talk your results over with your guidance counselor or family. Your code is a starting point for exploring, not a final answer."
     : "Talk your results over with your guidance counselor or family. Your results are a starting point for exploring, not a final answer.";

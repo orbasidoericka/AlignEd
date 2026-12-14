@@ -24,16 +24,6 @@ import type { RiasecLetter } from "@/lib/riasec/types";
 import { useAssessmentStore } from "@/store/useAssessmentStore";
 import { cn } from "@/lib/utils";
 
-// For types that share a score: the place they compete for, never a rank.
-const TIED_BANNER = [
-  "Tied for first place",
-  "Tied for second place",
-  "Tied for third place",
-  "Tied for fourth place",
-  "Tied for fifth place",
-  "Tied for sixth place",
-] as const;
-
 const RANK_BANNER = [
   "Your top RIASEC type",
   "Your second RIASEC type",
@@ -47,18 +37,18 @@ const RANK_BANNER = [
 // major and related pathway. Shared by the carousel and the other-types popup,
 // so both look the same. Rank 1 (the student's highest score) gets the double
 // edge: a ring, a box-shadow, so the card's size never shifts. Without a rank
-// (the other-types popup, and the all-Yes result where no type leads) the card
-// has no banner and no double edge.
+// (every result with no code, and the other-types popup) the card has no
+// rank banner and no double edge; a type that shares a score says "Tied".
 export function PathwayCard({
   letter,
   rank,
-  tiedPlace,
+  tied = false,
   className,
 }: {
   letter: RiasecLetter;
   rank?: number | undefined;
-  /** The first place a group of tied types shares: shows "Tied for ...". */
-  tiedPlace?: number | undefined;
+  /** Shares its score with another type: a plain "Tied" banner, no place. */
+  tied?: boolean;
   className?: string;
 }) {
   const fil = useAssessmentStore((state) => state.language) === "fil";
@@ -79,9 +69,7 @@ export function PathwayCard({
       header={
         // Bleeds to the card edges against BentoGridItem's p-5 / sm:p-6.
         <div className="-mx-5 -mt-5 overflow-hidden rounded-t-[1.25rem] sm:-mx-6 sm:-mt-6">
-          {tiedPlace !== undefined && (
-            <TiedBanner letter={letter} text={TIED_BANNER[tiedPlace - 1] ?? "Tied"} />
-          )}
+          {tied && rank === undefined && <TiedBanner letter={letter} />}
           {rank !== undefined && (
             <RankBanner
               letter={letter}
@@ -114,17 +102,18 @@ export function PathwayCard({
   );
 }
 
-// Stated in words, with no number: a group of tied types has no order.
-function TiedBanner({ letter, text }: { letter: RiasecLetter; text: string }) {
+// Stated in words, with no number or place: tied types have no order.
+function TiedBanner({ letter }: { letter: RiasecLetter }) {
+  const fil = useAssessmentStore((state) => state.language) === "fil";
   return (
     <p
-      lang="en"
+      lang={fil ? "fil" : undefined}
       className={cn(
         "flex items-center gap-2 px-5 py-2 font-heading text-sm font-bold sm:px-6",
         letterChip(letter),
       )}
     >
-      {text}
+      {fil ? "Patas" : "Tied"}
     </p>
   );
 }

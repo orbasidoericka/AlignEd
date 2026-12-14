@@ -94,37 +94,25 @@ describe("drawShareCard", () => {
     }
   });
 
-  it("draws every tied type as a badge, with a plain note and no code", () => {
-    const ctx = fakeContext();
-    const tied = profileOf(7, 6, 5, 5, 2, 1); // R, I lead; A and S compete
-    const content = shareCardContent(tied);
-    expect(content.code).toBe("");
-    expect(content.note).toMatch(/equally endorsed/);
-    expect(content.traits.map((trait) => trait.letter)).toEqual(["R", "I", "A", "S"]);
-    const emblems = content.traits.map(() => ({})) as unknown as CanvasImageSource[];
-    drawShareCard(ctx, content, palette, fonts, emblems);
-    expect(ctx.drawImage).toHaveBeenCalledTimes(4);
-    const drawn = vi.mocked(ctx.fillText).mock.calls.map(([text]) => String(text));
-    expect(drawn.join(" ")).not.toMatch(/R-I-A/);
-  });
-
-  it("shows a tie inside the top three as a code, like the results page", () => {
-    const content = shareCardContent(profileOf(7, 5, 5, 3, 2, 1));
-    expect(content.title).toBe("My Holland Code");
-    expect(content.code).toBe("R-I-A");
-    expect(content.note).toBeUndefined();
-  });
-
-  it("fits six badges for an undifferentiated profile", () => {
-    const ctx = fakeContext();
-    const content = shareCardContent(profileOf(4, 4, 4, 4, 4, 4));
-    expect(content.traits).toHaveLength(6);
-    const emblems = content.traits.map(() => ({})) as unknown as CanvasImageSource[];
-    drawShareCard(ctx, content, palette, fonts, emblems);
-    const xs = vi.mocked(ctx.drawImage).mock.calls.map(([, x]) => x as number);
-    expect(xs).toHaveLength(6);
-    expect(Math.min(...xs)).toBeGreaterThanOrEqual(0);
-    expect(xs[5]! + 100).toBeLessThanOrEqual(1080);
+  it("draws the tie statement in place of a code and badges", () => {
+    for (const tied of [
+      profileOf(7, 5, 5, 3, 2, 1),
+      profileOf(7, 6, 5, 5, 2, 1),
+      profileOf(4, 4, 4, 4, 4, 4),
+    ]) {
+      const ctx = fakeContext();
+      const content = shareCardContent(tied);
+      expect(content.code).toBe("");
+      expect(content.traits).toEqual([]);
+      expect(content.message).toMatch(/equally endorsed in my results, so no Holland Code is given\.$/);
+      drawShareCard(ctx, content, palette, fonts, null);
+      expect(ctx.drawImage).not.toHaveBeenCalled();
+      const drawn = vi.mocked(ctx.fillText).mock.calls.map(([text]) => String(text));
+      expect(drawn.join(" ")).not.toMatch(/R-I-A/);
+    }
+    expect(shareCardContent(profileOf(7, 6, 5, 5, 2, 1)).message).toBe(
+      "Artistic and Social were equally endorsed in my results, so no Holland Code is given.",
+    );
   });
 
   it("still draws a full card, with each letter, when they cannot load", () => {
@@ -186,7 +174,7 @@ describe("shareCardContent", () => {
     const text = [
       content.title,
       content.code,
-      content.note ?? "",
+      content.message ?? "",
       content.footer,
       ...content.traits.map((trait) => trait.label),
     ].join(" ");

@@ -25,75 +25,78 @@ export function shownTiers(profile: InterestProfile): ScoreTier[] {
   );
 }
 
-/** For `unresolved`: the tier that straddles place 3, and how many places remain for it. */
-export function contestedTier(
-  profile: InterestProfile,
-): { tier: ScoreTier; placesLeft: number } | null {
-  if (profile.status !== "unresolved") return null;
-  const tiers = shownTiers(profile);
-  const tier = tiers[tiers.length - 1]!;
-  return { tier, placesLeft: 3 - (tier.firstPlace - 1) };
+/** The tiers that share a score among the types shown (never a 0 tier). */
+function tiedShownTiers(profile: InterestProfile): ScoreTier[] {
+  return shownTiers(profile).filter((tier) => tier.tied);
 }
 
-/** Under a code the student ordered themselves (PRD FR-4.2). */
-export const CHOSEN_ORDER_NOTE =
-  "You chose this order for types that tied in score.";
-
-/** The heading over the emblems when there is no ordered code. */
-export const NO_CODE_HEADING = "Your top interests";
+const NEXT_STEPS =
+  "Your six scores and the types shown below still describe your interests. You are encouraged to explore them, talk with a guidance counselor, or retake the assessment if you think your answers did not reflect your interests.";
 
 /**
- * One short explanation of a result with ties or no code (nothing is
- * invented). For `tied`, the code is still shown, so it says the tied
- * letters are not ranked.
+ * What a tied result says in place of a code (PRD FR-4.2): it names the tie
+ * and says no code is given. English in both languages, like the FR-4.4
+ * paragraphs. `null` for every other status. The results page and PDF add
+ * the next steps (tiedResultMessage).
  */
-export function noCodeSummary(profile: InterestProfile): string {
+export function tiedResultSummary(profile: InterestProfile): string | null {
   switch (profile.status) {
-    case "tied": {
-      const tied = shownTiers(profile).filter((tier) => tier.tied);
-      const groups = tied.map(
+    case "tied":
+    case "unresolved": {
+      const groups = tiedShownTiers(profile).map(
         (tier) =>
           `${joinNames(tier.letters)} were equally endorsed (${tier.score})`,
       );
-      return `${groups.join(". ")}, so they are tied: their order in your code is not a ranking.`;
-    }
-    case "unresolved": {
-      const contested = contestedTier(profile)!;
-      const { tier, placesLeft } = contested;
-      const places =
-        placesLeft === 1 ? "the last place" : `the last ${placesLeft} places`;
-      return `${joinNames(tier.letters)} were equally endorsed (${tier.score}) for ${places} in your top three. No three-letter code is given, and every one of them is shown.`;
+      // A tie among one or two endorsed types has no "top three" to order.
+      const what =
+        profile.shown.length >= 3
+          ? "your top three interest types cannot be put in a distinct order"
+          : "your top interest types cannot be put in a distinct order";
+      return `Your assessment results show tied scores: ${groups.join("; ")}. Because of this tie, ${what}, so no Holland Code is given.`;
     }
     case "undifferentiated": {
       const score = profile.tiers[0]!.score;
-      return `All six types were equally endorsed (${score}), so your interest profile is undifferentiated: no type stands out from the others, and no code is given.`;
+      return `Your assessment results show tied scores: all six types were equally endorsed (${score}), so no type stands out and no Holland Code is given.`;
     }
-    default:
-      return "";
-  }
-}
-
-/**
- * The limits of a result that has no ordered code, with the next steps (PRD
- * FR-4.6). `null` where the result is clear or tied only inside a settled
- * top three.
- */
-export function statusNote(profile: InterestProfile): string | null {
-  switch (profile.status) {
-    case "unresolved":
-      return "Because four or more types are equally endorsed for your top three, this result cannot say which comes first. Your scores still show how each type compares. Explore every type shown, talk with a guidance counselor, or retake the assessment.";
-    case "undifferentiated":
-      return "Your scores are the same for all six types, so your answers do not point to one interest more than another. Explore all six types, talk with a guidance counselor, or retake the assessment.";
-    case "none":
-      return "None of the listed activities was endorsed, so there are no interests to show yet. You can retake the assessment, or talk with a guidance counselor.";
     default:
       return null;
   }
 }
 
-/** The words that stand for the result in the PDF and share image headline. */
-export function profileHeadline(profile: InterestProfile): string {
-  return profile.status === "clear" || profile.status === "tied"
-    ? "Your Holland Code"
-    : NO_CODE_HEADING;
+/**
+ * The tie statement on the share image (PRD FR-12), which the student
+ * publishes: no scores and no ranking words, so it names the tied types only.
+ */
+export function tiedShareMessage(profile: InterestProfile): string | null {
+  switch (profile.status) {
+    case "tied":
+    case "unresolved": {
+      const names = tiedShownTiers(profile).map((tier) => joinNames(tier.letters));
+      return `${names.join("; ")} were equally endorsed in my results, so no Holland Code is given.`;
+    }
+    case "undifferentiated":
+      return "All six RIASEC types were equally endorsed in my results, so no Holland Code is given.";
+    default:
+      return null;
+  }
 }
+
+/** The tie statement with its next steps (PRD FR-4.2, FR-4.6). */
+export function tiedResultMessage(profile: InterestProfile): string | null {
+  const summary = tiedResultSummary(profile);
+  return summary === null ? null : `${summary} ${NEXT_STEPS}`;
+}
+
+/**
+ * The PDF's note on a result's limits (PRD FR-4.6). A tied result's
+ * statement already carries its next steps, so only all-No has one.
+ */
+export function statusNote(profile: InterestProfile): string | null {
+  return profile.status === "none"
+    ? "None of the listed activities was endorsed, so there are no interests to show yet. You can retake the assessment, or talk with a guidance counselor."
+    : null;
+}
+
+/** What each list of majors and pathways is based on (guideline 18). */
+export const PATHWAY_BASIS_NOTE =
+  "Each list comes from that one type alone, as given in the RIASEC sheet. No list combines types, and none is ranked.";

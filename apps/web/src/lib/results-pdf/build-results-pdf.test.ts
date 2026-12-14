@@ -105,17 +105,18 @@ describe("buildResultsPdf", () => {
     expect(ordinary).not.toContain("strongest");
   });
 
-  it("titles a tie inside the top three as a code, with the tie stated and marked", () => {
+  it("puts the tie statement in place of a code when the top three tie inside", () => {
     const text = JSON.stringify(
       buildResultsPdf({
         ...input,
         scores: { ...flat(0), realistic: 7, investigative: 5, artistic: 5, social: 3 },
-        password: "MARIRIA",
+        password: "MARITIED",
       }).content,
     );
     expect(text).toContain("YOUR HOLLAND CODE");
     expect(text).not.toContain("YOUR TOP INTERESTS");
-    expect(text).toContain("Investigative and Artistic were equally endorsed (5), so they are tied: their order in your code is not a ranking.");
+    expect(text).toContain("Your assessment results show tied scores: Investigative and Artistic were equally endorsed (5). Because of this tie, your top three interest types cannot be put in a distinct order, so no Holland Code is given.");
+    expect(text).toContain("Each list comes from that one type alone");
     expect(text).toContain("Thinkers (tied)");
     expect(text).not.toContain("Your Holland Code is");
     expect(text).not.toContain("R-I-A");
@@ -127,12 +128,11 @@ describe("buildResultsPdf", () => {
       buildResultsPdf({
         ...input,
         scores: { ...flat(0), realistic: 7, investigative: 6, artistic: 5, social: 5, enterprising: 2 },
-        password: "MARIRIAS",
+        password: "MARITIED",
       }).content,
     );
     expect(text).toContain("Artistic and Social were equally endorsed (5)");
-    expect(text).toContain("No three-letter code is given");
-    expect(text).toContain("cannot say which comes first");
+    expect(text).toContain("so no Holland Code is given");
     expect(text).toContain("retake the assessment");
     expect(text).not.toContain("invalid");
     // Every type in the competition is expanded; types outside it are only scored.
@@ -141,11 +141,11 @@ describe("buildResultsPdf", () => {
     expect(text).not.toContain("Accounting");
   });
 
-  it("calls six equal scores an undifferentiated profile and lists all six types", () => {
+  it("calls six equal scores tied, with no code, and lists all six types", () => {
     const text = JSON.stringify(
-      buildResultsPdf({ ...input, scores: flat(4), password: "MARIRIASEC" }).content,
+      buildResultsPdf({ ...input, scores: flat(4), password: "MARITIED" }).content,
     );
-    expect(text).toContain("undifferentiated");
+    expect(text).toContain("all six types were equally endorsed (4), so no type stands out and no Holland Code is given");
     expect(text).toContain("MAJORS AND PATHWAYS FOR ALL SIX TYPES");
     expect(text).not.toContain("Your Holland Code is");
   });

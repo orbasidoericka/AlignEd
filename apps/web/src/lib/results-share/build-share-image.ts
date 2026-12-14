@@ -1,6 +1,7 @@
 // Copyright (c) 2026 EdTech. All rights reserved.
 
 import type { InterestProfile } from "@/lib/riasec/profile";
+import { tiedShareMessage } from "@/lib/riasec/profile-copy";
 import {
   formatHollandCode,
   TRAIT_META,
@@ -19,11 +20,9 @@ import type { QuestionLanguage } from "@/lib/riasec/questions";
 export interface ShareCardContent {
   title: string;
   code: string;
-  // Drawn in place of the code when the result has none (tied, unresolved or
-  // undifferentiated): a plain line, never a ranking.
-  note?: string;
   traits: { letter: RiasecLetter; label: string }[];
-  // The all-Yes / all-No paragraph, drawn in place of the code and badges.
+  // The all-Yes / all-No paragraph or the tie statement, drawn in place of
+  // the code and badges.
   message?: string;
   footer: string;
 }
@@ -36,13 +35,18 @@ export function shareCardContent(
   const footer = fil
     ? "AlignEd · mga interes sa karera ng RIASEC"
     : "AlignEd · RIASEC career interests";
-  if (profile.status === "all" || profile.status === "none") {
-    // English in both languages, like the results page.
+  // No code (all-Yes, all-No, any tie): the statement stands in its place.
+  // English in both languages, like the results page.
+  const message =
+    profile.status === "all" || profile.status === "none"
+      ? UNIFORM_RESULT_MESSAGE[profile.status]
+      : tiedShareMessage(profile);
+  if (message !== null) {
     return {
       title: fil ? "Aking resulta sa RIASEC" : "My RIASEC results",
       code: "",
       traits: [],
-      message: UNIFORM_RESULT_MESSAGE[profile.status],
+      message,
       footer,
     };
   }
@@ -53,32 +57,9 @@ export function shareCardContent(
       label: fil ? TRAIT_LABEL_FIL[trait] : TRAIT_META[trait].label,
     };
   });
-  if (profile.status === "clear") {
-    return {
-      title: fil ? "Aking Holland Code" : "My Holland Code",
-      code: formatHollandCode(profile.code ?? []),
-      traits,
-      footer,
-    };
-  }
-  // A tie inside the top three is still shown as a code, its tied letters
-  // in display order and not ranked (PRD FR-4.2). The card shows no ranks,
-  // so it needs no tie note.
-  if (profile.status === "tied") {
-    return {
-      title: fil ? "Aking Holland Code" : "My Holland Code",
-      code: formatHollandCode(profile.shown),
-      traits,
-      footer,
-    };
-  }
   return {
-    title: fil ? "Aking mga interes sa RIASEC" : "My RIASEC interests",
-    code: "",
-    note:
-      profile.status === "undifferentiated"
-        ? "All six types were equally endorsed."
-        : "These types were equally endorsed, so no ordered code is given.",
+    title: fil ? "Aking Holland Code" : "My Holland Code",
+    code: formatHollandCode(profile.code ?? []),
     traits,
     footer,
   };
@@ -256,17 +237,8 @@ export function drawShareCard(
     return;
   }
 
-  if (content.note) {
-    ctx.font = `700 46px ${fonts.body}`;
-    const lines = wrapLines(ctx, content.note, 900);
-    const top = 290 - ((lines.length - 1) * 56) / 2;
-    lines.forEach((line, index) => {
-      ctx.fillText(line, SIZE / 2, top + index * 56);
-    });
-  } else {
-    ctx.font = `800 168px ${fonts.heading}`;
-    ctx.fillText(content.code, SIZE / 2, 310);
-  }
+  ctx.font = `800 168px ${fonts.heading}`;
+  ctx.fillText(content.code, SIZE / 2, 310);
 
   const { centers, scale } = badgeLayout(content.traits.length);
   content.traits.forEach(({ letter, label }, index) => {

@@ -61,18 +61,13 @@ describe("validateRequest", () => {
     expect(withResults({ scores: { ...scores, social: "lots" } }).ok).toBe(false);
   });
 
-  it("accepts an optional tie order of up to three distinct letters, and nothing else", () => {
-    const withOrder = (tieOrder: unknown) =>
-      validateRequest({ ...valid, results: { ...valid.results, tieOrder } });
-    const ok = withOrder(["R", "A", "I"]);
-    expect(ok.ok && ok.value.results.tieOrder).toEqual(["R", "A", "I"]);
-    const absent = validateRequest(valid);
-    expect(absent.ok && absent.value.results).not.toHaveProperty("tieOrder");
-    expect(withOrder(["R", "R"]).ok).toBe(false);
-    expect(withOrder(["X"]).ok).toBe(false);
-    expect(withOrder(["R", "I", "A", "S"]).ok).toBe(false);
-    expect(withOrder("RAI").ok).toBe(false);
-    expect(withOrder(["<b>"]).ok).toBe(false);
+  it("ignores a tie order sent by an older page", () => {
+    const result = validateRequest({
+      ...valid,
+      results: { ...valid.results, tieOrder: ["R", "A", "I"] },
+    });
+    expect(result.ok).toBe(true);
+    expect(result.ok && result.value.results).not.toHaveProperty("tieOrder");
   });
 
   it("passes the honeypot through so the route can quietly drop bots", () => {
@@ -150,7 +145,7 @@ describe("buildResultsEmail", () => {
 
   it("explains the password rule without giving away the password", () => {
     for (const body of [email.html, email.text]) {
-      expect(body).toContain("the letters shown on your results screen");
+      expect(body).toContain("your nickname followed by your code letters");
       // This student's real password must never be in the email.
       expect(body).not.toContain("MARIIRA");
     }
@@ -177,7 +172,7 @@ describe("buildResultsEmail", () => {
   it("covers every result in one password rule, never naming which applies", () => {
     for (const body of [email.html, email.text]) {
       expect(body).toContain("your code letters");
-      expect(body).toContain("ALL or NONE");
+      expect(body).toContain("TIED, ALL or NONE");
       expect(body).not.toContain("MARIALL");
     }
   });

@@ -26,12 +26,7 @@ import { letterChip } from "@/lib/riasec/letter-chip-styles";
 import { QUESTIONS } from "@/lib/riasec/questions";
 import { RESULTS_TEXT_FIL } from "@/lib/riasec/results-fil";
 import { interestProfile } from "@/lib/riasec/profile";
-import {
-  CHOSEN_ORDER_NOTE,
-  contestedTier,
-  NO_CODE_HEADING,
-  noCodeSummary,
-} from "@/lib/riasec/profile-copy";
+import { tiedResultMessage } from "@/lib/riasec/profile-copy";
 import {
   formatHollandCode,
   maxScorePerTrait,
@@ -47,25 +42,11 @@ import { cn } from "@/lib/utils";
 const DISCLAIMER_EN =
   "The RIASEC assessment is designed solely to evaluate career interests; it does not measure a student’s skills, abilities, general intelligence, or academic aptitudes, and it does not decide admission eligibility. Results provide general suggestions for potential career pathways based on current preferences and should not be interpreted as a definitive prediction of future employment or career success. This inventory is best used as an exploratory tool alongside skill evaluations, academic performance records, and career counseling. Scores are provisional indicators of the interests you expressed: this online Yes/No version adapts the printed test, and the two have not been formally compared.";
 
-// One equal column per shown letter (a code has one to three; an
-// undifferentiated result shows six).
+// One equal column per code letter (a code has one to three).
 const EMBLEM_COLUMNS: Record<number, string> = {
   1: "grid-cols-[repeat(1,1fr)]",
   2: "grid-cols-[repeat(2,1fr)]",
   3: "grid-cols-[repeat(3,1fr)]",
-  // Four to six tied types wrap onto a second row.
-  4: "grid-cols-[repeat(3,1fr)]",
-  5: "grid-cols-[repeat(3,1fr)]",
-  6: "grid-cols-[repeat(3,1fr)]",
-};
-
-// Left-column rows the code's emblem cell spans from lg: label, heading and
-// actions, plus one per note under the heading.
-const CODE_ROW_SPAN: Record<number, string> = {
-  3: "lg:row-span-3",
-  4: "lg:row-span-4",
-  5: "lg:row-span-5",
-  6: "lg:row-span-6",
 };
 
 // Bento spans collapse in the printed PDF so it stays one column.
@@ -77,7 +58,6 @@ export function ResultsDashboard() {
   const scores = useAssessmentStore((state) => state.scores);
   const nickname = useAssessmentStore((state) => state.profile.nickname);
   const fil = useAssessmentStore((state) => state.language) === "fil";
-  const tieOrder = useAssessmentStore((state) => state.tieOrder);
   const t = RESULTS_TEXT_FIL;
   // The type's formal name (Realistic, Investigative, ...).
   const typeName = (letter: RiasecLetter) =>
@@ -91,41 +71,25 @@ export function ResultsDashboard() {
 
   const max = useMemo(() => maxScorePerTrait(QUESTIONS), []);
   // Everything below derives from the scores alone (PRD FR-4): an ordered
-  // code only when the top three can be told apart, ties shown as ties, and
-  // all-Yes / all-No with a fixed paragraph in place of a code (FR-4.4).
-  // A tied result may carry the student's own optional order (FR-4.2), which
-  // makes it a code; `arrangeable` keeps the button for changing or undoing it.
-  const profile = useMemo(
-    () => interestProfile(scores, max, tieOrder),
-    [scores, max, tieOrder],
-  );
+  // code only when the top three can be told apart. Every other result has
+  // a fixed statement in place of the code: the FR-4.4 paragraphs for
+  // all-Yes / all-No, and the tie statement (FR-4.2) for tied, unresolved
+  // and undifferentiated results, which never put tied types in order.
+  const profile = useMemo(() => interestProfile(scores, max), [scores, max]);
   const uniform =
     profile.status === "all" || profile.status === "none"
       ? profile.status
       : null;
-  // A tie still reads as "You are an A-S-E", never more than three places
-  // (FR-4.2). Inside a settled top three the tied letters sit in R-I-A-S-E-C
-  // display order, marked Tied and never ranked. When several types compete
-  // for the last places, only the settled leaders are emblems; each open
-  // place is a "?" slot, and the competitors are listed under the summary
-  // (the arrange dialog offers every one of them). Only an undifferentiated
-  // result keeps "Your top interests".
-  const tied = profile.status === "tied";
-  const contest = contestedTier(profile);
-  const unresolved = contest !== null;
-  const leaders = contest
-    ? profile.shown.filter((letter) => !contest.tier.letters.includes(letter))
-    : [];
-  const openPlaces = contest?.placesLeft ?? 0;
-  const ties = tied || unresolved;
-  const code = profile.code ?? (tied ? profile.shown : leaders);
-  const heading = unresolved
-    ? [...leaders, ...Array<string>(openPlaces).fill("?")].join("-")
-    : formatHollandCode(code);
-  const noCode = !uniform && profile.status !== "clear" && !ties;
-  const isTied = (letter: RiasecLetter) =>
-    profile.tiers.find((tier) => tier.letters.includes(letter))?.tied ?? false;
-  const highlighted: readonly RiasecLetter[] = profile.shown;
+  const statement = uniform
+    ? UNIFORM_RESULT_MESSAGE[uniform]
+    : tiedResultMessage(profile);
+  const code = profile.code ?? [];
+  // Colored score bars: the code's types, or every type when there is no code
+  // (the carousel below then holds all six). All-No colors none.
+  const highlighted: readonly RiasecLetter[] =
+    profile.status === "clear" || profile.status === "none"
+      ? profile.shown
+      : profile.tiers.flatMap((tier) => tier.letters);
 
   return (
     <div className="flex flex-1 flex-col bg-background print:bg-white">
@@ -197,10 +161,11 @@ export function ResultsDashboard() {
                   text so the wide card is not half empty. Grid placement
                   only, so the reading order stays label, code, emblems,
                   actions. */}
-              {uniform ? (
-                // All Yes or all No: the label is the heading and the fixed
-                // paragraph stands where the code would. English in both
-                // languages, so the paragraph carries no lang="fil".
+              {statement !== null ? (
+                // No code: the label is the heading and a fixed statement
+                // stands where the code would (all-Yes / all-No, FR-4.4;
+                // ties, FR-4.2). English in both languages, so the paragraph
+                // carries no lang="fil".
                 <div className="flex flex-col gap-4">
                   <h2
                     id="code-heading"
@@ -212,9 +177,9 @@ export function ResultsDashboard() {
                   <p
                     lang="en"
                     className="-mt-2 max-w-prose text-lg font-semibold text-pretty text-foreground sm:text-xl"
-                    data-testid="uniform-result"
+                    data-testid={uniform ? "uniform-result" : "tied-result"}
                   >
-                    {UNIFORM_RESULT_MESSAGE[uniform]}
+                    {statement}
                   </p>
                   <div
                     className="flex flex-wrap items-center gap-2 print:hidden"
@@ -223,196 +188,74 @@ export function ResultsDashboard() {
                     <ResultsKeepsakeActions />
                   </div>
                 </div>
-              ) : noCode ? (
-                // Undifferentiated: all six types are shown and no code is
-                // made up (FR-4.1, FR-4.2).
+              ) : (
                 <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center lg:gap-x-8">
+                  <p
+                    lang={fil ? "fil" : undefined}
+                    className="text-sm font-semibold text-muted-foreground lg:col-start-1"
+                  >
+                    {fil ? t.hollandCodeLabel : "Your Holland Code"}
+                  </p>
+                  {/* h2, like every other bento cell: the page's h1 is the
+                      greeting above the grid. */}
                   <h2
                     id="code-heading"
-                    lang="en"
-                    className="text-3xl font-bold text-foreground sm:text-4xl lg:col-start-1 lg:text-5xl"
+                    lang={fil ? "fil" : undefined}
+                    className="-mt-2 text-3xl font-bold text-foreground sm:text-4xl lg:col-start-1 lg:text-5xl"
                   >
-                    {NO_CODE_HEADING}
+                    {fil ? t.youAre : "You are an"}{" "}
+                    <span className="whitespace-nowrap">
+                      {formatHollandCode(code)}
+                    </span>
                   </h2>
-                  <p
-                    lang="en"
-                    className="max-w-prose text-base text-pretty text-foreground lg:col-start-1"
-                    data-testid="no-code-summary"
-                  >
-                    {noCodeSummary(profile)}
-                  </p>
+                  {code.length < 3 && (
+                    <p
+                      lang={fil ? "fil" : undefined}
+                      className="-mt-2 text-sm text-muted-foreground lg:col-start-1"
+                    >
+                      {shortCodeNote(code, fil ? "fil" : "en")}
+                    </p>
+                  )}
+                  {/* The code spelled as emblems, each centered over its own
+                      name in equal-width columns. The emblems are decorative
+                      (the h2 says the letters); the names stay readable. */}
+                  {/* Plain 1fr (not Tailwind's minmax(0,1fr)): under w-fit,
+                      only an auto minimum makes the three columns share the
+                      widest name's width. Row span: label, heading and
+                      actions, plus the short-code note when there is one. */}
                   <ul
                     className={cn(
-                      "grid w-fit gap-x-1 gap-y-3 min-[360px]:gap-x-2 min-[400px]:gap-x-3 sm:gap-x-5 lg:col-start-2 lg:row-start-1 lg:row-span-3 lg:mr-32 lg:gap-x-8",
-                      EMBLEM_COLUMNS[profile.shown.length],
+                      "grid w-fit gap-x-1 min-[360px]:gap-x-2 min-[400px]:gap-x-3 sm:gap-x-5 lg:col-start-2 lg:row-start-1 lg:mr-32 lg:gap-x-8",
+                      EMBLEM_COLUMNS[code.length],
+                      code.length < 3 ? "lg:row-span-4" : "lg:row-span-3",
                     )}
                   >
-                    {profile.shown.map((letter) => {
-                      const tied = profile.tiers.find((tier) =>
-                        tier.letters.includes(letter),
-                      )?.tied;
-                      return (
-                        <li
-                          key={letter}
-                          className="flex flex-col items-center gap-1.5 text-center"
+                    {code.map((letter) => (
+                      <li
+                        key={letter}
+                        className="flex flex-col items-center gap-1.5 text-center"
+                      >
+                        <TraitEmblem
+                          letter={letter}
+                          className="size-16 sm:size-20 lg:size-24"
+                        />
+                        <span
+                          lang={fil ? "fil" : undefined}
+                          className="text-[0.6875rem] text-muted-foreground min-[360px]:text-xs min-[400px]:text-sm sm:text-base"
                         >
-                          <TraitEmblem
-                            letter={letter}
-                            className="size-14 sm:size-16 lg:size-20"
-                          />
-                          <span
-                            lang={fil ? "fil" : undefined}
-                            className="text-[0.6875rem] text-muted-foreground min-[360px]:text-xs min-[400px]:text-sm"
-                          >
-                            {typeName(letter)}
-                          </span>
-                          {tied && (
-                            <span className="rounded-full bg-tag px-2 py-0.5 text-[0.6875rem] font-semibold text-tag-foreground">
-                              Tied
-                            </span>
-                          )}
-                        </li>
-                      );
-                    })}
+                          {typeName(letter)}
+                        </span>
+                      </li>
+                    ))}
                   </ul>
                   <div
                     className="flex flex-wrap items-center gap-2 lg:col-start-1 print:hidden"
                     data-print-hidden
                   >
-                    <CareerLookDialog code={profile.shown} />
+                    <CareerLookDialog code={code} />
                     <ResultsKeepsakeActions />
                   </div>
                 </div>
-              ) : (
-              <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center lg:gap-x-8">
-              <p
-                lang={fil ? "fil" : undefined}
-                className="text-sm font-semibold text-muted-foreground lg:col-start-1"
-              >
-                {fil ? t.hollandCodeLabel : "Your Holland Code"}
-              </p>
-              {/* h2, like every other bento cell: the page's h1 is the
-                  greeting above the grid. */}
-              <h2
-                id="code-heading"
-                lang={fil ? "fil" : undefined}
-                className="-mt-2 text-3xl font-bold text-foreground sm:text-4xl lg:col-start-1 lg:text-5xl"
-              >
-                {fil ? t.youAre : "You are an"}{" "}
-                <span className="whitespace-nowrap">{heading}</span>
-              </h2>
-              {ties ? (
-                <p
-                  lang="en"
-                  className="-mt-2 max-w-prose text-sm text-pretty text-muted-foreground lg:col-start-1"
-                  data-testid="no-code-summary"
-                >
-                  {noCodeSummary(profile)}
-                </p>
-              ) : code.length < 3 ? (
-                <p
-                  lang={fil ? "fil" : undefined}
-                  className="-mt-2 text-sm text-muted-foreground lg:col-start-1"
-                >
-                  {shortCodeNote(code, fil ? "fil" : "en")}
-                </p>
-              ) : null}
-              {contest && (
-                <ul
-                  aria-label="Types equally endorsed for the open places"
-                  className="-mt-1 flex flex-wrap gap-2 lg:col-start-1"
-                  data-testid="competing-types"
-                >
-                  {contest.tier.letters.map((letter) => (
-                    <li
-                      key={letter}
-                      lang={fil ? "fil" : undefined}
-                      className="flex items-center gap-1.5 rounded-full bg-tag py-1 pr-3 pl-1 text-sm font-semibold text-tag-foreground"
-                    >
-                      <TraitEmblem letter={letter} className="size-7" />
-                      {typeName(letter)}
-                    </li>
-                  ))}
-                </ul>
-              )}
-              {profile.chosenOrder && (
-                <p
-                  lang="en"
-                  className="-mt-2 text-sm text-muted-foreground lg:col-start-1"
-                  data-testid="chosen-order-note"
-                >
-                  {CHOSEN_ORDER_NOTE}
-                </p>
-              )}
-              {/* The code spelled as emblems, each centered over its own
-                  name in equal-width columns. The emblems are decorative (the
-                  h2 says the letters); the names stay readable. */}
-              {/* Plain 1fr (not Tailwind's minmax(0,1fr)): under w-fit, only
-                  an auto minimum makes the three columns share the widest
-                  name's width. */}
-              <ul
-                className={cn(
-                  "grid w-fit gap-x-1 min-[360px]:gap-x-2 min-[400px]:gap-x-3 sm:gap-x-5 lg:col-start-2 lg:row-start-1 lg:mr-32 lg:gap-x-8",
-                  EMBLEM_COLUMNS[unresolved ? 3 : code.length],
-                  CODE_ROW_SPAN[
-                    3 +
-                      (ties || code.length < 3 ? 1 : 0) +
-                      (unresolved ? 1 : 0) +
-                      (profile.chosenOrder ? 1 : 0)
-                  ],
-                )}
-              >
-                {code.map((letter) => (
-                  <li
-                    key={letter}
-                    className="flex flex-col items-center gap-1.5 text-center"
-                  >
-                    <TraitEmblem
-                      letter={letter}
-                      className="size-16 sm:size-20 lg:size-24"
-                    />
-                    <span
-                      lang={fil ? "fil" : undefined}
-                      className="text-[0.6875rem] text-muted-foreground min-[360px]:text-xs min-[400px]:text-sm sm:text-base"
-                    >
-                      {typeName(letter)}
-                    </span>
-                    {tied && isTied(letter) && (
-                      <span className="rounded-full bg-tag px-2 py-0.5 text-[0.6875rem] font-semibold text-tag-foreground">
-                        Tied
-                      </span>
-                    )}
-                  </li>
-                ))}
-                {Array.from({ length: openPlaces }, (_, index) => (
-                  <li
-                    key={`open-${index}`}
-                    data-testid="open-place"
-                    className="flex flex-col items-center gap-1.5 text-center"
-                  >
-                    <span
-                      aria-hidden
-                      className="flex size-16 items-center justify-center rounded-full border-2 border-dashed border-muted-foreground/60 font-heading text-3xl font-bold text-muted-foreground sm:size-20 lg:size-24"
-                    >
-                      ?
-                    </span>
-                    <span className="text-[0.6875rem] text-muted-foreground min-[360px]:text-xs min-[400px]:text-sm sm:text-base">
-                      Open place
-                    </span>
-                    <span className="rounded-full bg-tag px-2 py-0.5 text-[0.6875rem] font-semibold text-tag-foreground">
-                      Tied
-                    </span>
-                  </li>
-                ))}
-              </ul>
-              <div
-                className="flex flex-wrap items-center gap-2 lg:col-start-1 print:hidden"
-                data-print-hidden
-              >
-                <CareerLookDialog code={unresolved ? profile.shown : code} />
-                <ResultsKeepsakeActions />
-              </div>
-              </div>
               )}
             </BentoGridItem>
           </BlurFade>
@@ -440,10 +283,8 @@ export function ResultsDashboard() {
                   </span>
                 ) : profile.status === "clear" ? (
                   `Scores out of ${max}. Colored bars are the types in your code.`
-                ) : profile.status === "none" ? (
-                  `Scores out of ${max}.`
                 ) : (
-                  `Scores out of ${max}. Colored bars are the types shown above.`
+                  `Scores out of ${max}.`
                 )
               }
               className="h-full"
@@ -477,7 +318,7 @@ export function ResultsDashboard() {
 
                 {/* All six scores as bars, highest first; types on the same
                     score sit together and say so (PRD FR-4.3). The types
-                    shown above wear their trait color; the rest stay quiet.
+                    shown below wear their trait color; the rest stay quiet.
                     Visual only: the radar's sr-only table carries the data. */}
                 <ul
                   className="flex flex-col gap-2.5 md:col-start-2 md:row-start-1 md:self-end"

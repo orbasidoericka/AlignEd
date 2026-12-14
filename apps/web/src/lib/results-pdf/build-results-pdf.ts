@@ -9,10 +9,9 @@ import type {
 import { pathwaysForCode } from "@/lib/riasec/career-pathways";
 import { interestProfile } from "@/lib/riasec/profile";
 import {
-  CHOSEN_ORDER_NOTE,
-  noCodeSummary,
-  profileHeadline,
+  PATHWAY_BASIS_NOTE,
   statusNote,
+  tiedResultMessage,
 } from "@/lib/riasec/profile-copy";
 import { shortCodeNote } from "@/lib/riasec/short-code";
 import {
@@ -38,8 +37,6 @@ export interface ResultsPdfInput {
   age: string;
   scores: RiasecScores;
   maxScore: number;
-  /** The student's optional order for a tied result (PRD FR-4.2). */
-  tieOrder?: readonly RiasecLetter[] | undefined;
   takenOn: Date;
   password: string;
   // Guards the permissions below. Nobody needs to know it: pass a random
@@ -137,9 +134,9 @@ export function buildResultsPdf(input: ResultsPdfInput): TDocumentDefinitions {
   const { nickname, gradeLevel, strand, age, scores, maxScore } = input;
   // Derived from the scores alone, exactly as on the results page (PRD FR-4):
   // an ordered code only when the top three can be told apart; ties shown as
-  // ties; all Yes / all No with the fixed paragraph and no code (FR-4.4).
-  // A tie the student arranged reads as their code, as on screen.
-  const profile = interestProfile(scores, maxScore, input.tieOrder);
+  // ties; all Yes / all No with the fixed paragraph and no code (FR-4.4);
+  // a tie with the tie statement and no code (FR-4.2).
+  const profile = interestProfile(scores, maxScore);
   const code = profile.code ?? [];
   // The letters set in bold and given pathway blocks.
   const shown: readonly RiasecLetter[] = profile.shown;
@@ -231,61 +228,63 @@ export function buildResultsPdf(input: ResultsPdfInput): TDocumentDefinitions {
     unbreakable: true,
   }));
 
-  // Tiles for up to six types, three to a row.
-  const tileRows = (letters: readonly RiasecLetter[]): Content[][] => {
-    const rows: Content[][] = [];
-    for (let at = 0; at < letters.length; at += 3) {
-      rows.push(
-        [0, 1, 2].flatMap((i): Content[] => [
-          ...(i > 0 ? [{ text: "" }] : []),
-          letters[at + i] ? codeTile(letters[at + i]!) : { text: "" },
-        ]),
-      );
-    }
-    return rows;
+  // What each list below is based on (guideline 18).
+  const basisNote: Content = {
+    text: PATHWAY_BASIS_NOTE,
+    color: MUTED,
+    margin: [0, 0, 0, 10],
   };
+
+  // One row of up to three code tiles.
+  const tileRows = (letters: readonly RiasecLetter[]): Content[][] => [
+    [0, 1, 2].flatMap((i): Content[] => [
+      ...(i > 0 ? [{ text: "" }] : []),
+      letters[i] ? codeTile(letters[i]!) : { text: "" },
+    ]),
+  ];
 
   const uniform =
     profile.status === "all" || profile.status === "none"
       ? profile.status
       : null;
-  const codeSection: Content[] = uniform
-    ? [
-        {
-          text: UNIFORM_RESULT_MESSAGE[uniform],
-          fontSize: 12.5,
-          bold: true,
-          lineHeight: 1.35,
-        },
-      ]
-    : [
-        {
-          table: {
-            widths: ["*", 10, "*", 10, "*"],
-            // A one- or two-letter code keeps the tile size: the unused
-            // columns stay empty.
-            body: tileRows(profile.shown),
+  // Every result without a code has a fixed statement in its place.
+  const statement = uniform
+    ? UNIFORM_RESULT_MESSAGE[uniform]
+    : tiedResultMessage(profile);
+  const codeSection: Content[] =
+    statement !== null
+      ? [
+          {
+            text: statement,
+            fontSize: 12.5,
+            bold: true,
+            lineHeight: 1.35,
           },
-          layout: {
-            hLineWidth: () => 0,
-            vLineWidth: () => 0,
-            paddingTop: () => 0,
-            paddingBottom: (i: number) => (i < Math.ceil(profile.shown.length / 3) - 1 ? 8 : 0),
+        ]
+      : [
+          {
+            table: {
+              widths: ["*", 10, "*", 10, "*"],
+              // A one- or two-letter code keeps the tile size: the unused
+              // columns stay empty.
+              body: tileRows(code),
+            },
+            layout: {
+              hLineWidth: () => 0,
+              vLineWidth: () => 0,
+              paddingTop: () => 0,
+              paddingBottom: () => 0,
+            },
           },
-        },
-        {
-          text:
-            profile.status === "clear"
-              ? profile.chosenOrder
-                ? `Your Holland Code is ${formatHollandCode(code)}. ${CHOSEN_ORDER_NOTE}`
-                : code.length === 3
+          {
+            text:
+              code.length === 3
                 ? `Your Holland Code is ${formatHollandCode(code)}: the three types with your highest scores.`
-                : `Your Holland Code is ${formatHollandCode(code)}. ${shortCodeNote(code)}`
-              : noCodeSummary(profile),
-          color: MUTED,
-          margin: [0, 8, 0, 0],
-        },
-      ];
+                : `Your Holland Code is ${formatHollandCode(code)}. ${shortCodeNote(code)}`,
+            color: MUTED,
+            margin: [0, 8, 0, 0],
+          },
+        ];
 
   return {
     info: {
@@ -340,9 +339,7 @@ export function buildResultsPdf(input: ResultsPdfInput): TDocumentDefinitions {
       { text: who, color: MUTED },
       { text: `Assessment taken ${longDate(input.takenOn)}`, color: MUTED },
 
-      eyebrow(
-        uniform ? "Your Holland Code" : profileHeadline(profile),
-      ),
+      eyebrow("Your Holland Code"),
       ...codeSection,
 
       eyebrow("Your six RIASEC types"),
@@ -367,6 +364,7 @@ export function buildResultsPdf(input: ResultsPdfInput): TDocumentDefinitions {
                   ? "Majors and pathways for your code"
                   : "Majors and pathways for the types shown",
             ),
+            basisNote,
             ...pathways,
           ]
         : []),

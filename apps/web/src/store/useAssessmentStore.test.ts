@@ -89,24 +89,20 @@ describe("useAssessmentStore", () => {
     expect(scores.realistic).toBe(1);
   });
 
-  it("drops the student's tie order whenever an answer changes or the quiz resets", () => {
-    const state = () => useAssessmentStore.getState();
-    state().setAnswer("q1", { trait: "artistic", value: 1 });
-    state().setTieOrder(["R", "A", "I"]);
-    state().setAnswer("q1", { trait: "artistic", value: 0 });
-    expect(state().tieOrder).toEqual([]);
-
-    state().setTieOrder(["R", "A", "I"]);
-    state().clearAnswer("q1");
-    expect(state().tieOrder).toEqual([]);
-
-    state().setTieOrder(["R", "A", "I"]);
-    state().resetAnswers();
-    expect(state().tieOrder).toEqual([]);
-
-    state().setTieOrder(["R", "A", "I"]);
-    state().reset();
-    expect(state().tieOrder).toEqual([]);
+  it("drops a stored tie order or tie picks from an older session (v12)", () => {
+    const migrate = useAssessmentStore.persist.getOptions().migrate!;
+    const migrated = migrate(
+      {
+        answers: {},
+        scores: {},
+        profile: {},
+        tieOrder: ["R", "A", "I"],
+        tiePicks: ["A"],
+      },
+      11,
+    ) as Record<string, unknown>;
+    expect(migrated).not.toHaveProperty("tieOrder");
+    expect(migrated).not.toHaveProperty("tiePicks");
   });
 
   it("clearAnswer on an unanswered question is a no-op", () => {

@@ -37,13 +37,13 @@ describe("results PDF password", () => {
     expect(resultsPdfPassword("MARI", profile(0, 0, 0, 0, 0, 0))).toBe("MARINONE");
   });
 
-  it("ends in the letters shown when scores are tied, in R-I-A-S-E-C order within a tie", () => {
+  it("ends in TIED for any tied result, which has no code", () => {
     // Boundary tie: R and I lead, A and S compete for the last place.
-    expect(resultsPdfPassword("MARI", profile(7, 6, 5, 5, 2, 1))).toBe("MARIRIAS");
+    expect(resultsPdfPassword("MARI", profile(7, 6, 5, 5, 2, 1))).toBe("MARITIED");
     // A tie inside a settled top three.
-    expect(resultsPdfPassword("MARI", profile(7, 5, 5, 3, 2, 1))).toBe("MARIRIA");
+    expect(resultsPdfPassword("MARI", profile(7, 5, 5, 3, 2, 1))).toBe("MARITIED");
     // All six equal, between the extremes.
-    expect(resultsPdfPassword("MARI", profile(4, 4, 4, 4, 4, 4))).toBe("MARIRIASEC");
+    expect(resultsPdfPassword("MARI", profile(4, 4, 4, 4, 4, 4))).toBe("MARITIED");
   });
 });
 
