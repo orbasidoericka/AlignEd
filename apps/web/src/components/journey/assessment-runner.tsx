@@ -10,11 +10,6 @@ import { BackgroundGradient } from "@/components/aceternity/background-gradient"
 import { FinishDialog } from "@/components/journey/finish-dialog";
 import { MilestoneCheer } from "@/components/journey/milestone-cheer";
 import {
-  dismissRapidAnswerToast,
-  RapidAnswerDialog,
-  showRapidAnswerToast,
-} from "@/components/journey/rapid-answer-warnings";
-import {
   QuestionGridToggle,
   QuestionNavigator,
 } from "@/components/journey/question-navigator";
@@ -26,7 +21,6 @@ import {
   RadioGroup,
 } from "@/components/ui/radio-group";
 import { useMediaQuery } from "@/hooks/use-media-query";
-import { useRapidAnswerGuard } from "@/hooks/use-rapid-answer-guard";
 import {
   showIncompleteResultsToast,
   takeIncompleteResultsFlag,
@@ -151,7 +145,6 @@ export function AssessmentRunner() {
   const router = useRouter();
   const answers = useAssessmentStore((state) => state.answers);
   const setAnswer = useAssessmentStore((state) => state.setAnswer);
-  const clearAnswer = useAssessmentStore((state) => state.clearAnswer);
   const setTotalQuestions = useAssessmentStore(
     (state) => state.setTotalQuestions,
   );
@@ -214,9 +207,8 @@ export function AssessmentRunner() {
     [questions, answers],
   );
   // How many backdrop cells have earned their light. Held at its high-water
-  // mark (render-phase state adjustment): the rapid-answer guard clearing an
-  // answer can dip the count back under a threshold, and a cell going dark
-  // again would read as punishment.
+  // mark (render-phase state adjustment): a cell going dark again would read
+  // as punishment.
   const litDerived = LIT_CELL_THRESHOLDS.filter(
     (at) => answeredCount >= at,
   ).length;
@@ -225,11 +217,6 @@ export function AssessmentRunner() {
   const showFinish = finishing && allAnswered;
   const currentAnswer = question ? answers[question.id]?.value : undefined;
   const currentAnswered = currentAnswer !== undefined;
-
-  // Integrity check: answering in under 2s warns twice, then blocks.
-  const { isBlocked, recordAnswer, acknowledge } = useRapidAnswerGuard({
-    questionKey: question?.id ?? "",
-  });
 
   useEffect(() => {
     setTotalQuestions(QUESTIONS.length);
@@ -370,7 +357,7 @@ export function AssessmentRunner() {
   })();
 
   const control: ForwardControl = currentAnswered
-    ? !isBlocked && index < LAST_INDEX
+    ? index < LAST_INDEX
       ? "next"
       : "none"
     : skipTarget !== -1
@@ -393,7 +380,7 @@ export function AssessmentRunner() {
 
   const handleChoice = (value: number) => {
     // Guarded taps stay silent: nothing was recorded, so nothing is confirmed.
-    if (!question || isBlocked || inputLocked()) return;
+    if (!question || inputLocked()) return;
 
     // Re-choosing the answer already given confirms it and moves on. Base UI
     // fires no value change for an already-checked radio, so without this a
@@ -408,31 +395,15 @@ export function AssessmentRunner() {
 
     const isRevision = currentAnswered;
     setAnswer(question.id, { trait: question.trait, value });
-    // The answer is in the store by now, including on the arrow-key and
-    // rapid-answer-block paths below, so the sound is always truthful.
+    // The answer is in the store by now, including on the arrow-key path
+    // below, so the sound is always truthful.
     playAnswerSound(value);
 
     // Arrow keys move the selection; they should not commit and advance.
     if (arrowNavigating.current) return;
 
-    const rapidEvent = recordAnswer({ isRevision });
-    if (rapidEvent === "warn") {
-      showRapidAnswerToast();
-      // Every warning level discards the rushed answer and holds the
-      // student here, not just the final one, so a flagged answer never
-      // carries straight through to the next statement.
-      cancelAdvance();
-      clearAnswer(question.id);
-      return;
-    }
-    if (rapidEvent === "block") {
-      dismissRapidAnswerToast();
-      // Stay until the student acknowledges the pause, so they have to
-      // think it through again rather than just confirming the rapid tap.
-      cancelAdvance();
-      clearAnswer(question.id);
-      return;
-    }
+    // Answer speed is not checked: quick answers are recorded and advance
+    // like any other.
     scheduleAdvance(isRevision ? goForward : advanceToNextOpen);
   };
 
@@ -460,7 +431,7 @@ export function AssessmentRunner() {
       ) {
         return;
       }
-      // Never answer behind an open dialog (exit confirm, rapid-answer pause).
+      // Never answer behind an open dialog (exit confirm).
       if (document.querySelector("[role='dialog'], [role='alertdialog']")) {
         return;
       }
@@ -501,7 +472,6 @@ export function AssessmentRunner() {
     // is not a scroll container, so the question panel can stay sticky.
     <div className="relative isolate flex flex-1 flex-col overflow-clip bg-stage-assessment-soft">
       <FocusBackground litCells={litCells} />
-      <RapidAnswerDialog open={isBlocked} onAcknowledge={acknowledge} />
       <FinishDialog
         open={showFinish}
         submitting={submitting}
@@ -530,7 +500,6 @@ export function AssessmentRunner() {
           answers={answers}
           currentIndex={index}
           flagOpen={flagOpen}
-          disabled={isBlocked}
           onJump={(target) => {
             moveTo(target);
             // Below lg the panel covers the statement: fold it away once a
@@ -547,7 +516,6 @@ export function AssessmentRunner() {
               open={gridOpen}
               onToggle={() => setGridOpen(!gridOpen)}
               controls={gridPanelId}
-              disabled={isBlocked}
             />
           }
         />
@@ -728,7 +696,6 @@ export function AssessmentRunner() {
                 onClick={() => {
                   if (skipTarget !== -1) moveTo(skipTarget);
                 }}
-                disabled={isBlocked}
                 className="h-11 rounded-full px-4"
               >
                 Skip for now
@@ -748,7 +715,7 @@ export function AssessmentRunner() {
             <Button
               size="lg"
               onClick={seeResults}
-              disabled={isBlocked || submitting}
+              disabled={submitting}
               className="h-13 w-full rounded-full bg-stage-results font-heading text-lg font-semibold text-stage-results-foreground hover:bg-stage-results/85"
             >
               Finish assessment

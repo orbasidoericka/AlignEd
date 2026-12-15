@@ -56,8 +56,9 @@ export const TERMS_VERSION = "v1.2";
 
 // On: the box (and the dialog's "I agree") stays locked until both tabs have
 // been scrolled to the end. Ticking early opens the notice on the first
-// unread document. Set to false to let the box tick without reading.
-export const REQUIRE_READ_BEFORE_CONSENT = true;
+// unread document. Off (current): the box and "I agree" work at once, read or
+// not; the notice is still a tap away.
+export const REQUIRE_READ_BEFORE_CONSENT = false;
 
 export const PRIVACY_CONTACT_EMAIL = "aligned.result.support@gmail.com";
 
@@ -641,17 +642,20 @@ export function PrivacyConsent({
 
           <PolicyTabs defaultTab={startTab} onRead={markRead} />
 
-          {/* Polite live region: the note updates as each document is read. */}
-          <p
-            id="privacy-scroll-note"
-            aria-live="polite"
-            className={cn(
-              "border-t border-border px-6 pt-4 text-sm text-muted-foreground",
-              hasRead && "sr-only",
-            )}
-          >
-            {hasRead ? "You have read both documents. You can agree now." : scrollNote(read)}
-          </p>
+          {/* Polite live region: the note updates as each document is read.
+              Only while reading is required. */}
+          {REQUIRE_READ_BEFORE_CONSENT && (
+            <p
+              id="privacy-scroll-note"
+              aria-live="polite"
+              className={cn(
+                "border-t border-border px-6 pt-4 text-sm text-muted-foreground",
+                hasRead && "sr-only",
+              )}
+            >
+              {hasRead ? "You have read both documents. You can agree now." : scrollNote(read)}
+            </p>
+          )}
 
           <DialogFooter
             className={cn("p-6", hasRead ? "border-t border-border" : "pt-4")}

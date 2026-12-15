@@ -313,8 +313,7 @@ export const useAssessmentStore = create<AssessmentStore>()(
             completedAt: state.completedAt ?? (finished ? now : null),
           };
         }),
-      // Discards a single answer (e.g. after a rapid-answer block) so the
-      // student must think it through again. Scores unwind the same way
+      // Discards a single answer. Scores unwind the same way
       // setAnswer's revision path does, just without a new value going in.
       clearAnswer: (questionId) =>
         set((state) => {

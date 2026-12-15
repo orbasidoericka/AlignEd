@@ -86,7 +86,7 @@ describe("MilestoneCheer", () => {
     // 11 was already passed on mount, so nothing fires (resume behaviour).
     expect(screen.getByRole("status")).toBeEmptyDOMElement();
 
-    // The rapid-answer guard clears an answer, then the student re-answers.
+    // An answer is cleared, then the student re-answers.
     rerender(<MilestoneCheer answeredCount={10} language="en" />);
     rerender(<MilestoneCheer answeredCount={11} language="en" />);
     expect(screen.getByRole("status")).toBeEmptyDOMElement();

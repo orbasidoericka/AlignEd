@@ -48,7 +48,7 @@ interface QuestionNavigatorProps {
   currentIndex: number;
   /** Set after a finish attempt with gaps: shows which statements are open. */
   flagOpen: boolean;
-  /** True while the rapid-answer pause is up. */
+  /** Disables every control while the quiz is paused. */
   disabled?: boolean;
   onJump: (index: number) => void;
   /** id of the numbers panel, so the toggle can name it in aria-controls. */

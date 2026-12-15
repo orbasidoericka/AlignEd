@@ -10,7 +10,7 @@ Snapshot of `apps/web/src` (2026-10-27). May be stale: verify with Grep/Glob bef
 
 ## Components (`components/`)
 - `ui/` Base UI wrappers (not Radix): alert-dialog, badge, button, card, chart, checkbox, dialog, input, progress, radio-group, separator, sheet, skeleton, sonner (toasts), tooltip
-- `journey/`: assessment-runner, focus-bar, hero-cta, journey-guard (step redirects), privacy-consent, profile-form, question-navigator, rapid-answer-warnings, results-actions, results-dashboard, saved-results-panel
+- `journey/`: assessment-runner, focus-bar, hero-cta, journey-guard (step redirects), privacy-consent, profile-form, question-navigator, results-actions, results-dashboard, saved-results-panel
 - `riasec/`: pathway-results, riasec-radar, trait-emblem, trait-mascot
 - `career-look/career-look-dialog.tsx`
 - `blocks/`: section-link, site-footer, site-header, wordmark
@@ -35,7 +35,6 @@ Snapshot of `apps/web/src` (2026-10-27). May be stale: verify with Grep/Glob bef
 
 ## Hooks / store
 - `hooks/use-hydrated.ts` useHydrated (SSR-safe client check)
-- `hooks/use-rapid-answer-guard.ts` evaluateRapidAnswer, useRapidAnswerGuard
 - `store/useAssessmentStore.ts` useAssessmentStore (Zustand + localStorage), SESSION_TTL_MS, isSessionExpired, selectIsProfileComplete, selectIsAssessmentComplete
 
 ## Styling

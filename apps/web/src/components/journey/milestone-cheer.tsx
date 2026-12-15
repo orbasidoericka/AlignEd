@@ -27,9 +27,8 @@ interface MilestoneCheerProps {
 // Hexi's thought turns into speech. While it shows, the wrapper's
 // data-speaking flag makes AssessmentRunner crossfade Hexi to hexi-talk.svg,
 // which has no thought bubble, sparkles or hop to move under the words, and
-// back again as the bubble fades. Each milestone fires once per session: the
-// rapid-answer guard clearing an answer may dip the count back under a
-// threshold, but the cheer never replays.
+// back again as the bubble fades. Each milestone fires once per session: if
+// the count dips back under a threshold, the cheer never replays.
 export function MilestoneCheer({
   answeredCount,
   language,

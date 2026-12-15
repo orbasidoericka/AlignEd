@@ -1,7 +1,6 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { RAPID_ANSWER_THRESHOLD_MS } from "@/hooks/use-rapid-answer-guard";
 import { QUESTIONS } from "@/lib/riasec/questions";
 import { useAssessmentStore } from "@/store/useAssessmentStore";
 
@@ -95,7 +94,7 @@ describe("AssessmentRunner hardening", () => {
     expect(screen.getByRole("radio", { name: /Hindi/ })).toBeInTheDocument();
 
     // Answering in Filipino records the same value on the same question id.
-    wait(RAPID_ANSWER_THRESHOLD_MS + 10);
+    wait(INPUT_GUARD_MS + 10);
     fireEvent.click(screen.getByRole("radio", { name: /Oo/ }));
     expect(useAssessmentStore.getState().answers[QUESTIONS[0]!.id]).toEqual({
       trait: QUESTIONS[0]!.trait,
@@ -152,7 +151,7 @@ describe("AssessmentRunner hardening", () => {
   it("keeps the Filipino answer shortcuts (O / H) working", () => {
     useAssessmentStore.getState().setLanguage("fil");
     render(<AssessmentRunner />);
-    wait(RAPID_ANSWER_THRESHOLD_MS + 10);
+    wait(INPUT_GUARD_MS + 10);
     fireEvent.keyDown(document, { key: "h" });
     expect(useAssessmentStore.getState().answers[QUESTIONS[0]!.id]?.value).toBe(
       0,
@@ -205,91 +204,31 @@ describe("AssessmentRunner hardening", () => {
     fireEvent.click(radio(0, /Yes/));
     expect(useAssessmentStore.getState().answers[QUESTIONS[0]!.id]).toBeUndefined();
 
-    // Clear of both the input guard and the rapid-answer threshold.
-    wait(RAPID_ANSWER_THRESHOLD_MS + 10);
+    // Clear of the input guard.
+    wait(INPUT_GUARD_MS + 10);
     fireEvent.click(radio(0, /Yes/));
     expect(useAssessmentStore.getState().answers[QUESTIONS[0]!.id]?.value).toBe(1);
   });
 
   it("answers with the Y and N keys", () => {
     render(<AssessmentRunner />);
-    wait(RAPID_ANSWER_THRESHOLD_MS + 10);
+    wait(INPUT_GUARD_MS + 10);
     fireEvent.keyDown(document, { key: "n" });
     expect(useAssessmentStore.getState().answers[QUESTIONS[0]!.id]?.value).toBe(0);
     wait(ADVANCE_DELAY_MS + 10);
     expect(statement(1)).toBeInTheDocument();
   });
 
-  it("clears the answer and blocks advancing on every rapid-answer warning", () => {
+  it("records quick answers and advances with no warning or pause", () => {
     render(<AssessmentRunner />);
-
-    // Strike 1 on Q0: warn only, but still clears the rushed answer and
-    // holds the student here instead of letting it carry to Q1.
-    wait(INPUT_GUARD_MS + 10);
-    fireEvent.keyDown(document, { key: "y" });
-    expect(screen.queryByRole("alertdialog")).toBeNull();
-    expect(useAssessmentStore.getState().answers[QUESTIONS[0]!.id]).toBeUndefined();
-    wait(ADVANCE_DELAY_MS + 10);
-    expect(statement(0)).toBeInTheDocument();
-
-    // The rapid-answer guard only measures once per statement view, so this
-    // deliberate re-answer is recorded as a normal, non-rapid answer.
-    fireEvent.keyDown(document, { key: "y" });
-    wait(ADVANCE_DELAY_MS + 10);
-    expect(statement(1)).toBeInTheDocument();
-
-    // Strike 2 on Q1: same treatment as strike 1.
-    wait(INPUT_GUARD_MS + 10);
-    fireEvent.keyDown(document, { key: "y" });
-    expect(screen.queryByRole("alertdialog")).toBeNull();
-    expect(useAssessmentStore.getState().answers[QUESTIONS[1]!.id]).toBeUndefined();
-    wait(ADVANCE_DELAY_MS + 10);
-    expect(statement(1)).toBeInTheDocument();
-
-    fireEvent.keyDown(document, { key: "y" });
-    wait(ADVANCE_DELAY_MS + 10);
-    expect(statement(2)).toBeInTheDocument();
-
-    // Strike 3 on Q2: the final warning blocks and clears exactly the same.
-    wait(INPUT_GUARD_MS + 10);
-    fireEvent.keyDown(document, { key: "y" });
-    expect(screen.getByRole("alertdialog")).toBeInTheDocument();
-
-    wait(ADVANCE_DELAY_MS * 4);
-    // The open modal hides the page from the accessibility tree, so query by
-    // text. No advance happens: still the statement that triggered the block.
-    expect(screen.getByText(QUESTIONS[2]!.text)).toBeInTheDocument();
-    expect(useAssessmentStore.getState().answers[QUESTIONS[2]!.id]).toBeUndefined();
-    expect(useAssessmentStore.getState().currentStep).toBe(2);
-  });
-
-  it("requires re-answering the cleared statement after the final warning is acknowledged", () => {
-    render(<AssessmentRunner />);
-
-    // Reach Q2 via two warn-clear-reanswer cycles (strikes 1 and 2).
-    for (let i = 0; i < 2; i++) {
+    for (let i = 0; i < 6; i++) {
       wait(INPUT_GUARD_MS + 10);
       fireEvent.keyDown(document, { key: "y" });
+      expect(useAssessmentStore.getState().answers[QUESTIONS[i]!.id]?.value).toBe(1);
       wait(ADVANCE_DELAY_MS + 10);
-      fireEvent.keyDown(document, { key: "y" });
-      wait(ADVANCE_DELAY_MS + 10);
+      expect(statement(i + 1)).toBeInTheDocument();
     }
-    expect(statement(2)).toBeInTheDocument();
-
-    wait(INPUT_GUARD_MS + 10);
-    fireEvent.keyDown(document, { key: "y" }); // strike 3: block
-
-    fireEvent.click(screen.getByRole("button", { name: /Answer Carefully/ }));
     expect(screen.queryByRole("alertdialog")).toBeNull();
-    expect(statement(2)).toBeInTheDocument();
-    expect(useAssessmentStore.getState().answers[QUESTIONS[2]!.id]).toBeUndefined();
-
-    // Answering well clear of the rapid-answer threshold this time.
-    wait(RAPID_ANSWER_THRESHOLD_MS + 10);
-    fireEvent.keyDown(document, { key: "y" });
-    expect(useAssessmentStore.getState().answers[QUESTIONS[2]!.id]?.value).toBe(1);
-    wait(ADVANCE_DELAY_MS + 10);
-    expect(statement(3)).toBeInTheDocument();
   });
 
   it("sounds the answer that was chosen, and stays silent when guarded", () => {
@@ -314,7 +253,7 @@ describe("AssessmentRunner hardening", () => {
     answerFirst(QUESTIONS.length - 1);
     render(<AssessmentRunner />);
 
-    wait(RAPID_ANSWER_THRESHOLD_MS + 10);
+    wait(INPUT_GUARD_MS + 10);
     fireEvent.keyDown(document, { key: "y" });
     expect(playSound).toHaveBeenCalledWith("yes");
 
@@ -355,7 +294,7 @@ describe("AssessmentRunner hardening", () => {
     );
     render(<AssessmentRunner />);
 
-    wait(RAPID_ANSWER_THRESHOLD_MS + 10);
+    wait(INPUT_GUARD_MS + 10);
     fireEvent.keyDown(document, { key: "n" });
     wait(ADVANCE_DELAY_MS + 10);
 
@@ -436,7 +375,7 @@ describe("AssessmentRunner question navigator", () => {
     expect(cell(1)).toHaveAccessibleName("Question 1, not answered");
     expect(cell(1)).toHaveAttribute("data-state", "open");
 
-    wait(RAPID_ANSWER_THRESHOLD_MS + 10);
+    wait(INPUT_GUARD_MS + 10);
     fireEvent.keyDown(document, { key: "y" });
     expect(cell(1)).toHaveAccessibleName("Question 1, answered");
     expect(cell(1)).toHaveAttribute("data-state", "answered");
@@ -476,7 +415,7 @@ describe("AssessmentRunner question navigator", () => {
     const skip = () => screen.queryByRole("button", { name: /Skip for now/ });
     expect(skip()).toBeInTheDocument();
 
-    wait(RAPID_ANSWER_THRESHOLD_MS + 10);
+    wait(INPUT_GUARD_MS + 10);
     fireEvent.keyDown(document, { key: "y" });
     // Mid-advance the corner keeps Skip rather than blanking or flashing Next.
     wait(ADVANCE_DELAY_MS - 10);
@@ -501,12 +440,12 @@ describe("AssessmentRunner question navigator", () => {
     expect(statement(4)).toBeInTheDocument();
 
     // A fresh answer skips the statements that already have one.
-    wait(RAPID_ANSWER_THRESHOLD_MS + 10);
+    wait(INPUT_GUARD_MS + 10);
     fireEvent.keyDown(document, { key: "y" });
     wait(ADVANCE_DELAY_MS + 10);
     expect(statement(11)).toBeInTheDocument();
 
-    wait(RAPID_ANSWER_THRESHOLD_MS + 10);
+    wait(INPUT_GUARD_MS + 10);
     fireEvent.keyDown(document, { key: "n" });
     wait(ADVANCE_DELAY_MS + 10);
     // Answering the last gap opens the finish pop-up on its own.
@@ -517,28 +456,5 @@ describe("AssessmentRunner question navigator", () => {
     fireEvent.click(results);
     expect(push).toHaveBeenCalledExactlyOnceWith("/results");
     expect(results).toBeDisabled();
-  });
-
-  it("disables the navigator while the rapid-answer pause is open", () => {
-    render(<AssessmentRunner />);
-    for (let i = 0; i < 2; i++) {
-      wait(INPUT_GUARD_MS + 10);
-      fireEvent.keyDown(document, { key: "y" });
-      wait(ADVANCE_DELAY_MS + 10);
-      fireEvent.keyDown(document, { key: "y" });
-      wait(ADVANCE_DELAY_MS + 10);
-    }
-    wait(INPUT_GUARD_MS + 10);
-    fireEvent.keyDown(document, { key: "y" }); // strike 3: block
-    expect(screen.getByRole("alertdialog")).toBeInTheDocument();
-
-    // The modal hides the page from the accessibility tree.
-    const nav = screen.getByRole("navigation", {
-      name: "Question navigator",
-      hidden: true,
-    });
-    for (const button of nav.querySelectorAll("button")) {
-      expect(button).toBeDisabled();
-    }
   });
 });

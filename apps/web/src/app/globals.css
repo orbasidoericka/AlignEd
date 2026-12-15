@@ -72,7 +72,7 @@
   --color-trait-e: var(--trait-e);
   --color-trait-c: var(--trait-c);
   --color-trait-foreground: var(--trait-foreground);
-  /* Always-dark notice surface for quiz integrity warnings (rapid answers).
+  /* Always-dark notice surface for quiz notices (statements still open).
      Same in both themes on purpose so it interrupts the pastel quiz. */
   --color-notice-surface: #1c212b;
   --color-notice-border: rgb(255 255 255 / 0.08);
