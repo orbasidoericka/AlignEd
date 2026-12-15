@@ -60,6 +60,7 @@ export const RESULTS_TEXT_FIL = {
     label: "Ang iyong tatlong nangungunang uri ng RIASEC",
     labelShort: "Ang iyong mga nangungunang uri ng RIASEC",
     labelAll: "Lahat ng anim na uri ng RIASEC",
+    labelScored: "Ang iyong mga uri ng RIASEC na may sagot na Oo",
     show: (name: string) => `Ipakita ang ${name}`,
     slideOf: (position: number, total: number) => `${position} sa ${total}`,
   },

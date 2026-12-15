@@ -61,10 +61,12 @@ Next.js 16.2.5 App Router, React 19, TypeScript, Tailwind v4 (tokens in `apps/we
 ## Testing
 
 - Unit/component: Vitest + Testing Library, co-located `*.test.ts(x)`, setup in `src/test/setup.ts`. `npm test`.
-- E2E: Playwright is configured (`apps/web/playwright.config.ts`, `npm -w apps/web run test:e2e`), but `apps/web/tests/e2e` holds no specs yet.
+- E2E: Playwright (`apps/web/playwright.config.ts`, `npm -w apps/web run test:e2e`). `tests/e2e/recommendation-procedure.spec.ts` drives profile, all 42 taps and Results for 9 score patterns (TC01 to TC09) at 360 x 800, checks code, statements, carousel order, every major and pathway against `RIASEC_PATHWAYS`, PDF password and the save payload (`/api/results` intercepted, nothing reaches Supabase), and writes screenshots to `docs/evidence/screenshots/`. Other journeys (resume, guards, email) not written yet.
 - CI (`.github/workflows/ci.yml`): install, lint, typecheck, unit tests, seed determinism, build. No Lighthouse or E2E step yet.
 
 ## Changelog
+- 2026-12-15 · frontend · `PathwayResults`: without a clear code the carousel takes `tiers` with score > 0 and `OtherTypesDialog` gets the score-0 tiers (clear code unchanged: `profile.others`); new `RESULTS_TEXT_FIL.carousel.labelScored`. E2E TC09 (1,1,1,0,0,0) screenshots the popup. · Expert test case 1,1,1,0,0,0.
+- 2026-12-15 · frontend · First E2E spec `tests/e2e/recommendation-procedure.spec.ts` (TC01 to TC09, screenshots to `docs/evidence/screenshots/`). Found: profile grade / track radio cards have no accessible name (quiz Yes / No do). · Expert feedback items 2 and 3: evidence that the recommendation procedure runs as documented.
 - 2026-12-15 · frontend · Rapid-answer guard removed (`hooks/use-rapid-answer-guard.ts`, `rapid-answer-warnings.tsx` deleted; `AssessmentRunner` no longer clears or blocks quick answers; `INPUT_GUARD_MS` stays). `privacy-consent.tsx`: `REQUIRE_READ_BEFORE_CONSENT` set `false`, `#privacy-scroll-note` only rendered when it is `true`. · Requested.
 - 2026-12-15 · frontend · `profile-copy.ts` adds `clearResultMessage` (place + score per code type, `null` unless `clear`); `results-dashboard.tsx` renders it under a clear code's emblems (`data-testid="code-interpretation"`), `build-results-pdf.ts` under the code tiles. · Expert review 2026-12-15, T01.
 - 2026-12-15 · frontend · `results-dashboard.tsx`: for tied / unresolved the "Your Holland Code" label is the `code-heading` h2 and the "You are an …" h2 is not rendered (emblem `ul` spans 3 rows on lg). · Requested.

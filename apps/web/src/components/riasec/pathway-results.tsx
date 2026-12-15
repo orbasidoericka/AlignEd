@@ -22,8 +22,9 @@ interface PathwayResultsProps {
 // A swipeable carousel of type cards. A clear code shows its types, highest
 // score first, each with its place banner, and a button below opens the other
 // types in a popup. Every other result (all Yes, or any tie: PRD FR-4.2,
-// FR-4.4) puts all six types in the carousel, highest score first, with no
-// rank number. A tied result's code types say their place in words ("Highest
+// FR-4.4) puts every type with a score above 0 in the carousel, highest score
+// first, with no rank number; types with no Yes answers wait behind the same
+// "See the other types" button. A tied result's code types say their place in words ("Highest
 // score", "Tied for second place"), so a type ahead of the tie keeps its
 // place; any other type that shares a score says "Tied". Careers are never ranked:
 // every major and related pathway from the official sheet is listed as an
@@ -35,9 +36,15 @@ export function PathwayResults({ profile, className }: PathwayResultsProps) {
   const clear = profile.status === "clear";
   const short = profile.shown.length < 3;
 
+  // Without a clear code the carousel holds every type that got a Yes; a type
+  // scoring 0 moves to the other-types popup with the clear code's others.
+  const scored = profile.tiers.filter((tier) => tier.score > 0);
   const letters = clear
     ? profile.shown
-    : profile.tiers.flatMap((tier) => tier.letters);
+    : scored.flatMap((tier) => tier.letters);
+  const otherTiers = clear
+    ? profile.others
+    : profile.tiers.filter((tier) => tier.score === 0);
   // All-Yes and undifferentiated: every type ties, so a banner on each would
   // say nothing.
   const tieBanners =
@@ -54,9 +61,13 @@ export function PathwayResults({ profile, className }: PathwayResultsProps) {
       : short
         ? "Your top RIASEC types"
         : "Your top three RIASEC types"
-    : fil
-      ? t.carousel.labelAll
-      : "All six RIASEC types";
+    : letters.length === 6
+      ? fil
+        ? t.carousel.labelAll
+        : "All six RIASEC types"
+      : fil
+        ? t.carousel.labelScored
+        : "Your RIASEC types with Yes answers";
 
   return (
     <div className={cn("flex flex-col items-center gap-4", className)}>
@@ -97,9 +108,7 @@ export function PathwayResults({ profile, className }: PathwayResultsProps) {
         }
         className="w-full"
       />
-      {clear && profile.others.length > 0 && (
-        <OtherTypesDialog tiers={profile.others} />
-      )}
+      {otherTiers.length > 0 && <OtherTypesDialog tiers={otherTiers} />}
     </div>
   );
 }

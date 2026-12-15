@@ -135,7 +135,7 @@ Design language and page-level wireframes live in `docs/AlignEd_Design_Vision.md
 
 | # | Task | Effort |
 |---|---|---|
-| 5.1 | Playwright E2E journeys + visual-regression snapshots (protocol in §4) | 3 d |
+| 5.1 | Playwright E2E journeys + visual-regression snapshots (protocol in §4). Started: recommendation-procedure spec done | 3 d |
 | 5.2 | Lighthouse CI gate (≥ 90 Perf/A11y/SEO, mobile emulation) wired into Actions; fix regressions | 2 d |
 | 5.3 | Accessibility audit: axe automated pass + manual keyboard/screen-reader pass; contrast verification in both themes | 1.5 d |
 | 5.4 | Load sanity check: k6 against `/api/results` and `/api/send-results`; move in-memory rate limiters to a shared store if running more than one instance | 1 d |
@@ -151,7 +151,7 @@ Design language and page-level wireframes live in `docs/AlignEd_Design_Vision.md
 
 **Integration.** React Testing Library for component behavior; route-handler tests (`src/app/api/**/route.test.ts`) with the repository/Supabase client and `nodemailer` mocked, covering validation, honeypot, rate limits and `not_configured`. Still open: a contract test that runs `supabase start` in CI against the real migrations and asserts the `saved_results` constraints match `validate-results.ts`.
 
-**E2E (Playwright — installed, specs not written yet, `apps/web/tests/e2e`).** Four journeys: (1) land → profile → complete full assessment → results (code, majors, pathways, results ID present) → email dialog with the mailer mocked; (2) mid-quiz refresh → resume; (3) guard rails — `/results` without completion redirects, `/assessment` without profile redirects, invalid email blocked inline, consent unchecked blocks send; (4) Download PDF produces an encrypted file.
+**E2E (Playwright, `apps/web/tests/e2e`).** Written: `recommendation-procedure.spec.ts`, land on profile → full 42-tap quiz → results for 9 score patterns, with screenshots as verification evidence (`docs/VERIFICATION.md`). Still to write, four journeys: (1) land → profile → complete full assessment → results (code, majors, pathways, results ID present) → email dialog with the mailer mocked; (2) mid-quiz refresh → resume; (3) guard rails — `/results` without completion redirects, `/assessment` without profile redirects, invalid email blocked inline, consent unchecked blocks send; (4) Download PDF produces an encrypted file.
 
 **Visual regression.** Playwright `toHaveScreenshot` per key page (landing, profile, quiz, results, print view) in **light and dark themes**, captured under `reducedMotion: 'reduce'` emulation so the global motion gate freezes every animation deterministically. Snapshots generated and compared on Linux CI only. A separate "animation smoke" spec runs with motion enabled and asserts every animated component mounts without console errors.
 
@@ -179,6 +179,7 @@ Design language and page-level wireframes live in `docs/AlignEd_Design_Vision.md
 
 Newest first. Format: `- YYYY-MM-DD · area · what changed · why`.
 
+- 2026-12-15 · testing · Task 5.1 started: recommendation-procedure E2E spec and `docs/VERIFICATION.md` (requirements matrix, test evidence, release controls). · Expert feedback items 2 to 4.
 - 2026-12-07 · profile · Track then strand on Profile; migration 0010 added. · Strengthened SHS curriculum.
 - 2026-11-20 · frontend · Task 2.5 states shipped behaviour only (no storage-failure warning). · Unbuilt requirement dropped.
 - 2026-11-20 · docs · Architecture, DB table, component map and task rows updated to the shipped code: two route handlers, `/admin` with a shared password, migrations 0005 to 0007, no `LazyMotion`, no emailed photo, retake clears the profile, no results-ID UI. · Docs audit: every statement checked against the shipped site; the site was not changed.

@@ -1,0 +1,2172 @@
+
+ RUN  v4.1.5 C:/Users/orbas/OneDrive/Desktop/AlignEd/apps/web
+
+stderr | src/app/api/send-results/route.test.ts > POST /api/send-results > sends the results email from the configured Gmail account
+No URL access policy defined. Consider using setUrlAccessPolicy() to restrict external resource downloads.
+
+stderr | src/app/api/send-results/route.test.ts > POST /api/send-results > attaches the results as an AES-256 encrypted PDF
+No URL access policy defined. Consider using setUrlAccessPolicy() to restrict external resource downloads.
+
+ ✓ src/app/api/send-results/route.test.ts > POST /api/send-results > sends the results email from the configured Gmail account 2436ms
+stderr | src/app/api/send-results/route.test.ts > POST /api/send-results > sends the PDF alone, even if an older page also sends a photo
+No URL access policy defined. Consider using setUrlAccessPolicy() to restrict external resource downloads.
+
+ ✓ src/app/api/send-results/route.test.ts > POST /api/send-results > attaches the results as an AES-256 encrypted PDF 410ms
+stderr | src/app/api/send-results/route.test.ts > POST /api/send-results > says it is not set up when the Gmail settings are missing
+send-results: set GMAIL_USER and GMAIL_APP_PASSWORD.
+
+stderr | src/app/api/send-results/route.test.ts > POST /api/send-results > rate-limits repeat sends to the same address
+No URL access policy defined. Consider using setUrlAccessPolicy() to restrict external resource downloads.
+
+ ✓ src/app/api/send-results/route.test.ts > POST /api/send-results > sends the PDF alone, even if an older page also sends a photo 387ms
+ ✓ src/app/api/send-results/route.test.ts > POST /api/send-results > says it is not set up when the Gmail settings are missing 12ms
+ ✓ src/app/api/send-results/route.test.ts > POST /api/send-results > rejects invalid requests without sending 16ms
+ ✓ src/app/api/send-results/route.test.ts > POST /api/send-results > answers bots that fill the honeypot as if sent, but sends nothing 11ms
+stderr | src/app/api/send-results/route.test.ts > POST /api/send-results > rate-limits repeat sends to the same address
+No URL access policy defined. Consider using setUrlAccessPolicy() to restrict external resource downloads.
+
+stderr | src/app/api/send-results/route.test.ts > POST /api/send-results > rate-limits repeat sends to the same address
+No URL access policy defined. Consider using setUrlAccessPolicy() to restrict external resource downloads.
+
+stderr | src/app/api/send-results/route.test.ts > POST /api/send-results > reports a Gmail failure without counting it against the limit
+No URL access policy defined. Consider using setUrlAccessPolicy() to restrict external resource downloads.
+
+ ✓ src/app/api/send-results/route.test.ts > POST /api/send-results > rate-limits repeat sends to the same address 1140ms
+stderr | src/app/api/send-results/route.test.ts > POST /api/send-results > reports a Gmail failure without counting it against the limit
+send-results: Gmail rejected the email: EAUTH
+
+ ✓ src/app/api/send-results/route.test.ts > POST /api/send-results > reports a Gmail failure without counting it against the limit 356ms
+ ✓ src/lib/admin/auth.test.ts > authenticate > signs in with the right email and password 737ms
+ ✓ src/lib/admin/password.test.ts > hashPassword / verifyPassword > accepts the right password and rejects others 1422ms
+ ✓ src/lib/admin/auth.test.ts > authenticate > counts a wrong password 603ms
+ ✓ src/lib/admin/password.test.ts > hashPassword / verifyPassword > salts: the same password hashes differently each time 623ms
+ ✓ src/lib/admin/password.test.ts > hashPassword / verifyPassword > returns false for malformed or unusable stored values 2ms
+ ✓ src/lib/admin/auth.test.ts > authenticate > refuses an unknown or malformed email 1001ms
+ ✓ src/lib/admin/password.test.ts > hashPassword / verifyPassword > the dummy check never passes 670ms
+ ✓ src/lib/admin/password.test.ts > validateNewPassword > enforces 12 to 128 characters 3ms
+stderr | src/app/api/results/route.test.ts > /api/results > saves the scores and answers with the results ID
+results: could not count the test taken: unknown
+
+ ✓ src/app/api/results/route.test.ts > /api/results > saves the scores and answers with the results ID 1206ms
+stderr | src/app/api/results/route.test.ts > /api/results > expires the admin dashboard's cached rows after a save
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > still answers 200 when expiring the admin cache fails
+results: could not expire the admin cache: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > still answers 200 when expiring the admin cache fails
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > saves without a strand when none is given, and rejects any other text
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > saves without an age when none is given, and rejects a bad one
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > never saves a name or other free text it is sent
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > takes no code from the browser: the server works it out from the scores
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > takes no code from the browser: the server works it out from the scores
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > reports a database failure
+results: could not save: XX000
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+ ✓ src/lib/admin/auth.test.ts > authenticate > refuses a locked account even with the right password 654ms
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+stderr | src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table
+results: could not count the test taken: unknown
+
+ ✓ src/app/api/results/route.test.ts > /api/results > expires the admin dashboard's cached rows after a save 8ms
+ ✓ src/app/api/results/route.test.ts > /api/results > still answers 200 when expiring the admin cache fails 8ms
+ ✓ src/app/api/results/route.test.ts > /api/results > rejects Others and the retired strand list 11ms
+ ✓ src/app/api/results/route.test.ts > /api/results > saves without a strand when none is given, and rejects any other text 14ms
+ ✓ src/app/api/results/route.test.ts > /api/results > saves without an age when none is given, and rejects a bad one 9ms
+ ✓ src/app/api/results/route.test.ts > /api/results > never saves a name or other free text it is sent 9ms
+ ✓ src/app/api/results/route.test.ts > /api/results > rejects invalid results without saving 8ms
+ ✓ src/app/api/results/route.test.ts > /api/results > takes no code from the browser: the server works it out from the scores 7ms
+ ✓ src/app/api/results/route.test.ts > /api/results > says it is not set up when Supabase is not configured 6ms
+ ✓ src/app/api/results/route.test.ts > /api/results > reports a database failure 6ms
+ ✓ src/app/api/results/route.test.ts > /api/results > rate-limits saves per network, so a school lab can't flood the table 154ms
+ ✓ src/lib/admin/auth.test.ts > authenticate > refuses an invited admin who has not set a password 303ms
+ ✓ src/lib/admin/auth.test.ts > tryBootstrap > creates the first admin from GMAIL_USER and ADMIN_PASSWORD 338ms
+ ✓ src/lib/admin/auth.test.ts > tryBootstrap > refuses a wrong email or password 2ms
+ ✓ src/lib/admin/auth.test.ts > tryBootstrap > is ignored once an admin exists 1ms
+ ✓ src/lib/admin/auth.test.ts > tryBootstrap > stays off when the env is unset or weak 2ms
+ ✓ src/lib/admin/auth.test.ts > tryBootstrap > treats a lost race as a failed sign-in 303ms
+ ✓ src/components/journey/question-navigator.test.tsx > QuestionNavigator > does not host the language pill 266ms
+ ✓ src/components/journey/question-navigator.test.tsx > QuestionNavigator > renders one numbered cell per statement, in order 471ms
+ ✓ src/components/journey/question-navigator.test.tsx > QuestionNavigator > shows count, percent and a progress bar above the grid 161ms
+ ✓ src/components/journey/question-navigator.test.tsx > QuestionNavigator > never lowers progress when the student goes back 104ms
+ ✓ src/components/journey/question-navigator.test.tsx > QuestionNavigator > cuts the bar into chunks of seven with decorative notches 78ms
+ ✓ src/components/journey/question-navigator.test.tsx > QuestionNavigator > tells current, answered and unanswered apart without relying on color 263ms
+ ✓ src/components/journey/question-navigator.test.tsx > QuestionNavigator > jumps to any cell, answered ones included 131ms
+ ✓ src/components/journey/question-navigator.test.tsx > QuestionNavigator > is one tab stop, with arrows, Home and End moving focus 213ms
+stderr | src/components/journey/focus-bar.test.tsx > FocusBar start over > confirming wipes profile, and answers, then routes to the start
+An update to TooltipTrigger inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to TooltipRoot inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to TooltipTrigger inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to TooltipTrigger inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to TooltipRoot inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to TooltipTrigger inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to TooltipPortal inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to TooltipRoot inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to TooltipTrigger inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to TooltipRoot inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to FloatingPortalLite inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to TooltipTrigger inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to TooltipRoot inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to TooltipRoot inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to FloatingPortalLite inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to TooltipRoot inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to TooltipRoot inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to TooltipRoot inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to TooltipPopup inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to TooltipPositioner inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to TooltipRoot inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+ ✓ src/components/journey/question-navigator.test.tsx > QuestionNavigator > explains which statements are open after a failed finish 162ms
+ ✓ src/components/journey/question-navigator.test.tsx > QuestionNavigator > names only the first gap when many are open 41ms
+ ✓ src/components/journey/question-navigator.test.tsx > QuestionNavigator > keeps the status region empty until a finish attempt fails 28ms
+ ✓ src/components/journey/question-navigator.test.tsx > QuestionNavigator > leaves Finish to the runner 66ms
+ ✓ src/components/journey/question-navigator.test.tsx > QuestionNavigator > disables every control while the quiz is paused 82ms
+stderr | src/components/journey/focus-bar.test.tsx > FocusBar start over > closing the dialog leaves the session untouched
+An update to TooltipTrigger inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to TooltipRoot inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to TooltipTrigger inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to TooltipTrigger inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to TooltipRoot inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to TooltipTrigger inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to TooltipPortal inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to TooltipRoot inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to TooltipTrigger inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to TooltipRoot inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to FloatingPortalLite inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to TooltipTrigger inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to TooltipRoot inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to TooltipRoot inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to FloatingPortalLite inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to TooltipRoot inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to TooltipRoot inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to TooltipRoot inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to TooltipPopup inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to TooltipPositioner inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to TooltipRoot inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+ ✓ src/components/journey/focus-bar.test.tsx > FocusBar start over > confirming wipes profile, and answers, then routes to the start 1189ms
+ ✓ src/components/journey/question-navigator.test.tsx > QuestionNavigator > shows the numbers panel only while the runner says it is open 67ms
+ ✓ src/components/journey/question-navigator.test.tsx > QuestionNavigator > carries no toggle of its own: that lives beside the language switch 59ms
+ ✓ src/components/journey/focus-bar.test.tsx > FocusBar start over > closing the dialog leaves the session untouched 271ms
+ ✓ src/components/journey/question-navigator.test.tsx > QuestionNavigator > can be hidden from inside the panel 59ms
+ ✓ src/components/journey/question-navigator.test.tsx > QuestionNavigator > disables the Hide button while the quiz is paused 67ms
+stderr | src/components/journey/profile-form.test.tsx > ProfileForm scoring notice > closes on 'I understand' and stays closed after a remount once started
+An update to ProfileForm inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to ProfileForm inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+ ✓ src/components/journey/profile-form.test.tsx > ProfileForm scoring notice > opens on arrival and shows the four steps 898ms
+ ✓ src/components/journey/question-navigator.test.tsx > QuestionGridToggle > is an icon-only button named All questions that reports its state 102ms
+ ✓ src/components/journey/question-navigator.test.tsx > QuestionGridToggle > is disabled while the quiz is paused 32ms
+ ✓ src/components/journey/focus-bar.test.tsx > FocusBar start over > is absent on Profile Setup, present on the quiz 151ms
+ ✓ src/components/journey/results-actions.test.tsx > Share my results > offers Save image only where files cannot be shared 1147ms
+ ✓ src/components/journey/focus-bar.test.tsx > FocusBar start over > start over and exit are icon-only buttons named by aria-label 172ms
+ ✓ src/components/journey/focus-bar.test.tsx > FocusBar start over > the wordmark asks before leaving the quiz 193ms
+ ✓ src/components/journey/focus-bar.test.tsx > FocusBar start over > the wordmark goes straight home from Profile Setup 52ms
+ ✓ src/components/journey/profile-form.test.tsx > ProfileForm scoring notice > closes on 'I understand' and stays closed after a remount once started 611ms
+ ✓ src/components/journey/focus-bar.test.tsx > FocusBar start over > the language toggle is hidden on Profile Setup and the quiz while Filipino is held back 76ms
+ ↓ src/components/journey/focus-bar.test.tsx > FocusBar start over > the language toggle is on Profile Setup and the quiz, and switches the language
+ ✓ src/components/journey/focus-bar.test.tsx > FocusBar start over > the language toggle is absent elsewhere 23ms
+ ✓ src/components/journey/results-actions.test.tsx > Share my results > shares the previewed file through the device menu 477ms
+ ✓ src/components/riasec/pathway-results.test.tsx > PathwayResults > renders one card per top letter, in code order 919ms
+ ✓ src/components/journey/profile-form.test.tsx > ProfileForm scoring notice > opens again on an empty form, e.g. after leaving and coming back 508ms
+ ✓ src/components/journey/profile-form.test.tsx > ProfileForm scoring notice > is told in Filipino when the language is Filipino 269ms
+ ✓ src/components/riasec/pathway-results.test.tsx > PathwayResults > lists every major and related pathway for each letter, in sheet order 467ms
+ ✓ src/components/journey/results-actions.test.tsx > Share my results > reports a failed image and can try again 425ms
+ ✓ src/components/journey/results-actions.test.tsx > Email my results > tells the student to check Spam before they send 306ms
+ ✓ src/components/journey/assessment-runner.test.tsx > AssessmentRunner hardening > names the answer group with the statement 1033ms
+ ✓ src/components/riasec/pathway-results.test.tsx > PathwayResults > shows all six types without any rank when unranked (all-Yes result) 318ms
+ ✓ src/components/journey/profile-form.test.tsx > ProfileForm layout and track/strand > has the new heading, no step label, and no placeholders 184ms
+ ✓ src/components/riasec/pathway-results.test.tsx > PathwayResults > rotates through all six when there is no code, one front card at a time 410ms
+ ✓ src/components/journey/profile-form.test.tsx > ProfileForm layout and track/strand > asks the track as cards, then offers only that track's strands 467ms
+ ✓ src/components/riasec/pathway-results.test.tsx > PathwayResults > says what each list of majors and pathways is based on 321ms
+ ✓ src/components/riasec/pathway-results.test.tsx > PathwayResults > omits letters outside the code 79ms
+ ✓ src/components/riasec/pathway-results.test.tsx > PathwayResults > never labels match strength or shows percentages 125ms
+ ✓ src/components/riasec/pathway-results.test.tsx > PathwayResults > gives each card the mascot cover and the emblem icon for its own letter 127ms
+ ✓ src/components/journey/results-dashboard.test.tsx > ResultsDashboard greeting > saves the finished result once, silently, and stores its results ID 991ms
+ ✓ src/components/riasec/pathway-results.test.tsx > PathwayResults > shows no bare letter chip beside the trait name 228ms
+ ✓ src/components/journey/assessment-runner.test.tsx > AssessmentRunner hardening > shows statements and answers in Filipino without touching scoring 583ms
+ ✓ src/components/riasec/pathway-results.test.tsx > PathwayResults > keeps the art decorative, so the card reads the same aloud 106ms
+ ✓ src/components/riasec/pathway-results.test.tsx > PathwayResults > never lets two cards share an SVG id 85ms
+ ✓ src/components/riasec/pathway-results.test.tsx > PathwayResults > keeps every cover the same height, so the cards' text lines up 93ms
+ ✓ src/components/journey/results-dashboard.test.tsx > ResultsDashboard greeting > greets the student by the nickname they chose 876ms
+ ✓ src/components/journey/profile-form.test.tsx > ProfileForm layout and track/strand > switching track clears a strand from the other track 419ms
+ ✓ src/components/riasec/pathway-results.test.tsx > PathwayResults > starts with the first letter in front, the second left, the third right 164ms
+ ✓ src/components/riasec/pathway-results.test.tsx > PathwayResults > rotates the side card it names into the front, and keeps going around 282ms
+ ✓ src/components/journey/profile-form.test.tsx > ProfileForm layout and track/strand > blocks Continue until a track and a strand are both picked 1125ms
+ ✓ src/components/riasec/pathway-results.test.tsx > PathwayResults > rotates once per horizontal scroll gesture and ignores vertical scrolling 124ms
+ ✓ src/components/journey/assessment-runner.test.tsx > AssessmentRunner hardening > shows and hides only the numbers with the toggle 1272ms
+stderr | src/components/riasec/pathway-results.test.tsx > PathwayResults > translates the rank banner
+An update to PathwayCard inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to PathwayCard inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to PathwayCard inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to OtherTypesDialog inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to PathwayResults inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+ ✓ src/components/riasec/pathway-results.test.tsx > PathwayResults > banners each card with its rank, in code order 185ms
+ ✓ src/components/journey/results-dashboard.test.tsx > ResultsDashboard greeting > is the page's only h1, so every card sits beneath it as an h2 590ms
+ ✓ src/components/journey/profile-form.test.tsx > ProfileForm layout and track/strand > stars every required question and says what the star means 181ms
+ ✓ src/components/journey/profile-form.test.tsx > ProfileForm layout and track/strand > the consent blurb no longer mentions comparing or one year 88ms
+ ✓ src/components/riasec/pathway-results.test.tsx > PathwayResults > translates the rank banner 172ms
+ ✓ src/components/riasec/pathway-results.test.tsx > PathwayResults > edges only the top card, in that letter's own color, without resizing it 90ms
+ ✓ src/components/journey/results-dashboard.test.tsx > ResultsDashboard greeting > offers the career look from the Holland Code card 555ms
+ ✓ src/components/riasec/pathway-results.test.tsx > PathwayResults > other types popup > keeps the other types out of the page until the button is pressed 166ms
+ ✓ src/components/journey/assessment-runner.test.tsx > AssessmentRunner hardening > hides the numbers from the Hide button inside the panel too 929ms
+ ✓ src/components/journey/results-dashboard.test.tsx > ResultsDashboard greeting > puts the keepsake actions in the Holland Code card as named icon buttons 518ms
+ ✓ src/components/journey/assessment-runner.test.tsx > AssessmentRunner hardening > folds the numbers away after a jump on a phone, so the statement is in view 1100ms
+ ✓ src/components/journey/profile-form.test.tsx > ProfileForm privacy consent > blocks the assessment until the privacy notice is agreed to 496ms
+ ✓ src/components/riasec/pathway-results.test.tsx > PathwayResults > other types popup > shows each other type as a full card, with no rank or tie banner 691ms
+ ✓ src/components/journey/profile-form.test.tsx > ProfileForm privacy consent > blocks an age under 15 and says the minimum 1032ms
+ ✓ src/components/journey/results-dashboard.test.tsx > ResultsDashboard greeting > centers each trait name under its own emblem 471ms
+ ✓ src/components/riasec/pathway-results.test.tsx > PathwayResults > other types popup > closes with Escape 394ms
+ ✓ src/components/riasec/pathway-results.test.tsx > PathwayResults for results with ties > puts all six in the carousel for a tie, each code type with its place in words 254ms
+ ✓ src/components/riasec/pathway-results.test.tsx > PathwayResults for results with ties > shows every type competing for the last places, without discarding any 212ms
+ ✓ src/components/journey/results-dashboard.test.tsx > ResultsDashboard greeting > names the emblems and the graph legend by RIASEC type 496ms
+ ✓ src/components/journey/profile-form.test.tsx > ProfileForm privacy consent > does not flag the first digit of an age while it is typed 161ms
+ ✓ src/components/riasec/pathway-results.test.tsx > PathwayResults for results with ties > shows all six types with no banner when every score is equal 130ms
+ ✓ src/components/journey/results-dashboard.test.tsx > ResultsDashboard greeting > shows all six bars beside the graph, the code's in their type's color 429ms
+ ✓ src/components/riasec/pathway-results.test.tsx > PathwayResults for results with ties > moves types with no Yes answers out of a tie's carousel into the other types 342ms
+ ✓ src/components/journey/profile-form.test.tsx > ProfileForm privacy consent > continues once every field and the consent box are filled 744ms
+ ✓ src/components/riasec/pathway-results.test.tsx > PathwayResults for results with ties > keeps ties among the other types, marked Tied with no place 330ms
+ ✓ src/components/journey/assessment-runner.test.tsx > AssessmentRunner hardening > keeps the Filipino answer shortcuts (O / H) working 219ms
+ ✓ src/components/journey/results-dashboard.test.tsx > ResultsDashboard greeting > puts the disclaimer after the RIASEC type cards 398ms
+ ✓ src/components/journey/results-dashboard.test.tsx > ResultsDashboard greeting > drops the name, not the greeting, when there is no nickname 376ms
+ ✓ src/components/journey/assessment-runner.test.tsx > AssessmentRunner hardening > lets a revisited statement move forward by re-tapping or Next 1530ms
+ ✓ src/components/journey/profile-form.test.tsx > ProfileForm privacy consent > ticks straight away while the read-both-tabs gate is off 422ms
+ ↓ src/components/journey/profile-form.test.tsx > ProfileForm privacy consent > will not tick until both documents are read, then jumps to the Terms
+ ✓ src/components/journey/results-dashboard.test.tsx > ResultsDashboard greeting > swaps the code for the all-Yes paragraph and lists all six types unranked 648ms
+ ✓ src/components/journey/assessment-runner.test.tsx > AssessmentRunner hardening > opens the finish pop-up when every statement is already answered 869ms
+ ✓ src/components/admin/latest-results.test.tsx > LatestResults > shows ten rows per page and moves between pages 1141ms
+ ✓ src/components/admin/latest-results.test.tsx > LatestResults > shows the strand's short name with its track, the full name on hover 19ms
+ ✓ src/components/admin/latest-results.test.tsx > LatestResults > hides the page controls when everything fits on one page 77ms
+ ✓ src/components/journey/profile-form.test.tsx > ProfileForm privacy consent > agreeing inside the policy dialog ticks the box 962ms
+ ✓ src/components/journey/assessment-runner.test.tsx > AssessmentRunner hardening > ignores taps that land right after a statement appears 203ms
+ ✓ src/components/journey/results-dashboard.test.tsx > ResultsDashboard greeting > swaps the code for the all-No paragraph and lists no pathways 333ms
+ ✓ src/components/journey/profile-form.test.tsx > ProfileForm privacy consent > the dialog lists the contact email and bolds the key points 322ms
+ ✓ src/components/journey/results-dashboard.test.tsx > ResultsDashboard greeting > shows a two-letter code when only two types got Yes answers 361ms
+ ✓ src/components/journey/results-dashboard.test.tsx > ResultsDashboard greeting > shows a one-letter code when only one type got Yes answers 250ms
+ ✓ src/components/journey/results-dashboard.test.tsx > ResultsDashboard greeting > adds no note to a three-letter code 320ms
+ ✓ src/components/journey/assessment-runner.test.tsx > AssessmentRunner hardening > answers with the Y and N keys 241ms
+ ✓ src/components/journey/profile-form.test.tsx > ProfileForm privacy consent > separates the Data Privacy Policy and Terms and Conditions into their own tabs 363ms
+ ✓ src/components/journey/profile-form.test.tsx > ProfileForm privacy consent > lets a student withdraw consent, which blocks the assessment again 836ms
+ ✓ src/components/journey/assessment-runner.test.tsx > AssessmentRunner hardening > records quick answers and advances with no warning or pause 1069ms
+ ✓ src/components/journey/profile-form.test.tsx > ProfileForm with an unfinished assessment > keeps the single button with 0 answers 98ms
+ ✓ src/components/journey/profile-form.test.tsx > ProfileForm with an unfinished assessment > keeps the single button with 42 answers 84ms
+ ✓ src/components/journey/results-dashboard.test.tsx > ResultsDashboard greeting > shows no inconclusive note on an ordinary result 315ms
+ ✓ src/components/journey/profile-form.test.tsx > ProfileForm with an unfinished assessment > continues with the saved answers 111ms
+ ✓ src/components/journey/profile-form.test.tsx > ProfileForm with an unfinished assessment > starts over only after the confirmation, keeping the profile 230ms
+ ✓ src/components/journey/profile-form.test.tsx > ProfileForm with an unfinished assessment > keeps the answers when the confirmation is closed 242ms
+ ✓ src/components/journey/profile-form.test.tsx > ProfileForm with an unfinished assessment > asks for the missing details before either choice 172ms
+ ✓ src/components/journey/assessment-runner.test.tsx > AssessmentRunner hardening > sounds the answer that was chosen, and stays silent when guarded 276ms
+ ✓ src/components/journey/assessment-runner.test.tsx > AssessmentRunner hardening > opens the finish pop-up by itself on the last answer and celebrates once 1093ms
+ ✓ src/components/journey/results-dashboard.test.tsx > ResultsDashboard greeting > calls six equal scores tied: no code, a statement, and a way to retake 446ms
+ ✓ src/components/journey/assessment-runner.test.tsx > AssessmentRunner hardening > stays silent when a finished quiz is merely reopened 171ms
+ ✓ src/components/journey/results-dashboard.test.tsx > ResultsDashboard greeting > with types tied for the code > keeps the type ahead of the tie, with no "You are an" heading 1252ms
+ ✓ src/components/journey/assessment-runner.test.tsx > AssessmentRunner hardening > shows All done! and celebrates when every answer is No 250ms
+ ✓ src/components/journey/results-dashboard.test.tsx > ResultsDashboard greeting > with types tied for the code > lists tied scores together in the score bars, highest first 327ms
+ ✓ src/lib/riasec/profile.test.ts > interestProfile > gives an ordered code when the top three are distinct 10ms
+ ✓ src/lib/riasec/profile.test.ts > interestProfile > keeps a short code and never pads it with zero-score types 3ms
+ ✓ src/lib/riasec/profile.test.ts > interestProfile > shows a tie inside a settled top three as tied, with no code 3ms
+ ✓ src/lib/riasec/profile.test.ts > interestProfile > shows two tied positive types as tied, not as a two-letter code 1ms
+ ✓ src/lib/riasec/profile.test.ts > interestProfile > is unresolved when four or more types compete for the top three, and keeps them all 2ms
+ ✓ src/lib/riasec/profile.test.ts > interestProfile > calls six equal scores from 1 to 6 undifferentiated 4ms
+ ✓ src/lib/riasec/profile.test.ts > interestProfile > keeps the all-Yes and all-No results as they were 1ms
+ ✓ src/lib/riasec/profile.test.ts > interestProfile > keeps ties among the other types visible 1ms
+ ✓ src/lib/riasec/profile.test.ts > interestProfile > is deterministic and never invents a code for an unordered profile 732ms
+ ✓ src/components/journey/results-dashboard.test.tsx > ResultsDashboard greeting > with types tied for the code > asks nothing for all Yes or all No 360ms
+ ✓ src/components/journey/assessment-runner.test.tsx > AssessmentRunner hardening > shows All done! once any answer is Yes 149ms
+ ✓ src/lib/riasec/profile.test.ts > code by place (FR-4.2, expert review 2026-12-15) > keeps a type that is clearly ahead of a tie in its own place 1ms
+ ✓ src/lib/riasec/profile.test.ts > code by place (FR-4.2, expert review 2026-12-15) > is the ordered code itself for a clear result 1ms
+ ✓ src/lib/riasec/profile.test.ts > code by place (FR-4.2, expert review 2026-12-15) > has no code by place when no type stands apart 1ms
+ ✓ src/lib/riasec/profile.test.ts > code by place (FR-4.2, expert review 2026-12-15) > labels each place in words, ties as ties 1ms
+ ✓ src/lib/riasec/profile.test.ts > expert test cases T01-T12 > T01 0ms
+ ✓ src/lib/riasec/profile.test.ts > expert test cases T01-T12 > T02 0ms
+ ✓ src/lib/riasec/profile.test.ts > expert test cases T01-T12 > T03 0ms
+ ✓ src/lib/riasec/profile.test.ts > expert test cases T01-T12 > T04 0ms
+ ✓ src/lib/riasec/profile.test.ts > expert test cases T01-T12 > T05 0ms
+ ✓ src/lib/riasec/profile.test.ts > expert test cases T01-T12 > T06 0ms
+ ✓ src/lib/riasec/profile.test.ts > expert test cases T01-T12 > T07 0ms
+ ✓ src/lib/riasec/profile.test.ts > expert test cases T01-T12 > T08 0ms
+ ✓ src/lib/riasec/profile.test.ts > expert test cases T01-T12 > T09 0ms
+ ✓ src/lib/riasec/profile.test.ts > expert test cases T01-T12 > T10 0ms
+ ✓ src/lib/riasec/profile.test.ts > expert test cases T01-T12 > T11 0ms
+ ✓ src/lib/riasec/profile.test.ts > expert test cases T01-T12 > T12 0ms
+ ✓ src/lib/riasec/profile.test.ts > expert test cases T01-T12 > T02: names the type after the tie for first 2ms
+ ✓ src/lib/riasec/profile.test.ts > expert test cases T01-T12 > T06: keeps Realistic first and names all five tied types 0ms
+ ✓ src/lib/riasec/profile.test.ts > clear code statement (FR-4.1) > T01: names each place with its score 0ms
+ ✓ src/lib/riasec/profile.test.ts > clear code statement (FR-4.1) > covers a short code too, and nothing but a clear code 1ms
+ ✓ src/lib/riasec/profile.test.ts > tie statement (FR-4.2) > T03: keeps the highest type and names the tie for second, with next steps 0ms
+ ✓ src/lib/riasec/profile.test.ts > tie statement (FR-4.2) > names every place and every type competing for the open places 0ms
+ ✓ src/lib/riasec/profile.test.ts > tie statement (FR-4.2) > says only the endorsed types got Yes answers when there are fewer than three 0ms
+ ✓ src/lib/riasec/profile.test.ts > tie statement (FR-4.2) > gives the share image the places without scores 1ms
+ ✓ src/lib/riasec/profile.test.ts > tie statement (FR-4.2) > calls an undifferentiated profile tied with no code 0ms
+ ✓ src/lib/riasec/profile.test.ts > tie statement (FR-4.2) > has nothing to say for a clear, all-Yes or all-No result 0ms
+ ✓ src/lib/riasec/profile.test.ts > tie statement (FR-4.2) > names each kind of result apart, never as invalid (expert item 14) 1ms
+ ✓ src/lib/riasec/profile.test.ts > tie statement (FR-4.2) > does not call an undifferentiated profile a tie 1ms
+ ✓ src/lib/riasec/profile.test.ts > tie statement (FR-4.2) > leaves the PDF status note to all-No only 0ms
+ ✓ src/lib/riasec/profile.test.ts > tie statement (FR-4.2) > never calls a result invalid or numbers a place 1ms
+ ✓ src/lib/riasec/profile.test.ts > tie statement (FR-4.2) > never gives a score an interest level, for any profile 995ms
+ ✓ src/components/admin/admin-login-form.test.tsx > AdminLoginForm > shows the server's error as an alert tied to the field 910ms
+stderr | src/components/admin/admin-login-form.test.tsx > AdminLoginForm > disables the form while signing in
+A suspended resource finished loading inside a test, but the event was not wrapped in act(...).
+
+When testing, code that resolves suspended data should be wrapped into act(...):
+
+act(() => {
+  /* finish loading suspended data */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+ ✓ src/components/admin/admin-login-form.test.tsx > AdminLoginForm > links to forgot password and shows a notice 88ms
+ ✓ src/components/admin/admin-login-form.test.tsx > AdminLoginForm > disables the form while signing in 155ms
+ ✓ src/components/admin/admin-login-form.test.tsx > AdminLoginForm > can show the password 118ms
+ ✓ src/components/journey/assessment-runner.test.tsx > AssessmentRunner question navigator > lists every statement and jumps straight to the one chosen 704ms
+ ✓ src/components/journey/assessment-runner.test.tsx > AssessmentRunner question navigator > keeps every answer while jumping between statements 1551ms
+ ✓ src/components/journey/assessment-runner.test.tsx > AssessmentRunner question navigator > marks a statement answered the moment its answer is chosen 1184ms
+ ✓ src/components/aceternity/resizable-navbar.test.tsx > MobileNavToggle + MobileNavMenu > is a labelled button that reflects and controls the menu state 744ms
+ ✓ src/components/blocks/holland-theory.test.tsx > HollandTheory > renders the section heading 641ms
+ ✓ src/components/blocks/holland-theory.test.tsx > HollandTheory > credits John L. Holland and the year 70ms
+ ✓ src/components/blocks/holland-theory.test.tsx > HollandTheory > lists the six types in RIASEC order 146ms
+ ✓ src/components/blocks/holland-theory.test.tsx > HollandTheory > never ranks or scores a match 63ms
+ ✓ src/components/aceternity/resizable-navbar.test.tsx > MobileNavToggle + MobileNavMenu > opens from the keyboard and closes on Escape 153ms
+stderr | src/components/journey/assessment-runner.test.tsx > AssessmentRunner question navigator > skips a statement without answering it, and comes back to it
+An update to AssessmentRunner inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to AssessmentRunner inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to AssessmentRunner inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to AssessmentRunner inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to AssessmentRunner inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to AssessmentRunner inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to AssessmentRunner inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to AssessmentRunner inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to AssessmentRunner inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to AssessmentRunner inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to AssessmentRunner inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to AssessmentRunner inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to AssessmentRunner inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to AssessmentRunner inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to AssessmentRunner inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to AssessmentRunner inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to AssessmentRunner inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to AssessmentRunner inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to AssessmentRunner inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to AssessmentRunner inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to AssessmentRunner inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to AssessmentRunner inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to AssessmentRunner inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to AssessmentRunner inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to AssessmentRunner inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to AssessmentRunner inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to AssessmentRunner inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to AssessmentRunner inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to AssessmentRunner inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to AssessmentRunner inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to AssessmentRunner inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to AssessmentRunner inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to AssessmentRunner inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to AssessmentRunner inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to AssessmentRunner inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to AssessmentRunner inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to AssessmentRunner inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to AssessmentRunner inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to AssessmentRunner inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to AssessmentRunner inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+ ✓ src/components/journey/assessment-runner.test.tsx > AssessmentRunner question navigator > hides Finish until every statement is answered 385ms
+ ✓ src/components/aceternity/resizable-navbar.test.tsx > NavItems > marks the active link and renders locked items as non-links 97ms
+ ✓ src/components/aceternity/resizable-navbar.test.tsx > NavItems > lays the links out in flow so the pill cannot overlap its controls 8ms
+ ✓ src/components/journey/milestone-cheer.test.tsx > MilestoneCheer > fires each milestone once as the count crosses it 606ms
+ ✓ src/components/journey/milestone-cheer.test.tsx > MilestoneCheer > types first: dots, no words, until the typing beat ends 27ms
+ ✓ src/components/journey/milestone-cheer.test.tsx > MilestoneCheer > skips the typing beat under reduced motion 41ms
+ ✓ src/components/journey/milestone-cheer.test.tsx > MilestoneCheer > does not refire after the count dips back under a passed threshold 23ms
+ ✓ src/components/journey/milestone-cheer.test.tsx > MilestoneCheer > resuming past earlier milestones never flashes them 40ms
+ ✓ src/components/journey/milestone-cheer.test.tsx > MilestoneCheer > keeps the words up for the full visible window, then clears 45ms
+ ✓ src/components/journey/milestone-cheer.test.tsx > MilestoneCheer > flags Hexi as speaking for the whole bubble, typing included 23ms
+ ✓ src/components/journey/milestone-cheer.test.tsx > MilestoneCheer > never flags Hexi as speaking while suppressed 10ms
+ ✓ src/components/journey/milestone-cheer.test.tsx > MilestoneCheer > renders nothing while suppressed 12ms
+ ✓ src/components/journey/milestone-cheer.test.tsx > MilestoneCheer > shows Filipino copy with a lang attribute 21ms
+ ✓ src/components/journey/assessment-runner.test.tsx > AssessmentRunner question navigator > skips a statement without answering it, and comes back to it 977ms
+ ✓ src/components/journey/assessment-runner.test.tsx > AssessmentRunner question navigator > holds Skip on screen while the answer advances 983ms
+ ✓ src/components/journey/assessment-runner.test.tsx > AssessmentRunner question navigator > offers no Skip on the last open statement 309ms
+ ✓ src/components/journey/assessment-runner.test.tsx > AssessmentRunner question navigator > finishes only once every gap is answered, and submits once 757ms
+ ✓ src/components/blocks/site-header.test.tsx > SiteHeader retake > puts Retake in the navbar on the results page 834ms
+ ✓ src/components/blocks/site-header.test.tsx > SiteHeader retake > has no Retake anywhere else 107ms
+ ✓ src/components/blocks/site-header.test.tsx > SiteHeader retake > has no Retake before there are results 131ms
+ ✓ src/components/riasec/scoring-example.test.tsx > ScoringExample > gives a code by place when the scores tie, and never says top 262ms
+ ✓ src/components/riasec/scoring-example.test.tsx > ScoringExample > gives no code when all six scores are equal 83ms
+ ✓ src/components/riasec/scoring-example.test.tsx > ScoringExample > shows the full code when nothing ties 88ms
+ ✓ src/components/riasec/scoring-example.test.tsx > ScoringExample > reads every trait's score out of seven 93ms
+ ✓ src/components/riasec/scoring-example.test.tsx > ScoringExample > draws seven pips per trait, filled for each point 103ms
+ ✓ src/components/riasec/scoring-example.test.tsx > ScoringExample > marks exactly the types in the code, tied ones included 111ms
+ ✓ src/components/riasec/scoring-example.test.tsx > ScoringExample > keeps the type ahead of the tie and says tied types are not put in order 79ms
+ ✓ src/components/riasec/scoring-example.test.tsx > ScoringExample > says nothing about ties when there are none in the code 79ms
+ ✓ src/components/riasec/answers-dialog.test.tsx > AnswersDialog > keeps the list out of the page until the button is pressed 483ms
+ ✓ src/components/riasec/answers-dialog.test.tsx > AnswersDialog > lists every statement in printed order with the answer and its type 819ms
+ ✓ src/components/riasec/riasec-radar.test.tsx > RiasecRadar > draws four rings and six spokes under the score shape 210ms
+ ✓ src/components/riasec/riasec-radar.test.tsx > RiasecRadar > reaches the outermost ring on full scores and the center on none 92ms
+ ✓ src/components/riasec/riasec-radar.test.tsx > RiasecRadar > shows emblems only, each naming its type to a pointer, keyboard or tap 575ms
+ ✓ src/components/riasec/riasec-radar.test.tsx > RiasecRadar > keeps the scores readable as a table 73ms
+ ✓ src/components/blocks/instrument-sources.test.tsx > InstrumentSources > renders the section heading 765ms
+ ✓ src/components/blocks/instrument-sources.test.tsx > InstrumentSources > lists the instrument facts in order 82ms
+ ✓ src/components/blocks/instrument-sources.test.tsx > InstrumentSources > does not offer a language option while Filipino is held back 74ms
+ ✓ src/components/admin/forgot-password-form.test.tsx > ForgotPasswordForm > removes the email field and button after an error 825ms
+ ✓ src/components/admin/forgot-password-form.test.tsx > ForgotPasswordForm > shows the sent message and no field after success 108ms
+ ✓ src/components/aceternity/floating-dock.test.tsx > FloatingDock > names the landmark and gives each item a named link to its anchor 776ms
+ ✓ src/components/journey/hero-cta.test.tsx > HeroCta > invites the student to start, pointing at the profile step 466ms
+ ✓ src/components/journey/hero-cta.test.tsx > HeroCta > takes a per-placement label so one CTA is not repeated verbatim 50ms
+ ✓ src/components/journey/hero-cta.test.tsx > HeroCta > switches to the results once the assessment is complete 28ms
+ ✓ src/components/magic/animated-circular-progress-bar.test.tsx > AnimatedCircularProgressBar > exposes progressbar semantics 417ms
+ ✓ src/components/magic/animated-circular-progress-bar.test.tsx > AnimatedCircularProgressBar > shows the value as a percentage of the range 41ms
+ ✓ src/components/magic/animated-circular-progress-bar.test.tsx > AnimatedCircularProgressBar > clamps values outside the range 40ms
+ ✓ src/components/magic/animated-circular-progress-bar.test.tsx > AnimatedCircularProgressBar > drops the secondary track above 90 percent 18ms
+ ✓ src/components/magic/animated-circular-progress-bar.test.tsx > AnimatedCircularProgressBar > keeps the secondary track at or below 90 percent 16ms
+ ✓ src/components/magic/aurora-text.test.tsx > AuroraText > exposes the word to assistive tech exactly once 160ms
+ ✓ src/components/magic/aurora-text.test.tsx > AuroraText > builds the gradient from the lighter blue/gold pair, not the small-text strong tokens 14ms
+ ✓ src/components/magic/aurora-text.test.tsx > AuroraText > never animates the text itself, only the gradient 11ms
+ ✓ src/components/magic/aurora-text.test.tsx > AuroraText > maps speed to the loop duration 8ms
+ ✓ src/components/blocks/tests-taken-tally.test.tsx > TestsTakenTally > renders the formatted figure, not a zero 182ms
+ ✓ src/components/blocks/tests-taken-tally.test.tsx > TestsTakenTally > keeps the figure under reduced motion 18ms
+ ✓ src/components/blocks/tests-taken-tally.test.tsx > TestsTakenTally > reads as one sentence to assistive tech 20ms
+ ✓ src/components/blocks/tests-taken-tally.test.tsx > TestsTakenTally > says test taken for a single result 13ms
+ ✓ src/components/blocks/tests-taken-tally.test.tsx > TestsTakenTally > marks the hexagon tally as decoration 25ms
+ ✓ src/components/aceternity/encrypted-text.test.tsx > EncryptedText > exposes the sentence to assistive tech exactly once 193ms
+ ✓ src/components/aceternity/encrypted-text.test.tsx > EncryptedText > starts scrambled, keeping spaces and the sentence length 29ms
+ ✓ src/components/aceternity/encrypted-text.test.tsx > EncryptedText > shows the real text at once under reduced motion 16ms
+ ✓ src/components/aceternity/text-generate-effect.test.tsx > staggerStep > keeps the source's 0.2s a word when no budget is given 6ms
+ ✓ src/components/aceternity/text-generate-effect.test.tsx > staggerStep > finishes the last word exactly at the budget 2ms
+ ✓ src/components/aceternity/text-generate-effect.test.tsx > staggerStep > stays inside the budget however long the sentence gets 2ms
+ ✓ src/components/aceternity/text-generate-effect.test.tsx > staggerStep > never goes negative when the budget is shorter than one word 1ms
+ ✓ src/components/aceternity/text-generate-effect.test.tsx > staggerStep > has no gap to space for a single word 1ms
+ ✓ src/components/aceternity/text-generate-effect.test.tsx > TextGenerateEffect > renders the whole sentence as real text 110ms
+ ✓ src/components/aceternity/text-generate-effect.test.tsx > TextGenerateEffect > renders a paragraph, so it can stand in for one 18ms
+ ✓ src/components/aceternity/text-generate-effect.test.tsx > TextGenerateEffect > lets the caller override the default type utilities 16ms
+ ✓ src/components/aceternity/text-generate-effect.test.tsx > TextGenerateEffect > never hides a word in the markup, and fades it only behind motion-safe 61ms
+ ✓ src/components/aceternity/text-generate-effect.test.tsx > TextGenerateEffect > staggers the words to finish inside the budget 30ms
+ ✓ src/components/journey/results-expiry-note.test.tsx > ResultsExpiryNote > shows the time left and counts down 119ms
+ ✓ src/components/journey/results-expiry-note.test.tsx > ResultsExpiryNote > renders nothing before hydration 8ms
+ ✓ src/components/journey/results-expiry-note.test.tsx > ResultsExpiryNote > renders nothing without a session 6ms
+ ✓ src/components/aceternity/aurora-background.test.tsx > AuroraBackground > renders its content, with the field behind and hidden from screen readers 157ms
+ ✓ src/components/aceternity/aurora-background.test.tsx > AuroraBackground > drifts only on mouse devices that welcome motion 13ms
+ ✓ src/components/aceternity/aurora-background.test.tsx > AuroraBackground > fades out before the content by default, and can be told not to 27ms
+ ✓ src/components/aceternity/aurora-background.test.tsx > AuroraBackground > keeps the field off printed pages 13ms
+ ✓ src/lib/sound/sound-manager.test.ts > sound manager > caps the celebration at exactly 1500ms, fading into the cut 19ms
+ ✓ src/lib/sound/sound-manager.test.ts > sound manager > lets short sounds run to their natural end 18ms
+ ✓ src/lib/sound/sound-manager.test.ts > sound manager > plays only the first transient of the default sound 4ms
+ ✓ src/lib/sound/sound-manager.test.ts > sound manager > plays nothing at all while muted 13ms
+ ✓ src/lib/sound/sound-manager.test.ts > sound manager > stays silent in a backgrounded tab 15ms
+ ✓ src/lib/sound/sound-manager.test.ts > sound manager > cuts the previous copy when the same sound retriggers 6ms
+ ✓ src/lib/sound/sound-manager.test.ts > sound manager > reuses one context and one decode across plays 36ms
+ ✓ src/lib/sound/sound-manager.test.ts > sound manager > is a no-op when the browser has no Web Audio 33ms
+ ✓ src/lib/sound/sound-manager.test.ts > sound manager > survives a failed fetch without breaking later plays 7ms
+ ✓ src/lib/scroll-to-section.test.ts > scrollToSection > returns false when the target is missing 17ms
+ ✓ src/lib/scroll-to-section.test.ts > scrollToSection > scrolls and focuses without flashing a plain target 47ms
+ ✓ src/lib/scroll-to-section.test.ts > scrollToSection > flashes a data-flash target once the scroll settles, then clears 14ms
+ ✓ src/lib/scroll-to-section.test.ts > scrollToSection > falls back to a timer when scrollend never fires 8ms
+ ✓ src/lib/scroll-to-section.test.ts > scrollToSection > flashes immediately when smooth scrolling is off 6ms
+ ✓ src/lib/scroll-to-section.test.ts > scrollToSection > restarts the hold on a repeat click 8ms
+ ✓ src/store/useAssessmentStore.test.ts > useAssessmentStore > tallies yes answers into trait scores 8ms
+ ✓ src/store/useAssessmentStore.test.ts > useAssessmentStore > counts a no answer as answered without scoring it 6ms
+ ✓ src/store/useAssessmentStore.test.ts > useAssessmentStore > subtracts the previous value when a question is re-answered 2ms
+ ✓ src/store/useAssessmentStore.test.ts > useAssessmentStore > changing yes to no on the same question decrements the trait 3ms
+ ✓ src/store/useAssessmentStore.test.ts > useAssessmentStore > never lets a score go negative 2ms
+ ✓ src/store/useAssessmentStore.test.ts > useAssessmentStore > clearAnswer discards a single answer and unwinds its score 2ms
+ ✓ src/store/useAssessmentStore.test.ts > useAssessmentStore > drops a stored tie order or tie picks from an older session (v12) 3ms
+ ✓ src/store/useAssessmentStore.test.ts > useAssessmentStore > clearAnswer on an unanswered question is a no-op 1ms
+ ✓ src/store/useAssessmentStore.test.ts > useAssessmentStore > clearAnswer drops completedAt when it un-finishes the quiz 4ms
+ ✓ src/store/useAssessmentStore.test.ts > useAssessmentStore > reset returns the store to its initial state 2ms
+ ✓ src/store/useAssessmentStore.test.ts > useAssessmentStore > stamps completedAt once, when the last question is answered 9ms
+ ✓ src/store/useAssessmentStore.test.ts > useAssessmentStore > clears completedAt on a retake 3ms
+ ✓ src/store/useAssessmentStore.test.ts > useAssessmentStore > setProfile patches fields without clobbering the rest 1ms
+ ✓ src/store/useAssessmentStore.test.ts > useAssessmentStore > resetAnswers clears the quiz but keeps the profile (PRD FR-3.6) 1ms
+ ✓ src/store/useAssessmentStore.test.ts > useAssessmentStore > full reset clears the profile too 1ms
+ ✓ src/store/useAssessmentStore.test.ts > useAssessmentStore > selectIsProfileComplete requires nickname, grade, age, and consent 2ms
+ ✓ src/store/useAssessmentStore.test.ts > useAssessmentStore > selectIsProfileComplete rejects an age under 15 1ms
+ ✓ src/store/useAssessmentStore.test.ts > useAssessmentStore > needs both a track and a strand from that track 1ms
+ ✓ src/store/useAssessmentStore.test.ts > useAssessmentStore > restoring a session clears a retired strand and drops the typed Others text 4ms
+ ✓ src/store/useAssessmentStore.test.ts > useAssessmentStore > withdrawing privacy consent blocks the assessment again 1ms
+ ✓ src/store/useAssessmentStore.test.ts > useAssessmentStore > selectIsAssessmentComplete requires every question answered 2ms
+ ✓ src/store/useAssessmentStore.test.ts > useAssessmentStore > migrates v1 persisted payloads by injecting an empty profile 1ms
+ ✓ src/store/useAssessmentStore.test.ts > useAssessmentStore > merge fills in profile keys missing from a stored payload 1ms
+ ✓ src/store/useAssessmentStore.test.ts > useAssessmentStore > backfills an empty nickname onto pre-v4 profiles 1ms
+ ✓ src/store/useAssessmentStore.test.ts > useAssessmentStore > drops pre-v3 Likert answers but keeps the profile 2ms
+ ✓ src/store/useAssessmentStore.test.ts > useAssessmentStore > resets a pre-v10 privacy acceptance so the split Terms must be re-agreed 5ms
+ ✓ src/store/useAssessmentStore.test.ts > useAssessmentStore > stamps lastUpdated when the student moves through the quiz 1ms
+ ✓ src/store/useAssessmentStore.test.ts > useAssessmentStore > switching language does not restart the session TTL 4ms
+ ✓ src/store/useAssessmentStore.test.ts > isSessionExpired > treats a fresh store as live, not expired 1ms
+ ✓ src/store/useAssessmentStore.test.ts > isSessionExpired > expires a stamp it cannot read, because the age cannot be proven 0ms
+ ✓ src/store/useAssessmentStore.test.ts > isSessionExpired > keeps a session younger than the TTL 1ms
+ ✓ src/store/useAssessmentStore.test.ts > isSessionExpired > keeps a session exactly at the TTL 0ms
+ ✓ src/store/useAssessmentStore.test.ts > isSessionExpired > expires a session past the TTL 1ms
+ ✓ src/store/useAssessmentStore.test.ts > sessionRemainingMs > has nothing to count for a fresh store 0ms
+ ✓ src/store/useAssessmentStore.test.ts > sessionRemainingMs > counts the full TTL for a just-stamped session 0ms
+ ✓ src/store/useAssessmentStore.test.ts > sessionRemainingMs > counts what is left mid-session 0ms
+ ✓ src/store/useAssessmentStore.test.ts > sessionRemainingMs > floors at zero past the TTL 0ms
+ ✓ src/store/useAssessmentStore.test.ts > sessionRemainingMs > has nothing left for a stamp it cannot read 1ms
+ ✓ src/store/useAssessmentStore.test.ts > isOrphanedFinishedSession > flags a finished session without a tab marker 0ms
+ ✓ src/store/useAssessmentStore.test.ts > isOrphanedFinishedSession > keeps a finished session with a marker 0ms
+ ✓ src/store/useAssessmentStore.test.ts > isOrphanedFinishedSession > keeps an unfinished session without a marker 0ms
+ ✓ src/store/useAssessmentStore.test.ts > session expiry on rehydration > wipes a session older than 30 minutes and clears its storage key 5ms
+ ✓ src/store/useAssessmentStore.test.ts > session expiry on rehydration > restores a session from ten minutes ago untouched 3ms
+ ✓ src/store/useAssessmentStore.test.ts > session expiry on rehydration > tab-close wipe of finished results > wipes a finished session that arrives without the tab marker 3ms
+ ✓ src/store/useAssessmentStore.test.ts > session expiry on rehydration > tab-close wipe of finished results > keeps a finished session when the tab marker is present 3ms
+ ✓ src/store/useAssessmentStore.test.ts > session expiry on rehydration > tab-close wipe of finished results > still resumes an unfinished quiz without the marker 2ms
+ ✓ src/store/useAssessmentStore.test.ts > session expiry on rehydration > tab-close wipe of finished results > marks the tab after rehydrating 4ms
+ ✓ src/store/useAssessmentStore.test.ts > session expiry on rehydration > tab-close wipe of finished results > does not wipe when sessionStorage cannot be read 7ms
+ ✓ src/store/useAssessmentStore.test.ts > coalesced storage writes > waits for a pause in typing, then saves the latest value once 5ms
+ ✓ src/store/useAssessmentStore.test.ts > coalesced storage writes > saves at once when the tab is closed or hidden 3ms
+ ✓ src/store/useAssessmentStore.test.ts > coalesced storage writes > clears at once, and a pending save never brings the data back 2ms
+ ✓ src/lib/results-pdf/build-results-pdf.test.ts > buildResultsPdf > encrypts with the student's password using AES-256 51ms
+ ✓ src/lib/results-pdf/build-results-pdf.test.ts > buildResultsPdf > lets the student print and copy, but not edit 6ms
+ ✓ src/lib/results-pdf/build-results-pdf.test.ts > buildResultsPdf > includes the Holland Code, every score, and the code's majors 8ms
+ ✓ src/lib/results-pdf/build-results-pdf.test.ts > buildResultsPdf > swaps the code for the all-Yes paragraph and lists all six types 2ms
+ ✓ src/lib/results-pdf/build-results-pdf.test.ts > buildResultsPdf > prints a short code with its note, and only its letters' majors 3ms
+ ✓ src/lib/results-pdf/build-results-pdf.test.ts > buildResultsPdf > states what the results do not measure and that scores are provisional 3ms
+ ✓ src/lib/results-pdf/build-results-pdf.test.ts > buildResultsPdf > gives a code by place and its places when the top three tie inside (T03) 4ms
+ ✓ src/lib/results-pdf/build-results-pdf.test.ts > buildResultsPdf > shows every competing type in one place when four types compete 4ms
+ ✓ src/lib/results-pdf/build-results-pdf.test.ts > buildResultsPdf > calls six equal scores tied, with no code, and lists all six types 5ms
+ ✓ src/lib/results-pdf/build-results-pdf.test.ts > buildResultsPdf > swaps the code for the all-No paragraph and lists no pathways 2ms
+ ✓ src/components/session-expiry-guard.test.tsx > SessionExpiryGuard > wipes the session and leaves the page once the TTL elapses 58ms
+ ✓ src/components/session-expiry-guard.test.tsx > SessionExpiryGuard > keeps the session alive while the student is still answering 16ms
+ ✓ src/components/session-expiry-guard.test.tsx > SessionExpiryGuard > wipes silently on the landing page, without redirecting 18ms
+ ✓ src/components/session-expiry-guard.test.tsx > SessionExpiryGuard > does nothing when there is no saved session 8ms
+ ✓ src/lib/saved-results/results-id.test.ts > results ID > generates well-formed, distinct IDs 37ms
+ ✓ src/lib/saved-results/results-id.test.ts > results ID > never uses the lookalikes 0, O, 1 or I 16ms
+ ✓ src/lib/saved-results/results-id.test.ts > results ID > reads what a student types, forgivingly 1ms
+ ✓ src/lib/saved-results/results-id.test.ts > results ID > rejects anything that cannot be an ID 1ms
+ ✓ src/lib/career-look/effects.test.ts > spawnEffect > starts every burst at the hand 7ms
+ ✓ src/lib/career-look/effects.test.ts > spawnEffect > fills the burst with the worn look's own shapes 3ms
+ ✓ src/lib/career-look/effects.test.ts > spawnEffect > gives each look different shapes 0ms
+ ✓ src/lib/career-look/effects.test.ts > spawnEffect > raises the look's emblem alone for pointing up 3ms
+ ✓ src/lib/career-look/effects.test.ts > spawnEffect > under reduced motion, is one emblem that does not move 4ms
+ ✓ src/lib/career-look/effects.test.ts > drawEffects > draws every shape, keeps an effect while it runs and drops it after 50ms
+ ✓ src/lib/results-share/build-share-image.test.ts > drawShareCard > draws the all-Yes paragraph, wrapped, with no code or badges 13ms
+ ✓ src/lib/results-share/build-share-image.test.ts > drawShareCard > draws the three emblems when the browser can load them 2ms
+ ✓ src/lib/results-share/build-share-image.test.ts > drawShareCard > draws one emblem per letter of a short code 2ms
+ ✓ src/lib/results-share/build-share-image.test.ts > drawShareCard > draws a tied code by place with its badges and a scoreless place line 7ms
+ ✓ src/lib/results-share/build-share-image.test.ts > drawShareCard > draws the tie statement in place of a code when all six are equal 1ms
+ ✓ src/lib/results-share/build-share-image.test.ts > drawShareCard > still draws a full card, with each letter, when they cannot load 2ms
+ ✓ src/lib/results-share/build-share-image.test.ts > emblemMarkup > leaves no colour that depends on the page's CSS 41ms
+ ✓ src/lib/results-share/build-share-image.test.ts > shareCardContent > states the code and its three trait labels 1ms
+ ✓ src/lib/results-share/build-share-image.test.ts > shareCardContent > swaps the code for the all-No paragraph, English in both languages 2ms
+ ✓ src/lib/results-share/build-share-image.test.ts > shareCardContent > publishes no scores or ranking words for a clear result 1ms
+ ✓ src/lib/results-share/build-share-image.test.ts > shareCardContent > publishes no scores or ranking words for a tied result 1ms
+ ✓ src/lib/results-share/build-share-image.test.ts > shareCardContent > publishes no scores or ranking words for a unresolved result 0ms
+ ✓ src/lib/results-share/build-share-image.test.ts > shareCardContent > publishes no scores or ranking words for a undifferentiated result 0ms
+stderr | src/lib/admin/reset-email.test.ts > admin set-password email > never throws: a Gmail failure or missing setting returns false
+admin email: Gmail rejected the email: EAUTH
+
+stderr | src/lib/admin/reset-email.test.ts > admin set-password email > never throws: a Gmail failure or missing setting returns false
+admin email: set GMAIL_USER, GMAIL_APP_PASSWORD and ADMIN_BASE_URL.
+
+ ✓ src/lib/admin/reset-email.test.ts > admin set-password email > builds the link from ADMIN_BASE_URL's origin 6ms
+ ✓ src/lib/admin/reset-email.test.ts > admin set-password email > differs between reset and invite, with no em dashes 3ms
+ ✓ src/lib/admin/reset-email.test.ts > admin set-password email > sends to the admin and reports success 4ms
+ ✓ src/lib/admin/reset-email.test.ts > admin set-password email > never throws: a Gmail failure or missing setting returns false 4ms
+ ✓ src/lib/shadow-tokens.test.ts > shadow tokens > uses no ad-hoc shadow utilities 63ms
+ ✓ src/lib/saved-results/export-xlsx.test.ts > resultsSheetRows > opens with the table's title, a scope line and a key to the letters 6ms
+ ✓ src/lib/saved-results/export-xlsx.test.ts > resultsSheetRows > uses the admin table's columns under a classic blue header 5ms
+ ✓ src/lib/saved-results/export-xlsx.test.ts > resultsSheetRows > bands every other row and borders every cell 1ms
+ ✓ src/lib/saved-results/export-xlsx.test.ts > resultsSheetRows > colours each code letter by its trait 1ms
+ ✓ src/lib/saved-results/export-xlsx.test.ts > resultsSheetRows > bolds only the scores for letters in the code 1ms
+ ✓ src/lib/saved-results/export-xlsx.test.ts > resultsSheetRows > writes All Yes / All No across the code cells, with matching bold 3ms
+ ✓ src/lib/saved-results/export-xlsx.test.ts > resultsSheetRows > leaves the code cells after a short code blank, and bolds only its scores 1ms
+ ✓ src/lib/saved-results/export-xlsx.test.ts > resultsSheetRows > says when grade, track, strand or age was not given 0ms
+ ✓ src/lib/saved-results/export-xlsx.test.ts > resultsSheetRows > names the period filter in the subtitle 1ms
+ ✓ src/lib/saved-results/export-xlsx.test.ts > resultsSheetRows > names the grade filter in the subtitle 1ms
+ ✓ src/lib/saved-results/export-xlsx.test.ts > summarySheet > puts the page's cards in an Overview table 2ms
+ ✓ src/lib/saved-results/export-xlsx.test.ts > summarySheet > lists each section the page charts, with shares and a Total row 3ms
+ ✓ src/lib/saved-results/export-xlsx.test.ts > summarySheet > merges the name columns where a table has no letters 1ms
+ ✓ src/lib/saved-results/export-xlsx.test.ts > summarySheet > copes with no results 1ms
+ ✓ src/lib/saved-results/export-xlsx.test.ts > resultsToXlsx > packs every part an Excel workbook needs, Summary first 1ms
+ ✓ src/lib/saved-results/export-xlsx.test.ts > resultsToXlsx > keeps Excel's gridlines, freezes the header, merges Code, adds filters and escapes text 6ms
+ ✓ src/lib/saved-results/export-xlsx.test.ts > resultsToXlsx > declares every style a cell uses, once 3ms
+ ✓ src/lib/riasec/scoring.test.ts > resultPattern > is 'all' when every trait is at the ceiling (all 42 Yes) 5ms
+ ✓ src/lib/riasec/scoring.test.ts > resultPattern > is 'none' when every trait is 0 (all 42 No) 1ms
+ ✓ src/lib/riasec/scoring.test.ts > resultPattern > is 'code' for an equal profile between the extremes (profile.ts calls it undifferentiated) 0ms
+ ✓ src/lib/riasec/scoring.test.ts > resultPattern > is 'code' when only some traits are maxed 1ms
+ ✓ src/lib/riasec/scoring.test.ts > resultPattern > carries the two fixed paragraphs verbatim 1ms
+ ✓ src/lib/riasec/scoring.test.ts > formatHollandCode > joins letters with hyphens 1ms
+ ✓ src/lib/riasec/scoring.test.ts > trait metadata > maps each trait to a unique letter 3ms
+ ✓ src/lib/riasec/scoring.test.ts > maxScorePerTrait > computes the ceiling for the bank (7 binary items per trait) 1ms
+ ✓ src/lib/riasec/scoring.test.ts > question bank > holds the 42 statements of the printed instrument 3ms
+ ✓ src/lib/riasec/scoring.test.ts > question bank > is balanced with the same number of items per trait 1ms
+ ✓ src/lib/riasec/scoring.test.ts > question bank > has unique question ids 1ms
+ ✓ src/lib/riasec/scoring.test.ts > question bank > has a Filipino translation for every statement and no extras 9ms
+ ✓ src/lib/saved-results/repository.test.ts > listResults > skips expired rows, because the purge now runs after the page is sent 14ms
+ ✓ src/lib/saved-results/repository.test.ts > saveResult > works the stored code out from the scores alone 6ms
+ ✓ src/lib/saved-results/repository.test.ts > saveResult > stores TIED, never a made-up code, when scores tie across the top three 2ms
+ ✓ src/lib/saved-results/periods.test.ts > parsePeriod > knows each preset and treats anything else as all time 10ms
+ ✓ src/lib/saved-results/periods.test.ts > parsePeriod > reads a custom range, swapping reversed ends and dropping bad dates 1ms
+ ✓ src/lib/saved-results/periods.test.ts > withinPeriod > keeps everything for all time 3ms
+ ✓ src/lib/saved-results/periods.test.ts > withinPeriod > keeps results saved within a preset's last N days, the boundary included 1ms
+ ✓ src/lib/saved-results/periods.test.ts > withinPeriod > keeps whole Philippine days for a custom range, both ends included 1ms
+ ✓ src/lib/saved-results/periods.test.ts > withinPeriod > never changes the list it was given 0ms
+ ✓ src/lib/saved-results/periods.test.ts > period names and links > names a period for headings and sentences 1ms
+ ✓ src/lib/saved-results/periods.test.ts > period names and links > builds keys and links that parse back to the same period 2ms
+ ✓ src/lib/saved-results/periods.test.ts > period names and links > gives today's date in the Philippines 1ms
+ ✓ src/lib/results-email/email-content.test.ts > validateRequest > ignores a Holland Code the browser sends: the server works it out from the scores 7ms
+ ✓ src/lib/results-email/email-content.test.ts > validateRequest > accepts a well-formed request and trims the address 1ms
+ ✓ src/lib/results-email/email-content.test.ts > validateRequest > rejects a bad address, missing consent, or a non-object body 1ms
+ ✓ src/lib/results-email/email-content.test.ts > validateRequest > rejects results that could smuggle in arbitrary text 1ms
+ ✓ src/lib/results-email/email-content.test.ts > validateRequest > ignores a tie order sent by an older page 1ms
+ ✓ src/lib/results-email/email-content.test.ts > validateRequest > passes the honeypot through so the route can quietly drop bots 0ms
+ ✓ src/lib/results-email/email-content.test.ts > results ID > is never carried into the email or its PDF 1ms
+ ✓ src/lib/results-email/email-content.test.ts > photos > ignores a photo sent by an older page, so nothing but the PDF goes out 1ms
+ ✓ src/lib/results-email/email-content.test.ts > normalizeEmail > treats case and spaces as the same address for rate limiting 1ms
+ ✓ src/lib/results-email/email-content.test.ts > assessment date > accepts a real calendar date and rejects anything else 1ms
+ ✓ src/lib/results-email/email-content.test.ts > assessment date > parses to local midnight, so the password date is the student's day 3ms
+ ✓ src/lib/results-email/email-content.test.ts > assessment date > only allows the grades the app offers 1ms
+ ✓ src/lib/results-email/email-content.test.ts > buildResultsEmail > greets the student and names the PDF attachment 1ms
+ ✓ src/lib/results-email/email-content.test.ts > buildResultsEmail > explains the password rule without giving away the password 0ms
+ ✓ src/lib/results-email/email-content.test.ts > buildResultsEmail > never mentions a photo 0ms
+ ✓ src/lib/results-email/email-content.test.ts > buildResultsEmail > keeps the results themselves inside the locked PDF 1ms
+ ✓ src/lib/results-email/email-content.test.ts > buildResultsEmail > tells the student the address was not kept 0ms
+ ✓ src/lib/results-email/email-content.test.ts > buildResultsEmail > covers every result in one password rule, never naming which applies 1ms
+ ✓ src/lib/results-email/email-content.test.ts > buildResultsEmail > closes with the code wording only when there is a clear code 1ms
+ ✓ src/lib/career-look/face-anchor.test.ts > computeFaceAnchor > anchors at the forehead, scaled to the face width, level when upright 7ms
+ ✓ src/lib/career-look/face-anchor.test.ts > computeFaceAnchor > keeps its size when the head turns to the side 1ms
+ ✓ src/lib/career-look/face-anchor.test.ts > computeFaceAnchor > follows a head tilt 1ms
+ ✓ src/lib/career-look/face-anchor.test.ts > computeFaceAnchor > uses pixel space, so a wide frame does not skew the angle 1ms
+ ✓ src/lib/career-look/face-anchor.test.ts > computeFaceAnchor > measures eyes and chin in face widths below the forehead 1ms
+ ✓ src/lib/career-look/face-anchor.test.ts > computeFaceAnchor > measures along the head's own down when it tilts 1ms
+ ✓ src/lib/career-look/face-anchor.test.ts > computeFaceAnchor > finds each eye's centre and size from its corners 1ms
+ ✓ src/lib/career-look/face-anchor.test.ts > computeFaceAnchor > returns null for an incomplete mesh 1ms
+ ✓ src/lib/career-look/face-anchor.test.ts > computeShoulders > returns both shoulders in pixels, image-left first 3ms
+ ✓ src/lib/career-look/face-anchor.test.ts > computeShoulders > gives up when a shoulder is out of frame or hidden 1ms
+ ✓ src/lib/career-look/face-anchor.test.ts > toFaceSpace > measures from the forehead in face widths 1ms
+ ✓ src/lib/career-look/face-anchor.test.ts > toFaceSpace > turns with the head 0ms
+ ✓ src/lib/career-look/face-anchor.test.ts > smoothAnchor > passes the first reading straight through 0ms
+ ✓ src/lib/career-look/face-anchor.test.ts > smoothAnchor > moves part of the way toward the new reading 1ms
+ ✓ src/lib/career-look/face-anchor.test.ts > smoothAnchor > turns the short way across ±π 0ms
+ ✓ src/lib/career-look/face-anchor.test.ts > smoothingAmount > smooths a still head hard and follows a moving one closely 1ms
+ ✓ src/lib/career-look/face-anchor.test.ts > smoothingAmount > reads speed in face widths, so distance from the camera does not matter 0ms
+ ✓ src/lib/career-look/face-anchor.test.ts > smoothingAmount > moves further per reading when readings arrive less often 0ms
+ ✓ src/lib/results-email/send-results-email.test.ts > sendResultsEmail > posts only letters, numbers and the nickname to the app's route 14ms
+ ✓ src/lib/results-email/send-results-email.test.ts > sendResultsEmail > maps each server reply to what the dialog should say 6ms
+ ✓ src/lib/results-email/send-results-email.test.ts > sendResultsEmail > reports failure when offline instead of throwing 1ms
+ ✓ src/lib/riasec/types.test.ts > SHS tracks and strands > has the two tracks 5ms
+ ✓ src/lib/riasec/types.test.ts > SHS tracks and strands > lists 5 Academic and 10 Tech-Pro strands, all in SHS_STRANDS 4ms
+ ✓ src/lib/riasec/types.test.ts > SHS tracks and strands > puts every strand in exactly one track 3ms
+ ✓ src/lib/riasec/types.test.ts > SHS tracks and strands > derives the track 1ms
+ ✓ src/lib/riasec/types.test.ts > SHS tracks and strands > gives every strand a unique short name 1ms
+ ✓ src/lib/riasec/types.test.ts > SHS tracks and strands > rejects the retired strand list and Others 1ms
+ ✓ src/lib/riasec/types.test.ts > isValidAge > accepts any age from 15 up 1ms
+ ✓ src/lib/riasec/types.test.ts > isValidAge > rejects ages under 15, blanks, and non-numbers 1ms
+ ✓ src/lib/riasec/types.test.ts > strandLabel > prints the track and the full strand 1ms
+ ✓ src/lib/riasec/types.test.ts > strandLabel > is null when nothing is picked 1ms
+ ✓ src/lib/riasec/types.test.ts > sanitizeNickname > uppercases whatever is typed 1ms
+ ✓ src/lib/riasec/types.test.ts > sanitizeNickname > keeps hyphens 0ms
+ ✓ src/lib/riasec/types.test.ts > sanitizeNickname > drops digits and other special characters 0ms
+ ✓ src/lib/riasec/types.test.ts > sanitizeNickname > caps the length at the maximum 1ms
+ ✓ src/lib/riasec/types.test.ts > sanitizeNickname > returns an empty string when nothing valid is typed 0ms
+ ✓ src/lib/career-look/hand-signs.test.ts > createSignDetector > fires a held thumbs up once it has been held briefly 7ms
+ ✓ src/lib/career-look/hand-signs.test.ts > createSignDetector > does not fire on a sign flashed for less than the hold time 1ms
+ ✓ src/lib/career-look/hand-signs.test.ts > createSignDetector > ignores low-confidence readings and signs it has no effect for 1ms
+ ✓ src/lib/career-look/hand-signs.test.ts > createSignDetector > fires once per hold, and again only after letting go and the cooldown 1ms
+ ✓ src/lib/career-look/hand-signs.test.ts > createSignDetector > reads two signs at once, one per hand 1ms
+ ✓ src/lib/career-look/hand-signs.test.ts > createSignDetector > fires a wave when the open palm swings side to side 2ms
+ ✓ src/lib/career-look/hand-signs.test.ts > createSignDetector > does not take a still open palm for a wave 1ms
+ ✓ src/lib/career-look/hand-signs.test.ts > countReversals > counts turns that move back at least one swing 1ms
+ ✓ src/lib/career-look/hand-signs.test.ts > countReversals > ignores wobbles smaller than a swing 1ms
+ ✓ src/lib/saved-results/stored-code.test.ts > storedCodeValue > stores the letters for a result with a clear top three 6ms
+ ✓ src/lib/saved-results/stored-code.test.ts > storedCodeValue > stores ALL / NONE from the scores 1ms
+ ✓ src/lib/saved-results/stored-code.test.ts > storedCodeValue > stores a one- or two-letter code, never padded with zero scores 1ms
+ ✓ src/lib/saved-results/stored-code.test.ts > storedCodeValue > stores TIED when types share a score across the top three, never a made-up code 1ms
+ ✓ src/lib/saved-results/stored-code.test.ts > reading the column > parses letters and markers 3ms
+ ✓ src/lib/saved-results/stored-code.test.ts > reading the column > labels markers for staff 1ms
+ ✓ src/lib/saved-results/stored-code.test.ts > reading the column > splits only real code labels into chip letters 2ms
+ ✓ src/lib/saved-results/stored-code.test.ts > reading the column > bolds every letter for ALL and none for NONE 3ms
+ ✓ src/lib/saved-results/summary.test.ts > summarize > counts everything and the last 30 days 5ms
+ ✓ src/lib/saved-results/summary.test.ts > summarize > counts strongest letters in R-I-A-S-E-C order, zeros included 3ms
+ ✓ src/lib/saved-results/summary.test.ts > summarize > ranks codes by count, then alphabetically 1ms
+ ✓ src/lib/saved-results/summary.test.ts > summarize > counts students per age, youngest first, and averages known ages 1ms
+ ✓ src/lib/saved-results/summary.test.ts > summarize > groups strands by track (Academic first), most common first within 1ms
+ ✓ src/lib/saved-results/summary.test.ts > summarize > totals both tracks, zeros included 1ms
+ ✓ src/lib/saved-results/summary.test.ts > summarize > counts grades, and missing grades only when there are some 1ms
+ ✓ src/lib/saved-results/summary.test.ts > summarize with all-Yes / all-No results > counts them as students but gives them no strongest letter 1ms
+ ✓ src/lib/saved-results/summary.test.ts > summarize with all-Yes / all-No results > ranks them by their label among the codes 1ms
+ ✓ src/lib/riasec/career-pathways.test.ts > RIASEC_PATHWAYS > covers all six letters with matching keys 6ms
+ ✓ src/lib/riasec/career-pathways.test.ts > RIASEC_PATHWAYS > keeps every major from the sheet (7 per letter) 4ms
+ ✓ src/lib/riasec/career-pathways.test.ts > RIASEC_PATHWAYS > keeps every related pathway from the sheet 1ms
+ ✓ src/lib/riasec/career-pathways.test.ts > RIASEC_PATHWAYS > preserves the sheet's order at both ends of each list 1ms
+ ✓ src/lib/riasec/career-pathways.test.ts > RIASEC_PATHWAYS > has no duplicate entries within a letter 1ms
+ ✓ src/lib/riasec/career-pathways.test.ts > RIASEC_PATHWAYS > carries the two corrected source typos 1ms
+ ✓ src/lib/riasec/career-pathways.test.ts > pathwaysForCode > returns profiles in the code's order 1ms
+ ✓ src/lib/riasec/letter-chip-styles.test.ts > letter chips > gives every letter its own fill 5ms
+ ✓ src/lib/riasec/letter-chip-styles.test.ts > letter chips > keeps dark text on the pastel fills 2ms
+ ✓ src/lib/riasec/letter-chip-styles.test.ts > letter chips > is keyed by letter, so a letter keeps its color in any position 2ms
+ ✓ src/lib/riasec/letter-chip-styles.test.ts > letter chips > gives every letter its own wash, matching its fill hue 2ms
+ ✓ src/lib/riasec/letter-chip-styles.test.ts > letter chips > gives every letter its own border, matching its fill hue 1ms
+ ✓ src/lib/riasec/letter-chip-styles.test.ts > letter chips > gives every letter its own ring, matching its border 1ms
+ ✓ src/components/journey/incomplete-results-notice.test.ts > incomplete results notice > says how many statements are left before results appear 7ms
+ ✓ src/components/journey/incomplete-results-notice.test.ts > incomplete results notice > never calls an incomplete attempt invalid 5ms
+ ✓ src/components/journey/incomplete-results-notice.test.ts > incomplete results notice > shows once per redirect 2ms
+ ✓ src/lib/saved-results/ip-limiter.test.ts > callerKey > gives the same key from a request or from its headers alone 10ms
+ ✓ src/lib/saved-results/ip-limiter.test.ts > createWindowLimiter > refuses the hit after the limit until the window passes 2ms
+ ✓ src/lib/sound/sound-preference.test.ts > sound preference > defaults to on, so the feedback ships audible 5ms
+ ✓ src/lib/sound/sound-preference.test.ts > sound preference > round-trips the choice through localStorage 2ms
+ ✓ src/lib/sound/sound-preference.test.ts > sound preference > notifies subscribers and stops after unsubscribe 2ms
+ ✓ src/lib/sound/sound-preference.test.ts > sound preference > stays on when storage throws, rather than failing closed 2ms
+ ✓ src/lib/admin/session-token.test.ts > admin session token > round-trips until it expires 5ms
+ ✓ src/lib/admin/session-token.test.ts > admin session token > rejects an edited id, expiry, version or signature 1ms
+ ✓ src/lib/admin/session-token.test.ts > admin session token > rejects a session claiming to last longer than any issued 0ms
+ ✓ src/lib/admin/session-token.test.ts > admin session token > rejects a different secret 1ms
+ ✓ src/lib/admin/session-token.test.ts > admin session token > fails closed without a usable secret, and rejects garbage 2ms
+ ✓ src/lib/results-pdf/password.test.ts > results PDF password > is the nickname followed by the RIASEC code 5ms
+ ✓ src/lib/results-pdf/password.test.ts > results PDF password > keeps the code's letter order 1ms
+ ✓ src/lib/results-pdf/password.test.ts > results PDF password > keeps hyphens in the nickname, exactly as the student typed it 0ms
+ ✓ src/lib/results-pdf/password.test.ts > results PDF password > ends in ALL or NONE for the all-Yes and all-No results 1ms
+ ✓ src/lib/results-pdf/password.test.ts > results PDF password > ends in TIED for any tied result, which has no code 1ms
+ ✓ src/lib/results-pdf/password.test.ts > resultsTakenOn > prefers the completion date 1ms
+ ✓ src/lib/results-pdf/password.test.ts > resultsTakenOn > falls back to the last save for results saved before completedAt 0ms
+ ✓ src/lib/results-pdf/password.test.ts > resultsTakenOn > falls back to today when nothing is stored or it is unreadable 0ms
+ ✓ src/lib/career-look/looks.test.ts > career looks > never says the photo is emailed, in either language 3ms
+ ✓ src/lib/career-look/looks.test.ts > career looks > has a look for every RIASEC letter, keyed by its own letter 1ms
+ ✓ src/lib/career-look/looks.test.ts > career looks > captions each look with the student's trait: 'You are Realistic' 0ms
+ ✓ src/lib/career-look/looks.test.ts > career looks > writes prop labels to follow 'try on' without doubling the article 1ms
+ ✓ src/lib/results-email/rate-limiter.test.ts > createRateLimiter > allows up to the per-address limit per day, then blocks 4ms
+ ✓ src/lib/results-email/rate-limiter.test.ts > createRateLimiter > blocks one network after the hourly limit, across addresses 1ms
+ ✓ src/lib/career-look/looks-fil.test.ts > career look dialog copy > does not promise an emailed photo 3ms
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/test/build-seed.test.ts [ src/test/build-seed.test.ts ]
+RolldownError: Parse failure: Parse failed with 1 error:
+Invalid Character `!`
+1: const readFileSync = __vite__cjsImport0_node_fs["readFileSync"]; const writeFileSync = __vite__cjsImport0_node_fs["writeFileSync"];const fileURLToPath = __vite__cjsImport2_node_url["fileURLToPath"]; const pathToFileURL = __vite__cjsImport2_node_url["pathToFileURL"];const dirname = __vite__cjsImport1_node_path["dirname"]; const join = __vite__cjsImport1_node_path["join"];#!/usr/bin/...
+                                                                                                                                                                                                                                                                                                                                                                                         ^
+2: // Builds supabase/seed.sql from the CSVs in data/.
+3: //
+At file: /@fs/C:/Users/orbas/OneDrive/Desktop/AlignEd/scripts/build-seed.mjs:1:374
+  File: /@fs/C:/Users/orbas/OneDrive/Desktop/AlignEd/scripts/build-seed.mjs:1:374
+  1  |  ...rname"]; const join = __vite__cjsImport1_node_path["join"];#!/usr/bin/env node
+     |                                                                 ^
+  2  |  // Builds supabase/seed.sql from the CSVs in data/.
+  3  |  //
+ ❯ error ../../node_modules/rolldown/dist/shared/logs-D80CXhvg.mjs:147:24
+ ❯ normalizeParseError ../../node_modules/rolldown/dist/parse-ast-index.mjs:25:9
+ ❯ wrap ../../node_modules/rolldown/dist/parse-ast-index.mjs:5:39
+ ❯ parseAstAsync ../../node_modules/rolldown/dist/parse-ast-index.mjs:54:9
+ ❯ ssrTransformScript ../../node_modules/vite/dist/node/chunks/node.js:11105:9
+ ❯ loadAndTransform ../../node_modules/vite/dist/node/chunks/node.js:24543:64
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 63 passed (64)
+      Tests  558 passed | 2 skipped (560)
+   Start at  15:27:43
+   Duration  71.26s (transform 8.56s, setup 54.63s, import 91.96s, tests 83.70s, environment 481.06s)
+

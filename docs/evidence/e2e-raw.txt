@@ -1,0 +1,4 @@
+
+Running 9 tests using 1 worker
+
+  ok 1 [chromium] › tests\e2e\recommendation-procedure.spec.ts:290:7 › TC01 clear three-letter code (53.4s)

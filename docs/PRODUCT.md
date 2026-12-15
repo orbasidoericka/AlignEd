@@ -26,6 +26,7 @@ No accounts or authentication. No university/HEI directory or school mapping. No
 Product app with one brand surface: the landing page is brand register (identity, warmth, persuasion); Profile, Assessment, and Results are product register (task-focused, consistent, calm). See `DESIGN.md`.
 
 ## Changelog
+- 2026-12-15 · results · Tied and other no-code results list only the types that got a Yes in the carousel; types with no Yes answers are behind "See the other types". See PRD FR-5.4. · Expert test case.
 - 2026-12-15 · results · Tied, undifferentiated and inconclusive results are labelled as such (never "invalid"); the undifferentiated statement no longer reads as a tie; opening Results early says how many statements are left. See PRD FR-4.6. · Expert review item 14.
 - 2026-12-15 · results · Ties no longer hide a type that is clearly ahead: tied results get a code by place (`R-I/A`) with each place and score named and place banners on the cards; result wording never gives a score an interest level. Saved row and PDF password stay `TIED`. See PRD FR-4.2. · Expert review.
 - 2026-12-14 · results · A result with no code shows all six types in the carousel, unranked. See PRD FR-5.4. · Requested.

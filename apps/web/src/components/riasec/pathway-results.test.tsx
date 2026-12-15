@@ -399,6 +399,30 @@ describe("PathwayResults for results with ties", () => {
     ).toBeInTheDocument();
   });
 
+  it("moves types with no Yes answers out of a tie's carousel into the other types", async () => {
+    // Expert case: R, I and A at 1 tie for the highest score; S, E, C at 0.
+    render(<PathwayResults profile={profileOf(1, 1, 1, 0, 0, 0)} />);
+    const carousel = screen.getByRole("group", {
+      name: "Your RIASEC types with Yes answers",
+    });
+    expect(
+      within(carousel)
+        .getAllByRole("heading", { level: 2, hidden: true })
+        .map((h) => h.textContent),
+    ).toEqual(["Realistic", "Investigative", "Artistic"]);
+    expect(within(carousel).getAllByText("Tied for highest score")).toHaveLength(3);
+    fireEvent.click(screen.getByRole("button", { name: "See the other types" }));
+    const dialog = await screen.findByRole("dialog", {
+      name: "The other RIASEC types",
+    });
+    const cards = within(dialog).getAllByRole("region");
+    expect(
+      cards.map((card) => within(card).getByRole("heading", { level: 2 }).textContent),
+    ).toEqual(["Social", "Enterprising", "Conventional"]);
+    // A 0 score is never called a tie.
+    expect(within(dialog).queryByText("Tied")).toBeNull();
+  });
+
   it("keeps ties among the other types, marked Tied with no place", async () => {
     render(<PathwayResults profile={profileOf(7, 6, 5, 2, 2, 0)} />);
     fireEvent.click(screen.getByRole("button", { name: "See the other types" }));
