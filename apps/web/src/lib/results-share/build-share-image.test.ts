@@ -111,7 +111,7 @@ describe("drawShareCard", () => {
       expect(drawn.join(" ")).toContain("Realistic has my highest score;");
     }
     expect(shareCardContent(profileOf(7, 5, 5, 3, 2, 1)).note).toBe(
-      "Realistic has my highest score; Investigative and Artistic are tied for second place.",
+      "Realistic has my highest score; Investigative and Artistic are equally endorsed for second place.",
     );
   });
 

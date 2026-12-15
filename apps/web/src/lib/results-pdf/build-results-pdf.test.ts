@@ -116,7 +116,7 @@ describe("buildResultsPdf", () => {
     expect(text).toContain("YOUR HOLLAND CODE");
     expect(text).not.toContain("YOUR TOP INTERESTS");
     expect(text).toContain('"text":"R-I/A"');
-    expect(text).toContain("Realistic has your highest score (7). Investigative and Artistic are tied for second place (5).");
+    expect(text).toContain("Realistic has your highest score (7). Investigative and Artistic are equally endorsed for second place (5).");
     expect(text).toContain("Each list comes from that one type alone");
     expect(text).toContain("Thinkers (tied)");
     expect(text).not.toContain("Your Holland Code is");
@@ -133,7 +133,7 @@ describe("buildResultsPdf", () => {
       }).content,
     );
     expect(text).toContain('"text":"R-I-A/S"');
-    expect(text).toContain("Artistic and Social are tied for third place (5)");
+    expect(text).toContain("Artistic and Social are equally endorsed for third place (5)");
     expect(text).toContain("retake the assessment");
     expect(text).not.toContain("invalid");
     // Every type in the competition is expanded; types outside it are only scored.

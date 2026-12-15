@@ -13,6 +13,7 @@ import {
   interestProfile,
 } from "@/lib/riasec/profile";
 import {
+  clearResultMessage,
   PATHWAY_BASIS_NOTE,
   resultStatusLabel,
   statusNote,
@@ -304,6 +305,13 @@ export function buildResultsPdf(input: ResultsPdfInput): TDocumentDefinitions {
                 : `Your Holland Code is ${formatHollandCode(code)}. ${shortCodeNote(code)}`,
             color: MUTED,
             margin: [0, 8, 0, 0],
+          },
+          // Each code place with its score (expert review 2026-12-15, T01).
+          {
+            text: clearResultMessage(profile) ?? "",
+            fontSize: 12.5,
+            lineHeight: 1.35,
+            margin: [0, 6, 0, 0],
           },
         ];
 

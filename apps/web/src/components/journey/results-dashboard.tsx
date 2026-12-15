@@ -28,6 +28,7 @@ import { RESULTS_TEXT_FIL } from "@/lib/riasec/results-fil";
 import { interestProfile, tierOf } from "@/lib/riasec/profile";
 import {
   resultStatusLabel,
+  clearResultMessage,
   tiedResultMessage,
 } from "@/lib/riasec/profile-copy";
 import {
@@ -95,7 +96,11 @@ export function ResultsDashboard() {
     : tieCode
       ? null
       : tiedResultMessage(profile);
-  const interpretation = tieCode ? tiedResultMessage(profile) : null;
+  // Each code place with its score under the code: a tie's places, or a
+  // clear code's own order explained (expert review 2026-12-15, T01).
+  const interpretation = tieCode
+    ? tiedResultMessage(profile)
+    : clearResultMessage(profile);
   // Names the kind of result (tied / undifferentiated / inconclusive) so the
   // three are told apart at a glance; never "invalid" (PRD FR-4.6).
   const statusLabel = resultStatusLabel(profile);
@@ -270,8 +275,8 @@ export function ResultsDashboard() {
                       (the h2 says the letters); the names stay readable. */}
                   {/* Plain 1fr (not Tailwind's minmax(0,1fr)): under w-fit,
                       only an auto minimum makes the three columns share the
-                      widest name's width. Row span: label, heading and
-                      actions, plus the short-code note when there is one. */}
+                      widest name's width. Row span: every row of the text
+                      column beside it (see below). */}
                   <ul
                     className={cn(
                       "grid w-fit gap-x-1 gap-y-3 min-[360px]:gap-x-2 min-[400px]:gap-x-3 sm:gap-x-5 lg:col-start-2 lg:row-start-1",
@@ -279,9 +284,13 @@ export function ResultsDashboard() {
                       emblems.length > 3
                         ? "lg:mr-8 lg:gap-x-4"
                         : "lg:mr-32 lg:gap-x-8",
-                      !tieCode && code.length < 3
-                        ? "lg:row-span-4"
-                        : "lg:row-span-3",
+                      // Rows beside it: label, heading, (short-code note),
+                      // place lines, actions. A tie has no heading.
+                      tieCode
+                        ? "lg:row-span-3"
+                        : code.length < 3
+                          ? "lg:row-span-5"
+                          : "lg:row-span-4",
                     )}
                   >
                     {emblems.map((letter) => (
@@ -318,7 +327,7 @@ export function ResultsDashboard() {
                     <p
                       lang="en"
                       className="max-w-prose text-sm sm:text-base text-pretty text-foreground lg:col-start-1"
-                      data-testid="tied-result"
+                      data-testid={tieCode ? "tied-result" : "code-interpretation"}
                     >
                       {interpretation}
                     </p>

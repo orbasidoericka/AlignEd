@@ -71,8 +71,8 @@ function placePhrase(tier: ScoreTier, whose: "your" | "my"): string {
   const ordinal = ORDINALS[tier.firstPlace - 1] ?? `${tier.firstPlace}th`;
   if (tier.tied) {
     return tier.firstPlace === 1
-      ? `${names} are tied for ${whose} highest score`
-      : `${names} are tied for ${ordinal} place`;
+      ? `${names} are equally endorsed for ${whose} highest score`
+      : `${names} are equally endorsed for ${ordinal} place`;
   }
   return tier.firstPlace === 1
     ? `${names} has ${whose} highest score`
@@ -111,6 +111,24 @@ export function tiedResultSummary(profile: InterestProfile): string | null {
     default:
       return null;
   }
+}
+
+/**
+ * What a clear code says under it (PRD FR-4.1, expert review 2026-12-15, T01):
+ * each code type's place with its score, so the code's order is explained,
+ * then where to go next. Scores and places only, never an interest level.
+ * English in both languages, like the tie statement. `null` for every other
+ * status (ties: tiedResultMessage).
+ */
+export function clearResultMessage(profile: InterestProfile): string | null {
+  if (profile.status !== "clear") return null;
+  const places = shownTiers(profile).map(
+    (tier) => `${placePhrase(tier, "your")} (${tier.score}).`,
+  );
+  return [
+    ...places,
+    "Your code lists these types from your highest score down. You are encouraged to explore the majors and pathways for each of them and talk with a guidance counselor about them.",
+  ].join(" ");
 }
 
 /**

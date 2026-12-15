@@ -77,7 +77,7 @@ describe("ScoringExample", () => {
     render(<ScoringExample name="Mika" scores={MIKA} />);
     expect(
       screen.getByText(
-        /Artistic has your highest score \(6\)\. Investigative and Social are tied for second place \(5\)\. Tied types share one place: their order is not a ranking\./,
+        /Artistic has your highest score \(6\)\. Investigative and Social are equally endorsed for second place \(5\)\. Tied types share one place: their order is not a ranking\./,
       ),
     ).toBeInTheDocument();
     expect(screen.queryByText(/R-I-A-S-E-C/)).toBeNull();

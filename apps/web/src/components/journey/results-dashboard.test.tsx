@@ -316,11 +316,11 @@ describe("ResultsDashboard greeting", () => {
       for (const [yes, places] of [
         [
           INSIDE,
-          "Realistic has your highest score (7). Investigative and Artistic are tied for second place (5).",
+          "Realistic has your highest score (7). Investigative and Artistic are equally endorsed for second place (5).",
         ],
         [
           COMPETING,
-          "Realistic has your highest score (7). Social, Enterprising and Conventional are tied for second place (5).",
+          "Realistic has your highest score (7). Social, Enterprising and Conventional are equally endorsed for second place (5).",
         ],
       ] as const) {
         completeAssessment("FERF", yes);

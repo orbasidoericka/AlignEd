@@ -12,6 +12,7 @@ import {
   tierOf,
 } from "./profile";
 import {
+  clearResultMessage,
   LEVEL_WORDS,
   PATHWAY_BASIS_NOTE,
   placeLabel,
@@ -186,33 +187,88 @@ describe("code by place (FR-4.2, expert review 2026-12-15)", () => {
   });
 });
 
+// The expert's test cases (review 2026-12-15): the code each one gets, and
+// every type whose majors and pathways the results list (`shown`; all six
+// for undifferentiated and all-Yes).
+describe("expert test cases T01-T12", () => {
+  const cases: [string, [number, number, number, number, number, number], string | null, string[]][] = [
+    ["T01", [7, 6, 5, 4, 3, 2], "R-I-A", ["R", "I", "A"]],
+    ["T02", [7, 7, 5, 4, 3, 2], "R/I-A", ["R", "I", "A"]],
+    ["T03", [7, 6, 6, 4, 3, 2], "R-I/A", ["R", "I", "A"]],
+    ["T04", [7, 6, 5, 5, 3, 2], "R-I-A/S", ["R", "I", "A", "S"]],
+    ["T05", [7, 7, 7, 7, 3, 2], "R/I/A/S", ["R", "I", "A", "S"]],
+    ["T06", [7, 6, 6, 6, 6, 6], "R-I/A/S/E/C", ["R", "I", "A", "S", "E", "C"]],
+    ["T07", [4, 4, 4, 4, 4, 4], null, ["R", "I", "A", "S", "E", "C"]],
+    ["T08", [7, 7, 7, 7, 7, 7], null, ["R", "I", "A", "S", "E", "C"]],
+    ["T09", [0, 0, 0, 0, 0, 0], null, []],
+    ["T10", [7, 0, 0, 0, 0, 0], "R", ["R"]],
+    ["T11", [7, 5, 0, 0, 0, 0], "R-I", ["R", "I"]],
+    ["T12", [1, 1, 1, 0, 0, 0], "R/I/A", ["R", "I", "A"]],
+  ];
+  it.each(cases)("%s", (_, v, code, shown) => {
+    const p = profile(...v);
+    const groups = codeTiers(p);
+    expect(groups ? formatTieredCode(groups) : null).toBe(code);
+    expect(p.shown).toEqual(shown);
+  });
+
+  it("T02: names the type after the tie for first", () => {
+    expect(tiedResultSummary(profile(7, 7, 5, 4, 3, 2))).toContain(
+      "Realistic and Investigative are equally endorsed for your highest score (7). Artistic is in third place (5).",
+    );
+  });
+
+  it("T06: keeps Realistic first and names all five tied types", () => {
+    expect(tiedResultSummary(profile(7, 6, 6, 6, 6, 6))).toContain(
+      "Realistic has your highest score (7). Investigative, Artistic, Social, Enterprising and Conventional are equally endorsed for second place (6).",
+    );
+  });
+});
+
+describe("clear code statement (FR-4.1)", () => {
+  it("T01: names each place with its score", () => {
+    expect(clearResultMessage(profile(7, 6, 5, 4, 3, 2))).toBe(
+      "Realistic has your highest score (7). Investigative is in second place (6). Artistic is in third place (5). Your code lists these types from your highest score down. You are encouraged to explore the majors and pathways for each of them and talk with a guidance counselor about them.",
+    );
+  });
+
+  it("covers a short code too, and nothing but a clear code", () => {
+    expect(clearResultMessage(profile(7, 5, 0, 0, 0, 0))).toContain(
+      "Realistic has your highest score (7). Investigative is in second place (5).",
+    );
+    expect(clearResultMessage(profile(7, 6, 6, 4, 3, 2))).toBeNull();
+    expect(clearResultMessage(profile(4, 4, 4, 4, 4, 4))).toBeNull();
+    expect(clearResultMessage(profile(0, 0, 0, 0, 0, 0))).toBeNull();
+  });
+});
+
 describe("tie statement (FR-4.2)", () => {
   it("T03: keeps the highest type and names the tie for second, with next steps", () => {
     const message = tiedResultMessage(profile(7, 5, 5, 3, 2, 1));
     expect(message).toBe(
-      "Realistic has your highest score (7). Investigative and Artistic are tied for second place (5). Tied types share one place: their order is not a ranking. Your six scores and the types shown below still describe your interests. You are encouraged to explore them, talk with a guidance counselor, or retake the assessment if you think your answers did not reflect your interests.",
+      "Realistic has your highest score (7). Investigative and Artistic are equally endorsed for second place (5). Tied types share one place: their order is not a ranking. Your six scores and the types shown below still describe your interests. You are encouraged to explore them, talk with a guidance counselor, or retake the assessment if you think your answers did not reflect your interests.",
     );
   });
 
   it("names every place and every type competing for the open places", () => {
     expect(tiedResultSummary(profile(7, 6, 5, 5, 2, 1))).toBe(
-      "Realistic has your highest score (7). Investigative is in second place (6). Artistic and Social are tied for third place (5). Tied types share one place: their order is not a ranking.",
+      "Realistic has your highest score (7). Investigative is in second place (6). Artistic and Social are equally endorsed for third place (5). Tied types share one place: their order is not a ranking.",
     );
     expect(tiedResultSummary(profile(5, 5, 5, 5, 0, 0))).toContain(
-      "Realistic, Investigative, Artistic and Social are tied for your highest score (5).",
+      "Realistic, Investigative, Artistic and Social are equally endorsed for your highest score (5).",
     );
   });
 
   it("says only the endorsed types got Yes answers when there are fewer than three", () => {
     const summary = tiedResultSummary(profile(3, 0, 0, 3, 0, 0))!;
-    expect(summary).toContain("Realistic and Social are tied for your highest score (3).");
+    expect(summary).toContain("Realistic and Social are equally endorsed for your highest score (3).");
     expect(summary).toContain("Only Realistic and Social got Yes answers.");
     expect(summary).not.toContain("top three");
   });
 
   it("gives the share image the places without scores", () => {
     expect(tiedShareMessage(profile(7, 5, 5, 3, 2, 1))).toBe(
-      "Realistic has my highest score; Investigative and Artistic are tied for second place.",
+      "Realistic has my highest score; Investigative and Artistic are equally endorsed for second place.",
     );
     expect(tiedShareMessage(profile(7, 5, 5, 3, 2, 1))).not.toMatch(/\d/);
   });
@@ -270,6 +326,7 @@ describe("tie statement (FR-4.2)", () => {
       ];
       const p = profile(...v);
       const texts = [
+        clearResultMessage(p),
         tiedResultMessage(p),
         tiedShareMessage(p),
         statusNote(p),
