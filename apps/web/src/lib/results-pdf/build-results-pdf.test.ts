@@ -105,7 +105,7 @@ describe("buildResultsPdf", () => {
     expect(ordinary).not.toContain("strongest");
   });
 
-  it("puts the tie statement in place of a code when the top three tie inside", () => {
+  it("gives a code by place and its places when the top three tie inside (T03)", () => {
     const text = JSON.stringify(
       buildResultsPdf({
         ...input,
@@ -115,15 +115,16 @@ describe("buildResultsPdf", () => {
     );
     expect(text).toContain("YOUR HOLLAND CODE");
     expect(text).not.toContain("YOUR TOP INTERESTS");
-    expect(text).toContain("Your assessment results show tied scores: Investigative and Artistic were equally endorsed (5). Because of this tie, your top three interest types cannot be put in a distinct order, so no Holland Code is given.");
+    expect(text).toContain('"text":"R-I/A"');
+    expect(text).toContain("Realistic has your highest score (7). Investigative and Artistic are tied for second place (5).");
     expect(text).toContain("Each list comes from that one type alone");
     expect(text).toContain("Thinkers (tied)");
     expect(text).not.toContain("Your Holland Code is");
     expect(text).not.toContain("R-I-A");
-    expect(text).toContain("MAJORS AND PATHWAYS FOR THE TYPES SHOWN");
+    expect(text).toContain("MAJORS AND PATHWAYS FOR YOUR CODE");
   });
 
-  it("shows every competing type, and says no code is given, when four types compete", () => {
+  it("shows every competing type in one place when four types compete", () => {
     const text = JSON.stringify(
       buildResultsPdf({
         ...input,
@@ -131,8 +132,8 @@ describe("buildResultsPdf", () => {
         password: "MARITIED",
       }).content,
     );
-    expect(text).toContain("Artistic and Social were equally endorsed (5)");
-    expect(text).toContain("so no Holland Code is given");
+    expect(text).toContain('"text":"R-I-A/S"');
+    expect(text).toContain("Artistic and Social are tied for third place (5)");
     expect(text).toContain("retake the assessment");
     expect(text).not.toContain("invalid");
     // Every type in the competition is expanded; types outside it are only scored.
@@ -145,7 +146,7 @@ describe("buildResultsPdf", () => {
     const text = JSON.stringify(
       buildResultsPdf({ ...input, scores: flat(4), password: "MARITIED" }).content,
     );
-    expect(text).toContain("all six types were equally endorsed (4), so no type stands out and no Holland Code is given");
+    expect(text).toContain("all six types received the same score (4), so no type stands apart from the others and no Holland Code is given");
     expect(text).toContain("MAJORS AND PATHWAYS FOR ALL SIX TYPES");
     expect(text).not.toContain("Your Holland Code is");
   });

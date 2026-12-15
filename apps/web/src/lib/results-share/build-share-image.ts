@@ -1,6 +1,10 @@
 // Copyright (c) 2026 EdTech. All rights reserved.
 
-import type { InterestProfile } from "@/lib/riasec/profile";
+import {
+  codeTiers,
+  formatTieredCode,
+  type InterestProfile,
+} from "@/lib/riasec/profile";
 import { tiedShareMessage } from "@/lib/riasec/profile-copy";
 import {
   formatHollandCode,
@@ -21,9 +25,12 @@ export interface ShareCardContent {
   title: string;
   code: string;
   traits: { letter: RiasecLetter; label: string }[];
-  // The all-Yes / all-No paragraph or the tie statement, drawn in place of
-  // the code and badges.
+  // The all-Yes / all-No paragraph or the undifferentiated tie statement,
+  // drawn in place of the code and badges.
   message?: string;
+  // A tied code by place's line ("Realistic has my highest score;
+  // Investigative and Artistic are tied for second place."), under the badges.
+  note?: string;
   footer: string;
 }
 
@@ -35,12 +42,15 @@ export function shareCardContent(
   const footer = fil
     ? "AlignEd · mga interes sa karera ng RIASEC"
     : "AlignEd · RIASEC career interests";
-  // No code (all-Yes, all-No, any tie): the statement stands in its place.
-  // English in both languages, like the results page.
+  // No code (all-Yes, all-No, undifferentiated): the statement stands in its
+  // place. English in both languages, like the results page.
+  const tieCode = profile.status === "tied" || profile.status === "unresolved";
   const message =
     profile.status === "all" || profile.status === "none"
       ? UNIFORM_RESULT_MESSAGE[profile.status]
-      : tiedShareMessage(profile);
+      : tieCode
+        ? null
+        : tiedShareMessage(profile);
   if (message !== null) {
     return {
       title: fil ? "Aking resulta sa RIASEC" : "My RIASEC results",
@@ -57,6 +67,15 @@ export function shareCardContent(
       label: fil ? TRAIT_LABEL_FIL[trait] : TRAIT_META[trait].label,
     };
   });
+  if (tieCode) {
+    return {
+      title: fil ? "Aking Holland Code" : "My Holland Code",
+      code: formatTieredCode(codeTiers(profile) ?? []),
+      traits,
+      note: tiedShareMessage(profile) ?? "",
+      footer,
+    };
+  }
   return {
     title: fil ? "Aking Holland Code" : "My Holland Code",
     code: formatHollandCode(profile.code ?? []),
@@ -237,7 +256,12 @@ export function drawShareCard(
     return;
   }
 
+  // A tied code by place can run to R-I/A/S/E/C: shrink it to fit the card.
   ctx.font = `800 168px ${fonts.heading}`;
+  const codeWidth = ctx.measureText(content.code).width;
+  if (codeWidth > 960) {
+    ctx.font = `800 ${Math.floor((168 * 960) / codeWidth)}px ${fonts.heading}`;
+  }
   ctx.fillText(content.code, SIZE / 2, 310);
 
   const { centers, scale } = badgeLayout(content.traits.length);
@@ -265,9 +289,25 @@ export function drawShareCard(
     ctx.fillText(label, x, 800);
   });
 
+  if (content.note) {
+    // Two lines fit between the labels and the footer.
+    ctx.fillStyle = palette.foreground;
+    let size = 32;
+    ctx.font = `600 ${size}px ${fonts.body}`;
+    let lines = wrapLines(ctx, content.note, 940);
+    if (lines.length > 2) {
+      size = 26;
+      ctx.font = `600 ${size}px ${fonts.body}`;
+      lines = wrapLines(ctx, content.note, 960);
+    }
+    lines.forEach((line, index) => {
+      ctx.fillText(line, SIZE / 2, 868 + index * (size + 10));
+    });
+  }
+
   ctx.fillStyle = palette.muted;
   ctx.font = `600 36px ${fonts.body}`;
-  ctx.fillText(content.footer, SIZE / 2, 960);
+  ctx.fillText(content.footer, SIZE / 2, content.note ? 1000 : 960);
 }
 
 // `badges` are the rendered TraitEmblem SVGs, one per code letter, in order.

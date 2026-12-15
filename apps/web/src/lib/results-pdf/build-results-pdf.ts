@@ -7,9 +7,14 @@ import type {
 } from "pdfmake/interfaces";
 
 import { pathwaysForCode } from "@/lib/riasec/career-pathways";
-import { interestProfile } from "@/lib/riasec/profile";
+import {
+  codeTiers,
+  formatTieredCode,
+  interestProfile,
+} from "@/lib/riasec/profile";
 import {
   PATHWAY_BASIS_NOTE,
+  resultStatusLabel,
   statusNote,
   tiedResultMessage,
 } from "@/lib/riasec/profile-copy";
@@ -135,7 +140,8 @@ export function buildResultsPdf(input: ResultsPdfInput): TDocumentDefinitions {
   // Derived from the scores alone, exactly as on the results page (PRD FR-4):
   // an ordered code only when the top three can be told apart; ties shown as
   // ties; all Yes / all No with the fixed paragraph and no code (FR-4.4);
-  // a tie with the tie statement and no code (FR-4.2).
+  // a tie in the top places with its code by place (R-I/A) and a line per
+  // place (FR-4.2); undifferentiated with the tie statement and no code.
   const profile = interestProfile(scores, maxScore);
   const code = profile.code ?? [];
   // The letters set in bold and given pathway blocks.
@@ -247,12 +253,27 @@ export function buildResultsPdf(input: ResultsPdfInput): TDocumentDefinitions {
     profile.status === "all" || profile.status === "none"
       ? profile.status
       : null;
+  const tieCode = profile.status === "tied" || profile.status === "unresolved";
   // Every result without a code has a fixed statement in its place.
   const statement = uniform
     ? UNIFORM_RESULT_MESSAGE[uniform]
     : tiedResultMessage(profile);
-  const codeSection: Content[] =
-    statement !== null
+  const codeSection: Content[] = tieCode
+    ? [
+        {
+          text: formatTieredCode(codeTiers(profile) ?? []),
+          fontSize: 30,
+          bold: true,
+          characterSpacing: 1,
+          margin: [0, 0, 0, 6],
+        },
+        {
+          text: statement ?? "",
+          fontSize: 12.5,
+          lineHeight: 1.35,
+        },
+      ]
+    : statement !== null
       ? [
           {
             text: statement,
@@ -340,6 +361,11 @@ export function buildResultsPdf(input: ResultsPdfInput): TDocumentDefinitions {
       { text: `Assessment taken ${longDate(input.takenOn)}`, color: MUTED },
 
       eyebrow("Your Holland Code"),
+      // The kind of result, so tied, undifferentiated and inconclusive
+      // results are told apart (PRD FR-4.6).
+      ...(resultStatusLabel(profile)
+        ? [{ text: resultStatusLabel(profile)!, bold: true, color: MUTED, margin: [0, 0, 0, 6] as [number, number, number, number] }]
+        : []),
       ...codeSection,
 
       eyebrow("Your six RIASEC types"),
@@ -360,7 +386,7 @@ export function buildResultsPdf(input: ResultsPdfInput): TDocumentDefinitions {
             eyebrow(
               profile.status === "all" || profile.status === "undifferentiated"
                 ? "Majors and pathways for all six types"
-                : profile.status === "clear"
+                : profile.status === "clear" || tieCode
                   ? "Majors and pathways for your code"
                   : "Majors and pathways for the types shown",
             ),

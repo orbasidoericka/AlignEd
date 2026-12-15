@@ -6,8 +6,12 @@ import { TraitEmblem } from "@/components/riasec/trait-emblem";
 import { RIASEC_PATHWAYS } from "@/lib/riasec/career-pathways";
 import { letterVar } from "@/lib/riasec/letter-chip-styles";
 import { TRAIT_META, TRAIT_ORDER } from "@/lib/riasec/scoring";
-import { interestProfile } from "@/lib/riasec/profile";
-import { joinNames } from "@/lib/riasec/profile-copy";
+import {
+  codeTiers,
+  formatTieredCode,
+  interestProfile,
+} from "@/lib/riasec/profile";
+import { tiedResultSummary } from "@/lib/riasec/profile-copy";
 import type { RiasecLetter } from "@/lib/riasec/types";
 import type { RiasecScores } from "@/store/useAssessmentStore";
 import { cn } from "@/lib/utils";
@@ -18,7 +22,8 @@ export const POINTS_PER_TRAIT = 7;
 // The landing page's worked example of the scoring procedure. Every figure on
 // it is computed with the real scoring code (lib/riasec/profile.ts), so the
 // example can never disagree with what the results page would show for the
-// same answers. A tie in the top places gives no code at all (PRD FR-4.2).
+// same answers. A tie in the top places gives a code by place (R-I/A: tied
+// types share one place); six equal scores give no code (PRD FR-4.2).
 export function ScoringExample({
   name,
   scores,
@@ -28,11 +33,10 @@ export function ScoringExample({
   scores: RiasecScores;
 }) {
   const profile = interestProfile(scores, POINTS_PER_TRAIT);
-  // Only a clear code marks its types; a tie has no "top three".
-  const shown = new Set(profile.status === "clear" ? profile.shown : []);
-  const tiedTier = profile.tiers.find(
-    (tier) => tier.tied && tier.letters.some((l) => profile.shown.includes(l)),
-  );
+  // A code (ordered or by place) marks its types; six equal scores mark none.
+  const tiers = codeTiers(profile);
+  const shown = new Set(tiers ? profile.shown : []);
+  const summary = tiedResultSummary(profile);
 
   return (
     <figure className="flex min-w-0 flex-col gap-5 rounded-3xl border border-border bg-card p-4 shadow-bento sm:p-6">
@@ -77,7 +81,11 @@ export function ScoringExample({
                 </span>
                 <span className="sr-only">
                   {traitName}: {score} out of {POINTS_PER_TRAIT}
-                  {inCode ? ", in the top three" : ""}
+                  {inCode
+                    ? profile.status === "clear"
+                      ? ", in the top three"
+                      : ", in the code"
+                    : ""}
                 </span>
               </span>
               {/* Non-colour cue for the top three: a check, not just a tint. */}
@@ -94,11 +102,14 @@ export function ScoringExample({
       </ul>
 
       <div className="flex flex-col gap-2 border-t border-border pt-4">
-        {profile.status === "clear" ? (
+        {tiers ? (
           <p className="text-base text-foreground">
-            Top three, highest first:{" "}
+            {profile.status === "clear"
+              ? "Top three, highest first"
+              : "Code by place, highest first"}
+            :{" "}
             <strong className="font-heading text-xl font-extrabold tracking-wide">
-              {(profile.code ?? []).join("-")}
+              {formatTieredCode(tiers)}
             </strong>
           </p>
         ) : (
@@ -106,12 +117,8 @@ export function ScoringExample({
             No Holland Code is given: the scores tied.
           </p>
         )}
-        {tiedTier && (
-          <p className="text-sm text-pretty text-muted-foreground">
-            {joinNames(tiedTier.letters)} were equally endorsed (
-            {tiedTier.score}). When types tie, they are not put in order and
-            no Holland Code is given.
-          </p>
+        {summary && (
+          <p className="text-sm text-pretty text-muted-foreground">{summary}</p>
         )}
       </div>
     </figure>

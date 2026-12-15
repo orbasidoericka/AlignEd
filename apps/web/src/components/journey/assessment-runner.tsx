@@ -27,6 +27,10 @@ import {
 } from "@/components/ui/radio-group";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { useRapidAnswerGuard } from "@/hooks/use-rapid-answer-guard";
+import {
+  showIncompleteResultsToast,
+  takeIncompleteResultsFlag,
+} from "@/components/journey/incomplete-results-notice";
 import { playSound } from "@/lib/sound/sound-manager";
 import {
   ANSWER_OPTIONS,
@@ -230,6 +234,23 @@ export function AssessmentRunner() {
   useEffect(() => {
     setTotalQuestions(QUESTIONS.length);
   }, [setTotalQuestions]);
+
+  // Sent back from Results before finishing: say how much is left, once.
+  const incompleteChecked = useRef(false);
+  useEffect(() => {
+    if (incompleteChecked.current) return;
+    incompleteChecked.current = true;
+    if (!takeIncompleteResultsFlag()) return;
+    const remaining = questions.length - answeredCount;
+    // Next tick: the layout's Toaster subscribes in its own effect, which
+    // runs after this child's, and a toast sent before then is dropped. Not
+    // cleared on unmount: the flag is already taken, so a Strict Mode
+    // re-run would otherwise lose the notice.
+    window.setTimeout(
+      () => showIncompleteResultsToast(remaining, questions.length),
+      0,
+    );
+  }, [answeredCount, questions.length]);
 
   useEffect(() => {
     setCurrentStep(index);

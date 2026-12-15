@@ -368,21 +368,25 @@ describe("PathwayResults for results with ties", () => {
       7,
     );
 
-  it("puts all six in the carousel for a tie, with no rank or 'top', tied types marked", () => {
+  it("puts all six in the carousel for a tie, each code type with its place in words", () => {
     render(<PathwayResults profile={profileOf(7, 5, 5, 3, 2, 1)} />);
     expect(
       screen.getAllByRole("heading", { level: 2, hidden: true }).map((h) => h.textContent),
     ).toEqual(["Realistic", "Investigative", "Artistic", "Social", "Enterprising", "Conventional"]);
     expect(document.querySelectorAll("[data-position]")).toHaveLength(6);
-    expect(screen.getAllByText("Tied")).toHaveLength(2);
-    expect(document.body).not.toHaveTextContent(/#\d|RIASEC type\b(?!s)|Tied for|top/i);
+    // T03: R keeps its lead; I and A share second place.
+    expect(screen.getAllByText("Highest score")).toHaveLength(1);
+    expect(screen.getAllByText("Tied for second place")).toHaveLength(2);
+    expect(document.body).not.toHaveTextContent(/#\d|RIASEC type\b(?!s)|top/i);
     expect(screen.queryByRole("button", { name: "See the other types" })).toBeNull();
   });
 
   it("shows every type competing for the last places, without discarding any", () => {
     render(<PathwayResults profile={profileOf(7, 6, 5, 5, 2, 1)} />);
     expect(document.querySelectorAll("[data-position]")).toHaveLength(6);
-    expect(screen.getAllByText("Tied")).toHaveLength(2);
+    expect(screen.getAllByText("Highest score")).toHaveLength(1);
+    expect(screen.getAllByText("Second place")).toHaveLength(1);
+    expect(screen.getAllByText("Tied for third place")).toHaveLength(2);
     expect(document.body).not.toHaveTextContent(/#\d|top/i);
   });
 

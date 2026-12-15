@@ -18,14 +18,24 @@ const MIKA: RiasecScores = {
 const ANA: RiasecScores = { ...MIKA, investigative: 4, social: 3, enterprising: 2 };
 
 describe("ScoringExample", () => {
-  it("gives no code when the scores tie, and never says top", () => {
+  it("gives a code by place when the scores tie, and never says top", () => {
     const { container } = render(<ScoringExample name="Mika" scores={MIKA} />);
-    expect(
-      screen.getByText("No Holland Code is given: the scores tied."),
-    ).toBeInTheDocument();
+    expect(screen.getByText("A-I/S")).toBeInTheDocument();
     expect(screen.queryByText("A-I-S")).toBeNull();
     expect(container).not.toHaveTextContent(/top/i);
     expect(screen.queryByText(/\?/)).toBeNull();
+  });
+
+  it("gives no code when all six scores are equal", () => {
+    render(
+      <ScoringExample
+        name="Lia"
+        scores={{ realistic: 4, investigative: 4, artistic: 4, social: 4, enterprising: 4, conventional: 4 }}
+      />,
+    );
+    expect(
+      screen.getByText("No Holland Code is given: the scores tied."),
+    ).toBeInTheDocument();
   });
 
   it("shows the full code when nothing ties", () => {
@@ -56,18 +66,18 @@ describe("ScoringExample", () => {
     });
   });
 
-  it("marks exactly the three traits in the code, and none for a tie", () => {
+  it("marks exactly the types in the code, tied ones included", () => {
     const { container } = render(<ScoringExample name="Ana" scores={ANA} />);
     expect(container.querySelectorAll("li[data-in-code]")).toHaveLength(3);
     const tied = render(<ScoringExample name="Mika" scores={MIKA} />);
-    expect(tied.container.querySelectorAll("li[data-in-code]")).toHaveLength(0);
+    expect(tied.container.querySelectorAll("li[data-in-code]")).toHaveLength(3);
   });
 
-  it("explains that tied types are not put in order and get no code", () => {
+  it("keeps the type ahead of the tie and says tied types are not put in order", () => {
     render(<ScoringExample name="Mika" scores={MIKA} />);
     expect(
       screen.getByText(
-        /Investigative and Social were equally endorsed \(5\)\. When types tie, they are not put in order and no Holland Code is given\./,
+        /Artistic has your highest score \(6\)\. Investigative and Social are tied for second place \(5\)\. Tied types share one place: their order is not a ranking\./,
       ),
     ).toBeInTheDocument();
     expect(screen.queryByText(/R-I-A-S-E-C/)).toBeNull();
@@ -80,6 +90,6 @@ describe("ScoringExample", () => {
         scores={{ ...MIKA, investigative: 4, social: 3, enterprising: 2 }}
       />,
     );
-    expect(screen.queryByText(/equally endorsed/)).toBeNull();
+    expect(screen.queryByText(/tied/i)).toBeNull();
   });
 });

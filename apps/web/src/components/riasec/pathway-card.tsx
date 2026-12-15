@@ -37,18 +37,23 @@ const RANK_BANNER = [
 // major and related pathway. Shared by the carousel and the other-types popup,
 // so both look the same. Rank 1 (the student's highest score) gets the double
 // edge: a ring, a box-shadow, so the card's size never shifts. Without a rank
-// (every result with no code, and the other-types popup) the card has no
-// rank banner and no double edge; a type that shares a score says "Tied".
+// (a tied or no-code result, and the other-types popup) the card has no
+// rank banner and no double edge: a tied result's code types say their place
+// in words ("Tied for second place", `placeText`), and any other type that
+// shares a score says "Tied".
 export function PathwayCard({
   letter,
   rank,
   tied = false,
+  placeText,
   className,
 }: {
   letter: RiasecLetter;
   rank?: number | undefined;
   /** Shares its score with another type: a plain "Tied" banner, no place. */
   tied?: boolean;
+  /** A tied result's place in words, no number (PRD FR-5.4). Wins over `tied`. */
+  placeText?: string | undefined;
   className?: string;
 }) {
   const fil = useAssessmentStore((state) => state.language) === "fil";
@@ -69,7 +74,12 @@ export function PathwayCard({
       header={
         // Bleeds to the card edges against BentoGridItem's p-5 / sm:p-6.
         <div className="-mx-5 -mt-5 overflow-hidden rounded-t-[1.25rem] sm:-mx-6 sm:-mt-6">
-          {tied && rank === undefined && <TiedBanner letter={letter} />}
+          {rank === undefined && placeText !== undefined && (
+            <PlainBanner letter={letter} text={placeText} lang={lang} />
+          )}
+          {rank === undefined && placeText === undefined && tied && (
+            <PlainBanner letter={letter} text={fil ? "Patas" : "Tied"} lang={lang} />
+          )}
           {rank !== undefined && (
             <RankBanner
               letter={letter}
@@ -102,18 +112,26 @@ export function PathwayCard({
   );
 }
 
-// Stated in words, with no number or place: tied types have no order.
-function TiedBanner({ letter }: { letter: RiasecLetter }) {
-  const fil = useAssessmentStore((state) => state.language) === "fil";
+// Stated in words, with no number or crown: "Tied", or a tied result's place
+// ("Highest score", "Tied for second place"). Tied types share one place.
+function PlainBanner({
+  letter,
+  text,
+  lang,
+}: {
+  letter: RiasecLetter;
+  text: string;
+  lang?: string | undefined;
+}) {
   return (
     <p
-      lang={fil ? "fil" : undefined}
+      lang={lang}
       className={cn(
         "flex items-center gap-2 px-5 py-2 font-heading text-sm font-bold sm:px-6",
         letterChip(letter),
       )}
     >
-      {fil ? "Patas" : "Tied"}
+      {text}
     </p>
   );
 }

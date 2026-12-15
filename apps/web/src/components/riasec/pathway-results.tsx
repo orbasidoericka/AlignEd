@@ -7,8 +7,9 @@ import { TraitCarousel } from "@/components/riasec/trait-carousel";
 import { RIASEC_PATHWAYS } from "@/lib/riasec/career-pathways";
 import { PATHWAY_NAME_FIL } from "@/lib/riasec/career-pathways-fil";
 import { tierOf, type InterestProfile } from "@/lib/riasec/profile";
-import { PATHWAY_BASIS_NOTE } from "@/lib/riasec/profile-copy";
+import { PATHWAY_BASIS_NOTE, placeLabel } from "@/lib/riasec/profile-copy";
 import { RESULTS_TEXT_FIL } from "@/lib/riasec/results-fil";
+import type { RiasecLetter } from "@/lib/riasec/types";
 import { useAssessmentStore } from "@/store/useAssessmentStore";
 import { cn } from "@/lib/utils";
 
@@ -20,9 +21,11 @@ interface PathwayResultsProps {
 
 // A swipeable carousel of type cards. A clear code shows its types, highest
 // score first, each with its place banner, and a button below opens the other
-// types in a popup. A result with no code (all Yes, or any tie: PRD FR-4.2,
-// FR-4.4) has no "top" types, so the carousel holds all six, highest score
-// first, with no rank and a tied type marked "Tied". Careers are never ranked:
+// types in a popup. Every other result (all Yes, or any tie: PRD FR-4.2,
+// FR-4.4) puts all six types in the carousel, highest score first, with no
+// rank number. A tied result's code types say their place in words ("Highest
+// score", "Tied for second place"), so a type ahead of the tie keeps its
+// place; any other type that shares a score says "Tied". Careers are never ranked:
 // every major and related pathway from the official sheet is listed as an
 // equal-weight tag in the sheet's order, with no match labels or scores.
 export function PathwayResults({ profile, className }: PathwayResultsProps) {
@@ -39,6 +42,9 @@ export function PathwayResults({ profile, className }: PathwayResultsProps) {
   // say nothing.
   const tieBanners =
     profile.status === "tied" || profile.status === "unresolved";
+  // The code by place's own types (tied / unresolved only).
+  const inCode = (letter: RiasecLetter) =>
+    tieBanners && profile.shown.includes(letter);
 
   const label = clear
     ? fil
@@ -75,6 +81,11 @@ export function PathwayResults({ profile, className }: PathwayResultsProps) {
                 letter={letter}
                 rank={clear ? tier.firstPlace : undefined}
                 tied={tieBanners && tier.tied}
+                placeText={
+                  inCode(letter)
+                    ? placeLabel(tier, fil ? "fil" : "en")
+                    : undefined
+                }
               />
             ),
           };

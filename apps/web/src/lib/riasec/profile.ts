@@ -14,15 +14,17 @@ import type { RiasecScores } from "@/store/useAssessmentStore";
 // chosen for the student and no fixed letter order breaks a tie: types that
 // share a score form a tier and are listed together. The R-I-A-S-E-C order
 // inside a tier is a display order, never a rank. A tie in the top places
-// gives no code at all: the results say so in a fixed statement (PRD FR-4.2).
+// gives no ordered code: the tied types share one place in a code by place
+// (`R-I/A`, codeTiers), so the types ahead of the tie keep their place
+// (PRD FR-4.2, expert review 2026-12-15).
 //
 //  clear            Places 1..n (n up to 3, only types above 0) are each held
 //                   by one type. The only status with an ordered code.
 //  tied             The top places are settled as a group, but a tier holds
-//                   two or more types. Shown as tied, with no code.
+//                   two or more types. Code by place, e.g. R-I/A.
 //  unresolved       A tier straddles place 3: four or more types compete for
 //                   the top three. The leaders and every type in that tier
-//                   are shown; no code.
+//                   are shown, e.g. R-I-A/S.
 //  undifferentiated All six types share one score from 1 to 6. No code.
 //  all / none       Every type at the ceiling / every type at 0. No code
 //                   (the fixed FR-4.4 paragraphs).
@@ -158,6 +160,35 @@ export function tierOf(
   );
   if (!tier) throw new Error(`Unknown RIASEC letter: ${letter}`);
   return tier;
+}
+
+/**
+ * The code by place (PRD FR-4.2): each shown tier's letters, highest score
+ * first. A `clear` code gives one letter per tier; a `tied` or `unresolved`
+ * result keeps its tied types together in one place, so a type that is
+ * clearly ahead (R=7 over I=A=5) is never lost in the tie. `null` when no
+ * type stands apart (undifferentiated, all-Yes, all-No).
+ */
+export function codeTiers(profile: InterestProfile): RiasecLetter[][] | null {
+  if (
+    profile.status !== "clear" &&
+    profile.status !== "tied" &&
+    profile.status !== "unresolved"
+  ) {
+    return null;
+  }
+  return profile.tiers
+    .filter((tier) => tier.letters.some((l) => profile.shown.includes(l)))
+    .map((tier) => [...tier.letters]);
+}
+
+/**
+ * A code by place as text: tied types joined by "/" (R-I-A-S-E-C display
+ * order, never a rank), places joined by "-". `R-I/A`, `R-I-A/S`, `R/S`. The
+ * same as formatHollandCode for a clear code.
+ */
+export function formatTieredCode(groups: readonly (readonly RiasecLetter[])[]): string {
+  return groups.map((group) => group.join("/")).join("-");
 }
 
 /** What the PDF password carries after the nickname (PRD FR-7.3). */

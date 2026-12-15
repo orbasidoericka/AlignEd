@@ -3,17 +3,25 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  codeTiers,
+  formatTieredCode,
   hasCode,
   interestProfile,
   passwordSuffix,
   storedCodeValue,
+  tierOf,
 } from "./profile";
 import {
+  LEVEL_WORDS,
   PATHWAY_BASIS_NOTE,
+  placeLabel,
+  resultStatusLabel,
   statusNote,
   tiedResultMessage,
   tiedResultSummary,
+  tiedShareMessage,
 } from "./profile-copy";
+import { shortCodeNote } from "./short-code";
 import type { RiasecScores } from "@/store/useAssessmentStore";
 
 // Scores in R, I, A, S, E, C order.
@@ -141,32 +149,77 @@ describe("interestProfile", () => {
   });
 });
 
+describe("code by place (FR-4.2, expert review 2026-12-15)", () => {
+  const tiered = (...v: [number, number, number, number, number, number]) =>
+    formatTieredCode(codeTiers(profile(...v)) ?? []);
+
+  it("keeps a type that is clearly ahead of a tie in its own place", () => {
+    expect(tiered(7, 5, 5, 3, 2, 1)).toBe("R-I/A");
+    expect(tiered(7, 6, 5, 5, 2, 1)).toBe("R-I-A/S");
+    expect(tiered(7, 7, 5, 3, 2, 1)).toBe("R/I-A");
+    expect(tiered(5, 5, 5, 5, 0, 0)).toBe("R/I/A/S");
+    expect(tiered(3, 0, 0, 3, 0, 0)).toBe("R/S");
+    expect(tiered(7, 4, 4, 4, 4, 4)).toBe("R-I/A/S/E/C");
+  });
+
+  it("is the ordered code itself for a clear result", () => {
+    expect(tiered(1, 6, 5, 4, 0, 2)).toBe("I-A-S");
+    expect(tiered(0, 3, 0, 5, 0, 0)).toBe("S-I");
+  });
+
+  it("has no code by place when no type stands apart", () => {
+    expect(codeTiers(profile(4, 4, 4, 4, 4, 4))).toBeNull();
+    expect(codeTiers(profile(7, 7, 7, 7, 7, 7))).toBeNull();
+    expect(codeTiers(profile(0, 0, 0, 0, 0, 0))).toBeNull();
+  });
+
+  it("labels each place in words, ties as ties", () => {
+    const p = profile(7, 6, 5, 5, 2, 1);
+    expect(placeLabel(tierOf(p, "R"))).toBe("Highest score");
+    expect(placeLabel(tierOf(p, "I"))).toBe("Second place");
+    expect(placeLabel(tierOf(p, "A"))).toBe("Tied for third place");
+    const t03 = profile(7, 5, 5, 3, 2, 1);
+    expect(placeLabel(tierOf(t03, "I"))).toBe("Tied for second place");
+    expect(placeLabel(tierOf(profile(5, 5, 5, 5, 0, 0), "S"))).toBe(
+      "Tied for highest score",
+    );
+  });
+});
+
 describe("tie statement (FR-4.2)", () => {
-  it("names the tie, gives no code and suggests next steps", () => {
+  it("T03: keeps the highest type and names the tie for second, with next steps", () => {
     const message = tiedResultMessage(profile(7, 5, 5, 3, 2, 1));
     expect(message).toBe(
-      "Your assessment results show tied scores: Investigative and Artistic were equally endorsed (5). Because of this tie, your top three interest types cannot be put in a distinct order, so no Holland Code is given. Your six scores and the types shown below still describe your interests. You are encouraged to explore them, talk with a guidance counselor, or retake the assessment if you think your answers did not reflect your interests.",
+      "Realistic has your highest score (7). Investigative and Artistic are tied for second place (5). Tied types share one place: their order is not a ranking. Your six scores and the types shown below still describe your interests. You are encouraged to explore them, talk with a guidance counselor, or retake the assessment if you think your answers did not reflect your interests.",
     );
   });
 
-  it("names every type competing for the open places", () => {
-    expect(tiedResultSummary(profile(7, 6, 5, 5, 2, 1))).toContain(
-      "Artistic and Social were equally endorsed (5)",
+  it("names every place and every type competing for the open places", () => {
+    expect(tiedResultSummary(profile(7, 6, 5, 5, 2, 1))).toBe(
+      "Realistic has your highest score (7). Investigative is in second place (6). Artistic and Social are tied for third place (5). Tied types share one place: their order is not a ranking.",
     );
     expect(tiedResultSummary(profile(5, 5, 5, 5, 0, 0))).toContain(
-      "Realistic, Investigative, Artistic and Social were equally endorsed (5)",
+      "Realistic, Investigative, Artistic and Social are tied for your highest score (5).",
     );
   });
 
-  it("does not speak of a top three when only two types were endorsed", () => {
+  it("says only the endorsed types got Yes answers when there are fewer than three", () => {
     const summary = tiedResultSummary(profile(3, 0, 0, 3, 0, 0))!;
-    expect(summary).toContain("your top interest types cannot be put in a distinct order");
+    expect(summary).toContain("Realistic and Social are tied for your highest score (3).");
+    expect(summary).toContain("Only Realistic and Social got Yes answers.");
     expect(summary).not.toContain("top three");
+  });
+
+  it("gives the share image the places without scores", () => {
+    expect(tiedShareMessage(profile(7, 5, 5, 3, 2, 1))).toBe(
+      "Realistic has my highest score; Investigative and Artistic are tied for second place.",
+    );
+    expect(tiedShareMessage(profile(7, 5, 5, 3, 2, 1))).not.toMatch(/\d/);
   });
 
   it("calls an undifferentiated profile tied with no code", () => {
     expect(tiedResultSummary(profile(4, 4, 4, 4, 4, 4))).toBe(
-      "Your assessment results show tied scores: all six types were equally endorsed (4), so no type stands out and no Holland Code is given.",
+      "Your assessment results show an undifferentiated profile: all six types received the same score (4), so no type stands apart from the others and no Holland Code is given.",
     );
   });
 
@@ -176,13 +229,26 @@ describe("tie statement (FR-4.2)", () => {
     expect(tiedResultMessage(profile(0, 0, 0, 0, 0, 0))).toBeNull();
   });
 
+  it("names each kind of result apart, never as invalid (expert item 14)", () => {
+    expect(resultStatusLabel(profile(1, 6, 5, 4, 0, 2))).toBeNull();
+    expect(resultStatusLabel(profile(7, 5, 5, 3, 2, 1))).toBe("Tied result");
+    expect(resultStatusLabel(profile(7, 6, 5, 5, 2, 1))).toBe("Tied result");
+    expect(resultStatusLabel(profile(4, 4, 4, 4, 4, 4))).toBe("Undifferentiated result");
+    expect(resultStatusLabel(profile(7, 7, 7, 7, 7, 7))).toBe("Inconclusive result");
+    expect(resultStatusLabel(profile(0, 0, 0, 0, 0, 0))).toBe("Inconclusive result");
+  });
+
+  it("does not call an undifferentiated profile a tie", () => {
+    expect(tiedResultSummary(profile(4, 4, 4, 4, 4, 4))).not.toMatch(/tied/i);
+  });
+
   it("leaves the PDF status note to all-No only", () => {
     expect(statusNote(profile(0, 0, 0, 0, 0, 0))).not.toBeNull();
     expect(statusNote(profile(7, 6, 5, 5, 2, 1))).toBeNull();
     expect(statusNote(profile(4, 4, 4, 4, 4, 4))).toBeNull();
   });
 
-  it("never ranks, bands or calls a result invalid", () => {
+  it("never calls a result invalid or numbers a place", () => {
     const cases: [number, number, number, number, number, number][] = [
       [7, 5, 5, 3, 2, 1],
       [7, 6, 5, 5, 2, 1],
@@ -190,8 +256,29 @@ describe("tie statement (FR-4.2)", () => {
     ];
     for (const v of cases) {
       const text = tiedResultMessage(profile(...v))!;
-      expect(text).not.toMatch(/invalid|first place|#\d|\blow\b|\bhigh\b|moderate/i);
+      expect(text).not.toMatch(/invalid|first place|#\d/i);
     }
     expect(PATHWAY_BASIS_NOTE).toMatch(/none is ranked/);
+  });
+
+  // Expert review 2026-12-15: scores and ties are described, never given an
+  // interest level ("low interest") there is no basis for.
+  it("never gives a score an interest level, for any profile", () => {
+    for (let n = 0; n < 2000; n++) {
+      const v = Array.from({ length: 6 }, (_, k) => ((n * (k + 5) + k * 3) >> (k % 3)) % 8) as [
+        number, number, number, number, number, number,
+      ];
+      const p = profile(...v);
+      const texts = [
+        tiedResultMessage(p),
+        tiedShareMessage(p),
+        statusNote(p),
+        shortCodeNote(p.code ?? []),
+        ...p.tiers.map((tier) => placeLabel(tier)),
+      ];
+      for (const text of texts) {
+        if (text) expect(text).not.toMatch(LEVEL_WORDS);
+      }
+    }
   });
 });

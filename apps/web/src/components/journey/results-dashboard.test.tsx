@@ -206,6 +206,7 @@ describe("ResultsDashboard greeting", () => {
     expect(screen.getByTestId("uniform-result")).toHaveTextContent(
       UNIFORM_RESULT_MESSAGE.all,
     );
+    expect(screen.getByTestId("result-status")).toHaveTextContent("Inconclusive result");
     expect(screen.queryByRole("heading", { name: /You are an/ })).toBeNull();
     expect(screen.queryByText("R-I-A")).toBeNull();
     expect(screen.queryByRole("button", { name: /Try your career look/ })).toBeNull();
@@ -221,6 +222,7 @@ describe("ResultsDashboard greeting", () => {
     expect(screen.getByTestId("uniform-result")).toHaveTextContent(
       UNIFORM_RESULT_MESSAGE.none,
     );
+    expect(screen.getByTestId("result-status")).toHaveTextContent("Inconclusive result");
     expect(screen.queryByRole("heading", { name: /You are an/ })).toBeNull();
     expect(screen.queryByRole("button", { name: /Try your career look/ })).toBeNull();
     expect(screen.queryByRole("group", { name: /RIASEC types/ })).toBeNull();
@@ -292,8 +294,9 @@ describe("ResultsDashboard greeting", () => {
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(screen.queryByRole("heading", { name: /You are an/ })).toBeNull();
     expect(screen.getByTestId("tied-result")).toHaveTextContent(
-      "Your assessment results show tied scores: all six types were equally endorsed (4), so no type stands out and no Holland Code is given.",
+      "Your assessment results show an undifferentiated profile: all six types received the same score (4), so no type stands apart from the others and no Holland Code is given.",
     );
+    expect(screen.getByTestId("result-status")).toHaveTextContent("Undifferentiated result");
     expect(screen.getByTestId("tied-result")).toHaveTextContent(
       "retake the assessment",
     );
@@ -309,27 +312,37 @@ describe("ResultsDashboard greeting", () => {
     // R 7, then I and A on 5, S 3: the top three are settled, with a tie inside.
     const INSIDE = { realistic: 7, investigative: 5, artistic: 5, social: 3, enterprising: 2, conventional: 1 };
 
-    it("swaps the code for the tie statement, like all-Yes and all-No", async () => {
-      for (const [yes, names] of [
-        [INSIDE, "Investigative and Artistic were equally endorsed (5)"],
-        [COMPETING, "Social, Enterprising and Conventional were equally endorsed (5)"],
+    it("keeps the type ahead of the tie, with no \"You are an\" heading", async () => {
+      for (const [yes, places] of [
+        [
+          INSIDE,
+          "Realistic has your highest score (7). Investigative and Artistic are tied for second place (5).",
+        ],
+        [
+          COMPETING,
+          "Realistic has your highest score (7). Social, Enterprising and Conventional are tied for second place (5).",
+        ],
       ] as const) {
         completeAssessment("FERF", yes);
         const view = render(<ResultsDashboard />);
-        const statement = screen.getByTestId("tied-result");
-        expect(statement).toHaveTextContent(names);
-        expect(statement).toHaveTextContent(
-          "your top three interest types cannot be put in a distinct order, so no Holland Code is given.",
-        );
-        expect(statement).toHaveTextContent("retake the assessment");
         expect(screen.queryByRole("heading", { name: /You are an/ })).toBeNull();
+        expect(
+          screen.getByRole("heading", { level: 2, name: "Your Holland Code" }),
+        ).toBeInTheDocument();
+        const statement = screen.getByTestId("tied-result");
+        expect(statement).toHaveTextContent(places);
+        expect(statement).toHaveTextContent("their order is not a ranking");
+        expect(screen.getByTestId("result-status")).toHaveTextContent("Tied result");
+        expect(statement).toHaveTextContent("retake the assessment");
+        expect(statement).not.toHaveTextContent(/\blow\b|moderate|no Holland Code/i);
         expect(screen.queryByTestId("open-place")).toBeNull();
         expect(screen.queryByRole("button", { name: /Try your career look/ })).toBeNull();
         expect(screen.queryByRole("button", { name: /Arrange tied types/ })).toBeNull();
         expect(screen.getByRole("button", { name: "Download PDF" })).toBeInTheDocument();
-        // All six in the carousel, no ranks, no "top".
+        // All six in the carousel, places in words, no rank numbers or "top".
         expect(document.querySelectorAll("[data-position]")).toHaveLength(6);
-        expect(document.body).not.toHaveTextContent(/#\d|Your top RIASEC type|Tied for/);
+        expect(screen.getAllByText("Highest score")).toHaveLength(1);
+        expect(document.body).not.toHaveTextContent(/#\d|Your top RIASEC type/);
         view.unmount();
       }
       await waitFor(() => expect(saveResults).toHaveBeenCalled());

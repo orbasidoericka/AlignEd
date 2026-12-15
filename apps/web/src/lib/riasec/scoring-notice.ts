@@ -21,7 +21,7 @@ export const SCORING_NOTICE_EN = {
     },
     {
       title: "Your top three make your code",
-      body: "Highest score first. If types tie in score, no code is given: your results show the tied types and explain why.",
+      body: "Highest score first. Types that tie in score share one place in your code, like R-I/A, and are not put in order. If all six tie, no code is given.",
     },
   ],
   note: "Scores show what you enjoy, not how smart you are. Every major and pathway for the types shown is listed, and none is ranked above another.",
@@ -46,7 +46,7 @@ export const SCORING_NOTICE_FIL = {
     },
     {
       title: "Ang iyong tatlong pinakamataas na iskor ang bubuo sa iyong code",
-      body: "Ayusin ang mga uri ng RIASEC mula sa pinakamataas na iskor pababa. Kung patas ang iskor ng mga uri, walang code na ibibigay: ipapakita ng iyong resulta ang mga uring patas at ipapaliwanag kung bakit.",
+      body: "Ayusin ang mga uri ng RIASEC mula sa pinakamataas na iskor pababa. Ang mga uring patas ang iskor ay magkasama sa iisang puwesto sa iyong code, gaya ng R-I/A, at hindi pinagsusunod-sunod. Kung patas ang lahat ng anim, walang code na ibibigay.",
     },
   ],
   note: "Ipinapakita ng mga iskor kung ano ang kinagigiliwan mo, hindi kung gaano ka katalino. Ipinapakita ang bawat major at pathway para sa iyong tatlong letra, at wala sa mga ito ang nakahanay nang mas mataas kaysa sa iba.",

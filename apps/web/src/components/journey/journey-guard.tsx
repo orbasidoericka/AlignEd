@@ -4,6 +4,7 @@
 import { useEffect, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 
+import { flagIncompleteResults } from "@/components/journey/incomplete-results-notice";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   selectIsAssessmentComplete,
@@ -59,6 +60,9 @@ export function JourneyGuard({ require, children }: JourneyGuardProps) {
     const hasProfile = selectIsProfileComplete(state);
     const hasAssessment = selectIsAssessmentComplete(state);
     if (require === "profile" ? hasProfile : hasProfile && hasAssessment) return;
+    // Results opened before every statement is answered: the quiz says
+    // how many are left (an incomplete attempt never gets a result).
+    if (require === "results" && hasProfile) flagIncompleteResults();
     router.replace(hasProfile ? "/assessment" : "/assessment/profile");
   }, [hydrated, allowed, profileComplete, assessmentComplete, require, router]);
 

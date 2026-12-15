@@ -94,25 +94,35 @@ describe("drawShareCard", () => {
     }
   });
 
-  it("draws the tie statement in place of a code and badges", () => {
-    for (const tied of [
-      profileOf(7, 5, 5, 3, 2, 1),
-      profileOf(7, 6, 5, 5, 2, 1),
-      profileOf(4, 4, 4, 4, 4, 4),
-    ]) {
+  it("draws a tied code by place with its badges and a scoreless place line", () => {
+    for (const [tied, code, letters] of [
+      [profileOf(7, 5, 5, 3, 2, 1), "R-I/A", ["R", "I", "A"]],
+      [profileOf(7, 6, 5, 5, 2, 1), "R-I-A/S", ["R", "I", "A", "S"]],
+    ] as const) {
       const ctx = fakeContext();
       const content = shareCardContent(tied);
-      expect(content.code).toBe("");
-      expect(content.traits).toEqual([]);
-      expect(content.message).toMatch(/equally endorsed in my results, so no Holland Code is given\.$/);
+      expect(content.code).toBe(code);
+      expect(content.traits.map((t) => t.letter)).toEqual(letters);
+      expect(content.message).toBeUndefined();
+      expect(content.note).not.toMatch(/\d/);
       drawShareCard(ctx, content, palette, fonts, null);
-      expect(ctx.drawImage).not.toHaveBeenCalled();
       const drawn = vi.mocked(ctx.fillText).mock.calls.map(([text]) => String(text));
-      expect(drawn.join(" ")).not.toMatch(/R-I-A/);
+      expect(drawn).toContain(code);
+      expect(drawn.join(" ")).toContain("Realistic has my highest score;");
     }
-    expect(shareCardContent(profileOf(7, 6, 5, 5, 2, 1)).message).toBe(
-      "Artistic and Social were equally endorsed in my results, so no Holland Code is given.",
+    expect(shareCardContent(profileOf(7, 5, 5, 3, 2, 1)).note).toBe(
+      "Realistic has my highest score; Investigative and Artistic are tied for second place.",
     );
+  });
+
+  it("draws the tie statement in place of a code when all six are equal", () => {
+    const ctx = fakeContext();
+    const content = shareCardContent(profileOf(4, 4, 4, 4, 4, 4));
+    expect(content.code).toBe("");
+    expect(content.traits).toEqual([]);
+    expect(content.message).toMatch(/received the same score in my results, so no Holland Code is given\.$/);
+    drawShareCard(ctx, content, palette, fonts, null);
+    expect(ctx.drawImage).not.toHaveBeenCalled();
   });
 
   it("still draws a full card, with each letter, when they cannot load", () => {
